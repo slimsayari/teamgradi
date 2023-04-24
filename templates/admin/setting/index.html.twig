@@ -1,0 +1,72 @@
+{# templates/admin/my-custom-page.html.twig #}
+{% extends '@EasyAdmin/page/content.html.twig' %}
+
+{% block content_title %}Paramêtres{% endblock %}
+{% block page_actions %}
+    <a class="btn btn-primary" href="...">Some Action</a>
+{% endblock %}
+
+{% block main %}
+    <ul class="nav nav-tabs" id="myTab" role="tablist">
+        <li class="nav-item" role="presentation">
+            <button class="nav-link active" id="mail-tab" data-bs-toggle="tab" data-bs-target="#mail-tab-pane"
+                    type="button" role="tab" aria-controls="home-tab-pane" aria-selected="true">Paramêtres mail
+            </button>
+        </li>
+    </ul>
+    <div class="tab-content" id="myTabContent">
+        <div class="tab-pane fade show active" id="mail-tab-pane" role="tabpanel" aria-labelledby="mail-tab"
+             tabindex="0">
+            <div class="row">
+                <div class="col-md-8">
+                    {{ form_start(formSettingMail) }}
+                    {{ form_widget(formSettingMail) }}
+                    <button class="btn btn-primary" type="submit">Enregistrer</button>
+                    {{ form_end(formSettingMail) }}
+                </div>
+                <div class="col-md-4">
+                    <div id="memento" style="position:fixed; width:330px; top:250px; right:30px; border:1px solid #CCCCCC; padding:15px;">
+                        <legend class="legendary">&nbsp;&nbsp;Memento</legend>
+                        <p>&nbsp;</p>
+                        <table class="table table-bordered table-striped">
+                            <tbody><tr class="titre_table">
+                                <td>Description</td>
+                                <td>Nomination</td>
+                            </tr>
+                            <tr>
+                                <td>Nom du client</td>
+                                <td>##client##</td>
+                            </tr>
+                            <tr>
+                                <td>Date de l'évènement</td>
+                                <td>##date_match##</td>
+                            </tr>
+                            <tr>
+                                <td>Tous les spectateurs</td>
+                                <td>##all_client##</td>
+                            </tr>
+                            <tr>
+                                <td>Notes personnels</td>
+                                <td>##notes_perso##</td>
+                            </tr>
+                            <tr>
+                                <td>Lien de confirmation</td>
+                                <td>##link_confirme##</td>
+                            </tr>
+                            </tbody></table>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="tab-pane fade" id="profile-tab-pane" role="tabpanel" aria-labelledby="profile-tab" tabindex="0">
+            ...
+        </div>
+        <div class="tab-pane fade" id="contact-tab-pane" role="tabpanel" aria-labelledby="contact-tab" tabindex="0">
+            ...
+        </div>
+        <div class="tab-pane fade" id="disabled-tab-pane" role="tabpanel" aria-labelledby="disabled-tab" tabindex="0">
+            ...
+        </div>
+    </div>
+
+{% endblock %}

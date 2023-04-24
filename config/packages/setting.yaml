@@ -1,0 +1,9 @@
+parameters:
+  setting:
+    mail:
+      mail_expediteur: Symfony\Component\Form\Extension\Core\Type\TextType
+      mail_fr: FOS\CKEditorBundle\Form\Type\CKEditorType
+      mail_en: FOS\CKEditorBundle\Form\Type\CKEditorType
+      mail_de: FOS\CKEditorBundle\Form\Type\CKEditorType
+      mail_es: FOS\CKEditorBundle\Form\Type\CKEditorType
+      mail_it: FOS\CKEditorBundle\Form\Type\CKEditorType
