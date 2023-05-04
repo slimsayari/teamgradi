@@ -3,6 +3,7 @@
 namespace App\Entity;
 
 use App\Repository\SettingRepository;
+use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: SettingRepository::class)]
@@ -10,40 +11,130 @@ class Setting
 {
     #[ORM\Id]
     #[ORM\GeneratedValue]
-    #[ORM\Column(type: 'integer')]
-    private $id;
+    #[ORM\Column]
+    private ?int $id = null;
 
-    #[ORM\Column(type: 'string', length: 255)]
-    private $metaKey;
+    #[ORM\Column(length: 255, nullable: true)]
+    private ?string $expediteur = null;
 
-    #[ORM\Column(type: 'text', nullable: true)]
-    private $metaValue;
+    #[ORM\Column(type: Types::TEXT, nullable: true)]
+    private ?string $mailFr = null;
+
+    #[ORM\Column(type: Types::TEXT, nullable: true)]
+    private ?string $MailUk = null;
+
+    #[ORM\Column(type: Types::TEXT, nullable: true)]
+    private ?string $mailDe = null;
+
+    #[ORM\Column(type: Types::TEXT, nullable: true)]
+    private ?string $mailEs = null;
+
+    #[ORM\Column(type: Types::TEXT, nullable: true)]
+    private ?string $note = null;
+
+    #[ORM\Column(type: Types::TEXT, nullable: true)]
+    private ?string $noteSystem = null;
+
+    #[ORM\Column(type: Types::TEXT, nullable: true)]
+    private ?string $noteEchange = null;
 
     public function getId(): ?int
     {
         return $this->id;
     }
 
-    public function getMetaKey(): ?string
+    public function getExpediteur(): ?string
     {
-        return $this->metaKey;
+        return $this->expediteur;
     }
 
-    public function setMetaKey(string $metaKey): self
+    public function setExpediteur(?string $expediteur): self
     {
-        $this->metaKey = $metaKey;
+        $this->expediteur = $expediteur;
 
         return $this;
     }
 
-    public function getMetaValue(): ?string
+    public function getMailFr(): ?string
     {
-        return $this->metaValue;
+        return $this->mailFr;
     }
 
-    public function setMetaValue(?string $metaValue): self
+    public function setMailFr(?string $mailFr): self
     {
-        $this->metaValue = $metaValue;
+        $this->mailFr = $mailFr;
+
+        return $this;
+    }
+
+    public function getMailUk(): ?string
+    {
+        return $this->MailUk;
+    }
+
+    public function setMailUk(?string $MailUk): self
+    {
+        $this->MailUk = $MailUk;
+
+        return $this;
+    }
+
+    public function getMailDe(): ?string
+    {
+        return $this->mailDe;
+    }
+
+    public function setMailDe(?string $mailDe): self
+    {
+        $this->mailDe = $mailDe;
+
+        return $this;
+    }
+
+    public function getMailEs(): ?string
+    {
+        return $this->mailEs;
+    }
+
+    public function setMailEs(?string $mailEs): self
+    {
+        $this->mailEs = $mailEs;
+
+        return $this;
+    }
+
+    public function getNote(): ?string
+    {
+        return $this->note;
+    }
+
+    public function setNote(?string $note): self
+    {
+        $this->note = $note;
+
+        return $this;
+    }
+
+    public function getNoteSystem(): ?string
+    {
+        return $this->noteSystem;
+    }
+
+    public function setNoteSystem(?string $noteSystem): self
+    {
+        $this->noteSystem = $noteSystem;
+
+        return $this;
+    }
+
+    public function getNoteEchange(): ?string
+    {
+        return $this->noteEchange;
+    }
+
+    public function setNoteEchange(?string $noteEchange): self
+    {
+        $this->noteEchange = $noteEchange;
 
         return $this;
     }

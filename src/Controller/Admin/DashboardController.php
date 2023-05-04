@@ -4,11 +4,38 @@ namespace App\Controller\Admin;
 
 use App\Entity\Acheteur;
 use App\Entity\Billet;
+use App\Entity\Broker;
+use App\Entity\Category;
 use App\Entity\CategoryBillet;
+use App\Entity\Client;
+use App\Entity\Couleur;
+use App\Entity\Cour;
+use App\Entity\Etat;
+use App\Entity\Gestionnaire;
+use App\Entity\Langue;
 use App\Entity\ModePaiement;
+use App\Entity\Paiement;
 use App\Entity\Qualite;
+use App\Entity\Region;
+use App\Entity\SerieBillet;
 use App\Entity\Session;
+use App\Entity\Setting;
+use App\Entity\Sport;
 use App\Entity\Stade;
+use App\Entity\Statut;
+use App\Entity\TgCategories;
+use App\Entity\TgClients;
+use App\Entity\TgCouleurs;
+use App\Entity\TgCours;
+use App\Entity\TgGestionnaires;
+use App\Entity\TgModepaiement;
+use App\Entity\TgPaiements;
+use App\Entity\TgParam;
+use App\Entity\TgQualites;
+use App\Entity\TgStatut;
+use App\Entity\TgTypeprepaye;
+use App\Entity\Tribune;
+use App\Entity\TypePrepaye;
 use App\Entity\User;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Dashboard;
 use EasyCorp\Bundle\EasyAdminBundle\Config\MenuItem;
@@ -33,17 +60,31 @@ class DashboardController extends AbstractDashboardController
     public function configureMenuItems(): iterable
     {
         yield MenuItem::linkToDashboard('Dashboard', 'fa fa-home');
-        yield MenuItem::linkToCrud('Acheteurs', 'fa fa-users', Acheteur::class);
-        yield MenuItem::linkToCrud('Billets', 'fa fa-ticket', Billet::class);
+
+        yield MenuItem::linkToCrud('Serie Billet', 'fa fa-user', SerieBillet::class);
+        yield MenuItem::section('Users');
+        yield MenuItem::linkToCrud('Acheteurs', 'fa fa-user', Acheteur::class);
+        yield MenuItem::linkToCrud('Clients', 'fa fa-user', Client::class);
+        yield MenuItem::linkToCrud('Brokers', 'fa fa-user', Broker::class);
+        yield MenuItem::linkToCrud('Gestionnaires', 'fa fa-user', Gestionnaire::class);
 
         yield MenuItem::section('Paramêtres');
-        yield MenuItem::linkToCrud('Stades', 'fa fa-location', Stade::class);
-        yield MenuItem::linkToCrud('Sessions', 'fa fa-calendar', Session::class);
-        yield MenuItem::linkToCrud('Categorie Billet', 'fa fa-ticket', CategoryBillet::class);
-        yield MenuItem::linkToCrud('Admins', 'fa fa-users', User::class);
-        yield MenuItem::linkToCrud('Qualite', 'fa fa-user-secret', Qualite::class);
-        yield MenuItem::linkToCrud('Mode de Paiement', 'fa fa-money-check', ModePaiement::class);
-        yield MenuItem::linkToRoute('Paramêtres', 'fa fa-gear', 'admin_setting');
+
+        yield MenuItem::linkToCrud('Sessions', 'fa fa-home', Session::class);
+        yield MenuItem::linkToCrud('Sports', 'fa fa-home', Sport::class);
+        yield MenuItem::linkToCrud('Categories', 'fa fa-home', Category::class);
+        yield MenuItem::linkToCrud('Tribunes', 'fa fa-home', Tribune::class);
+        yield MenuItem::linkToCrud('Couleurs', 'fa fa-home', Couleur::class);
+        yield MenuItem::linkToCrud('Cours', 'fa fa-home', Cour::class);
+        yield MenuItem::linkToCrud('Etat', 'fa fa-home', Etat::class);
+        yield MenuItem::linkToCrud('Mode paiement', 'fa fa-home', ModePaiement::class);
+        yield MenuItem::linkToCrud('Paiement', 'fa fa-home', Paiement::class);
+        yield MenuItem::linkToCrud('Param', 'fa fa-home', Setting::class);
+        yield MenuItem::linkToCrud('Qualites', 'fa fa-home', Qualite::class);
+        yield MenuItem::linkToCrud('Regions', 'fa fa-home', Region::class);
+        yield MenuItem::linkToCrud('Statut', 'fa fa-home', Statut::class);
+        yield MenuItem::linkToCrud('Langues', 'fa fa-home', Langue::class);
+        yield MenuItem::linkToCrud('Type Prepeyé', 'fa fa-home', TypePrepaye::class);
 
         // yield MenuItem::linkToCrud('The Label', 'fas fa-list', EntityClass::class);
     }

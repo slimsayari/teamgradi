@@ -12,12 +12,11 @@ class QualiteCrudController extends AbstractCrudController
     {
         return Qualite::class;
     }
+
     public function configureFields(string $pageName): iterable
     {
         return [
-            TextField::new('titre'),
+            TextField::new('nom'),
         ];
-
     }
-
 }

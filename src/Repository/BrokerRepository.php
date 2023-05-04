@@ -21,7 +21,7 @@ class BrokerRepository extends ServiceEntityRepository
         parent::__construct($registry, Broker::class);
     }
 
-    public function add(Broker $entity, bool $flush = false): void
+    public function save(Broker $entity, bool $flush = false): void
     {
         $this->getEntityManager()->persist($entity);
 

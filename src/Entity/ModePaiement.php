@@ -3,8 +3,6 @@
 namespace App\Entity;
 
 use App\Repository\ModePaiementRepository;
-use Doctrine\Common\Collections\ArrayCollection;
-use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: ModePaiementRepository::class)]
@@ -15,65 +13,27 @@ class ModePaiement
     #[ORM\Column]
     private ?int $id = null;
 
-    #[ORM\Column(length: 255)]
-    private ?string $titre = null;
-
-    #[ORM\OneToMany(mappedBy: 'modePaiement', targetEntity: Acheteur::class)]
-    private Collection $acheteurs;
-
-    public function __construct()
-    {
-        $this->acheteurs = new ArrayCollection();
-    }
-    public function __toString()
-    {
-        return $this->getTitre();
-    }
+    #[ORM\Column(length: 50)]
+    private ?string $nom = null;
 
     public function getId(): ?int
     {
         return $this->id;
     }
 
-    public function getTitre(): ?string
+    public function getNom(): ?string
     {
-        return $this->titre;
+        return $this->nom;
     }
 
-    public function setTitre(string $titre): self
+    public function setNom(string $nom): self
     {
-        $this->titre = $titre;
+        $this->nom = $nom;
 
         return $this;
     }
-
-    /**
-     * @return Collection<int, Acheteur>
-     */
-    public function getAcheteurs(): Collection
+    public function __toString()
     {
-        return $this->acheteurs;
-    }
-
-    public function addAcheteur(Acheteur $acheteur): self
-    {
-        if (!$this->acheteurs->contains($acheteur)) {
-            $this->acheteurs->add($acheteur);
-            $acheteur->setModePaiement($this);
-        }
-
-        return $this;
-    }
-
-    public function removeAcheteur(Acheteur $acheteur): self
-    {
-        if ($this->acheteurs->removeElement($acheteur)) {
-            // set the owning side to null (unless already changed)
-            if ($acheteur->getModePaiement() === $this) {
-                $acheteur->setModePaiement(null);
-            }
-        }
-
-        return $this;
+        return $this->getNom();
     }
 }

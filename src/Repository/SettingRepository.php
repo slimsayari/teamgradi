@@ -21,7 +21,7 @@ class SettingRepository extends ServiceEntityRepository
         parent::__construct($registry, Setting::class);
     }
 
-    public function add(Setting $entity, bool $flush = false): void
+    public function save(Setting $entity, bool $flush = false): void
     {
         $this->getEntityManager()->persist($entity);
 

@@ -21,7 +21,7 @@ class AcheteurRepository extends ServiceEntityRepository
         parent::__construct($registry, Acheteur::class);
     }
 
-    public function add(Acheteur $entity, bool $flush = false): void
+    public function save(Acheteur $entity, bool $flush = false): void
     {
         $this->getEntityManager()->persist($entity);
 

@@ -3,72 +3,60 @@
 namespace App\Controller\Admin;
 
 use App\Entity\Acheteur;
-use App\Entity\User;
-use App\Form\UserType;
-use Doctrine\Persistence\ManagerRegistry;
 use EasyCorp\Bundle\EasyAdminBundle\Controller\AbstractCrudController;
-use EasyCorp\Bundle\EasyAdminBundle\Event\BeforeEntityPersistedEvent;
-use EasyCorp\Bundle\EasyAdminBundle\Event\BeforeEntityUpdatedEvent;
 use EasyCorp\Bundle\EasyAdminBundle\Field\AssociationField;
-use EasyCorp\Bundle\EasyAdminBundle\Field\ColorField;
+use EasyCorp\Bundle\EasyAdminBundle\Field\CountryField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\FormField;
+use EasyCorp\Bundle\EasyAdminBundle\Field\TextareaField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\TextField;
-use Symfony\Component\EventDispatcher\EventSubscriberInterface;
-use Symfony\Component\HttpFoundation\Session\Flash\FlashBagInterface;
-use Symfony\Component\Validator\Exception\ValidatorException;
 
-class AcheteurCrudController extends AbstractCrudController implements  EventSubscriberInterface
+class AcheteurCrudController extends AbstractCrudController
 {
-    private $managerRegistry;
-    private $flashBag;
-
-    public function __construct(ManagerRegistry $managerRegistry, FlashBagInterface $flashBag)
-    {
-        $this->managerRegistry = $managerRegistry;
-        $this->flashBag = $flashBag;
-    }
-
     public static function getEntityFqcn(): string
     {
         return Acheteur::class;
     }
 
-    public static function getSubscribedEvents(): array
-    {
-        return [
-            BeforeEntityPersistedEvent::class => 'onBeforeEntityUpdated',
-            BeforeEntityUpdatedEvent::class => 'BeforeEntityUpdated',
-        ];
-    }
-    public function BeforeEntityUpdated(BeforeEntityUpdatedEvent $event): void
-    {
-        $entity = $event->getEntityInstance();
-        if ($entity instanceof Acheteur && $entity->getUser()->getPassword() == null){
-            dd($entity );
-        }
-    }
-    public function onBeforeEntityUpdated(BeforeEntityPersistedEvent $event): void
-    {
-        $entity = $event->getEntityInstance();
-        if ($entity instanceof Acheteur){
-            $entity->getUser()->setRoles(['ROLE_ACHETEUR']);
-        }
-    }
 
     public function configureFields(string $pageName): iterable
     {
-        yield FormField::addTab('Details');
-        //yield FormField::addPanel('User Details');
-
-        yield AssociationField::new('qualite', 'Qualité')->setRequired(false)->setColumns('col-md-6');
-        yield ColorField::new('couleur')->setColumns('col-md-6');
-        yield AssociationField::new('user')->renderAsEmbeddedForm(UserCrudController::class);
-        yield FormField::addTab('Addresse');
-        yield AssociationField::new('addresse')->renderAsEmbeddedForm();
-        yield FormField::addTab('Mode de Paiement');
-        yield AssociationField::new('modePaiement', 'Mode de Paiement')->setColumns('col-md-6')->setRequired(false);;
-        yield TextField::new('noteCB', 'Note CB')->setColumns('col-md-6');
-
+        yield FormField::addTab('Information acheteur');
+        yield TextField::new('nom');
+        yield TextField::new('prenom');
+        yield TextareaField::new('note');
+        yield AssociationField::new('couleur');
+        if ($pageName != "index") {
+            yield AssociationField::new('modePaiement');
+            yield AssociationField::new('paiement');
+            yield TextField::new('gererPar');
+            yield FormField::addTab('Identifiants');
+            yield TextField::new('login');
+            yield TextField::new('password');
+            yield TextField::new('mail')->setColumns('col-md-3');;
+            yield TextField::new('mail_sec')->setColumns('col-md-3');
+            yield FormField::addRow();
+            yield TextField::new('tel')->setColumns('col-md-3');
+            yield TextField::new('note_tel')->setColumns('col-md-3');
+            yield FormField::addRow();
+            yield TextField::new('secret')->setColumns('col-md-3');
+            yield FormField::addRow();
+            yield TextField::new('tel_securite')->setColumns('col-md-3');
+            yield TextField::new('tel_securite_sec')->setColumns('col-md-3');
+            yield FormField::addRow();
+            yield TextField::new('mail_securite')->setColumns('col-md-3');
+            yield TextField::new('mail_securite_sec')->setColumns('col-md-3');
+            yield FormField::addRow();
+            yield TextField::new('mail_transfert')->setColumns('col-md-3');
+            yield TextField::new('mail_transfert_sec')->setColumns('col-md-3');
+            yield FormField::addRow();
+            yield TextareaField::new('note_login', 'Notes');
+            yield FormField::addTab('Addresse');
+            yield TextField::new('dob', 'Date de naissance');
+            yield TextField::new('addresse',);
+            yield TextField::new('cp', 'Code postale :');
+            yield TextField::new('ville');
+            yield CountryField::new('pays');
+        }
     }
 
 }
