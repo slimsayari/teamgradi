@@ -15,17 +15,12 @@ use EasyCorp\Bundle\EasyAdminBundle\Field\DateField;
 class AcheteurCrudController extends AbstractCrudController
 {
 
-    #[Route('/acheteurs', name: 'acheteur')]
-    public function index(): Response
-    {
-        return $this->render('admin/index.html.twig');
-    }
+ 
 
     public static function getEntityFqcn(): string
     {
         return Acheteur::class;
     }
-
 
     public function configureFields(string $pageName): iterable
     {

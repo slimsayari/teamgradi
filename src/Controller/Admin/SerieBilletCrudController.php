@@ -19,6 +19,8 @@ class SerieBilletCrudController extends AbstractCrudController
 
     public function configureFields(string $pageName): iterable
     {
+        yield AssociationField::new('acheteur');
+
         yield BooleanField::new('papier');
         yield AssociationField::new('cour');
         yield AssociationField::new('tribune');
