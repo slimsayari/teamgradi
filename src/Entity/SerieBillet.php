@@ -56,6 +56,9 @@ class SerieBillet
     #[ORM\ManyToOne(inversedBy: 'serieBillets')]
     private ?Tribune $tribune = null;
 
+    #[ORM\ManyToOne(inversedBy: 'serieBillets')]
+    private ?Session $session = null;
+
 
     public function getId(): ?int
     {
@@ -226,6 +229,18 @@ class SerieBillet
     public function setTribune(?Tribune $tribune): self
     {
         $this->tribune = $tribune;
+
+        return $this;
+    }
+
+    public function getSession(): ?Session
+    {
+        return $this->session;
+    }
+
+    public function setSession(?Session $session): self
+    {
+        $this->session = $session;
 
         return $this;
     }
