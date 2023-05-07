@@ -109,6 +109,84 @@ class Acheteur
     #[ORM\OneToMany(mappedBy: 'acheteur', targetEntity: SerieBillet::class)]
     private Collection $serieBillets;
 
+    #[ORM\Column(length: 255, nullable: true)]
+    private ?string $commandIp = null;
+
+    #[ORM\Column(type: Types::TEXT, nullable: true)]
+    private ?string $commandIpNote = null;
+
+    #[ORM\Column(length: 255, nullable: true)]
+    private ?string $commandIp2015 = null;
+
+    #[ORM\Column(type: Types::TEXT, nullable: true)]
+    private ?string $commandIpNote2015 = null;
+
+    #[ORM\Column(length: 255, nullable: true)]
+    private ?string $commandIp2016 = null;
+
+    #[ORM\Column(type: Types::TEXT, nullable: true)]
+    private ?string $commandIpNote2016 = null;
+
+    #[ORM\Column(length: 255, nullable: true)]
+    private ?string $commandIp2017 = null;
+
+    #[ORM\Column(type: Types::TEXT, nullable: true)]
+    private ?string $commandIpNote2017 = null;
+
+    #[ORM\Column(length: 255, nullable: true)]
+    private ?string $commandIp2018 = null;
+
+    #[ORM\Column(type: Types::TEXT, nullable: true)]
+    private ?string $commandIpNote2018 = null;
+
+    #[ORM\Column(length: 255, nullable: true)]
+    private ?string $commandIp2019 = null;
+
+    #[ORM\Column(type: Types::TEXT, nullable: true)]
+    private ?string $commandIpNote2019 = null;
+
+    #[ORM\Column(length: 255, nullable: true)]
+    private ?string $commandIp2020 = null;
+
+    #[ORM\Column(type: Types::TEXT, nullable: true)]
+    private ?string $commandIpNote2020 = null;
+
+    #[ORM\Column(length: 255, nullable: true)]
+    private ?string $commandIp2021 = null;
+
+    #[ORM\Column(length: 300)]
+    private ?string $commandIpNote2021 = null;
+
+    #[ORM\Column(length: 255, nullable: true)]
+    private ?string $commandIp2022 = null;
+
+    #[ORM\Column(type: Types::TEXT, nullable: true)]
+    private ?string $commandIpNote2022 = null;
+
+    #[ORM\Column(length: 255, nullable: true)]
+    private ?string $commandIp2023 = null;
+
+    #[ORM\Column(type: Types::TEXT, nullable: true)]
+    private ?string $commandIpNote2023 = null;
+
+    #[ORM\Column(type: Types::TEXT, nullable: true)]
+    private ?string $download2322 = null;
+
+    #[ORM\Column(type: Types::TEXT, nullable: true)]
+    private ?string $downloadNote2322 = null;
+
+    #[ORM\Column(length: 255, nullable: true)]
+    private ?string $diretctedBy2322 = null;
+
+    #[ORM\Column(type: Types::TEXT, nullable: true)]
+    private ?string $download2323 = null;
+
+    #[ORM\Column(type: Types::TEXT, nullable: true)]
+    private ?string $downloadNote2323 = null;
+
+    #[ORM\Column(length: 255, nullable: true)]
+    private ?string $diretctedBy2323 = null;
+
     public function __construct()
     {
         $this->serieBillets = new ArrayCollection();
@@ -505,6 +583,318 @@ class Acheteur
                 $serieBillet->setAcheteur(null);
             }
         }
+
+        return $this;
+    }
+
+    public function getCommandIp(): ?string
+    {
+        return $this->commandIp;
+    }
+
+    public function setCommandIp(?string $commandIp): self
+    {
+        $this->commandIp = $commandIp;
+
+        return $this;
+    }
+
+    public function getCommandIpNote(): ?string
+    {
+        return $this->commandIpNote;
+    }
+
+    public function setCommandIpNote(?string $commandIpNote): self
+    {
+        $this->commandIpNote = $commandIpNote;
+
+        return $this;
+    }
+
+    public function getCommandIp2015(): ?string
+    {
+        return $this->commandIp2015;
+    }
+
+    public function setCommandIp2015(?string $commandIp2015): self
+    {
+        $this->commandIp2015 = $commandIp2015;
+
+        return $this;
+    }
+
+    public function getCommandIpNote2015(): ?string
+    {
+        return $this->commandIpNote2015;
+    }
+
+    public function setCommandIpNote2015(?string $commandIpNote2015): self
+    {
+        $this->commandIpNote2015 = $commandIpNote2015;
+
+        return $this;
+    }
+
+    public function getCommandIp2016(): ?string
+    {
+        return $this->commandIp2016;
+    }
+
+    public function setCommandIp2016(?string $commandIp2016): self
+    {
+        $this->commandIp2016 = $commandIp2016;
+
+        return $this;
+    }
+
+    public function getCommandIpNote2016(): ?string
+    {
+        return $this->commandIpNote2016;
+    }
+
+    public function setCommandIpNote2016(?string $commandIpNote2016): self
+    {
+        $this->commandIpNote2016 = $commandIpNote2016;
+
+        return $this;
+    }
+
+    public function getCommandIp2017(): ?string
+    {
+        return $this->commandIp2017;
+    }
+
+    public function setCommandIp2017(?string $commandIp2017): self
+    {
+        $this->commandIp2017 = $commandIp2017;
+
+        return $this;
+    }
+
+    public function getCommandIpNote2017(): ?string
+    {
+        return $this->commandIpNote2017;
+    }
+
+    public function setCommandIpNote2017(?string $commandIpNote2017): self
+    {
+        $this->commandIpNote2017 = $commandIpNote2017;
+
+        return $this;
+    }
+
+    public function getCommandIp2018(): ?string
+    {
+        return $this->commandIp2018;
+    }
+
+    public function setCommandIp2018(?string $commandIp2018): self
+    {
+        $this->commandIp2018 = $commandIp2018;
+
+        return $this;
+    }
+
+    public function getCommandIpNote2018(): ?string
+    {
+        return $this->commandIpNote2018;
+    }
+
+    public function setCommandIpNote2018(?string $commandIpNote2018): self
+    {
+        $this->commandIpNote2018 = $commandIpNote2018;
+
+        return $this;
+    }
+
+    public function getCommandIp2019(): ?string
+    {
+        return $this->commandIp2019;
+    }
+
+    public function setCommandIp2019(?string $commandIp2019): self
+    {
+        $this->commandIp2019 = $commandIp2019;
+
+        return $this;
+    }
+
+    public function getCommandIpNote2019(): ?string
+    {
+        return $this->commandIpNote2019;
+    }
+
+    public function setCommandIpNote2019(?string $commandIpNote2019): self
+    {
+        $this->commandIpNote2019 = $commandIpNote2019;
+
+        return $this;
+    }
+
+    public function getCommandIp2020(): ?string
+    {
+        return $this->commandIp2020;
+    }
+
+    public function setCommandIp2020(?string $commandIp2020): self
+    {
+        $this->commandIp2020 = $commandIp2020;
+
+        return $this;
+    }
+
+    public function getCommandIpNote2020(): ?string
+    {
+        return $this->commandIpNote2020;
+    }
+
+    public function setCommandIpNote2020(?string $commandIpNote2020): self
+    {
+        $this->commandIpNote2020 = $commandIpNote2020;
+
+        return $this;
+    }
+
+    public function getCommandIp2021(): ?string
+    {
+        return $this->commandIp2021;
+    }
+
+    public function setCommandIp2021(?string $commandIp2021): self
+    {
+        $this->commandIp2021 = $commandIp2021;
+
+        return $this;
+    }
+
+    public function getCommandIpNote2021(): ?string
+    {
+        return $this->commandIpNote2021;
+    }
+
+    public function setCommandIpNote2021(string $commandIpNote2021): self
+    {
+        $this->commandIpNote2021 = $commandIpNote2021;
+
+        return $this;
+    }
+
+    public function getCommandIp2022(): ?string
+    {
+        return $this->commandIp2022;
+    }
+
+    public function setCommandIp2022(?string $commandIp2022): self
+    {
+        $this->commandIp2022 = $commandIp2022;
+
+        return $this;
+    }
+
+    public function getCommandIpNote2022(): ?string
+    {
+        return $this->commandIpNote2022;
+    }
+
+    public function setCommandIpNote2022(?string $commandIpNote2022): self
+    {
+        $this->commandIpNote2022 = $commandIpNote2022;
+
+        return $this;
+    }
+
+    public function getCommandIp2023(): ?string
+    {
+        return $this->commandIp2023;
+    }
+
+    public function setCommandIp2023(?string $commandIp2023): self
+    {
+        $this->commandIp2023 = $commandIp2023;
+
+        return $this;
+    }
+
+    public function getCommandIpNote2023(): ?string
+    {
+        return $this->commandIpNote2023;
+    }
+
+    public function setCommandIpNote2023(?string $commandIpNote2023): self
+    {
+        $this->commandIpNote2023 = $commandIpNote2023;
+
+        return $this;
+    }
+
+    public function getDownload2322(): ?string
+    {
+        return $this->download2322;
+    }
+
+    public function setDownload2322(?string $download2322): self
+    {
+        $this->download2322 = $download2322;
+
+        return $this;
+    }
+
+    public function getDownloadNote2322(): ?string
+    {
+        return $this->downloadNote2322;
+    }
+
+    public function setDownloadNote2322(?string $downloadNote2322): self
+    {
+        $this->downloadNote2322 = $downloadNote2322;
+
+        return $this;
+    }
+
+    public function getDiretctedBy2322(): ?string
+    {
+        return $this->diretctedBy2322;
+    }
+
+    public function setDiretctedBy2322(?string $diretctedBy2322): self
+    {
+        $this->diretctedBy2322 = $diretctedBy2322;
+
+        return $this;
+    }
+
+    public function getDownload2323(): ?string
+    {
+        return $this->download2323;
+    }
+
+    public function setDownload2323(?string $download2323): self
+    {
+        $this->download2323 = $download2323;
+
+        return $this;
+    }
+
+    public function getDownloadNote2323(): ?string
+    {
+        return $this->downloadNote2323;
+    }
+
+    public function setDownloadNote2323(?string $downloadNote2323): self
+    {
+        $this->downloadNote2323 = $downloadNote2323;
+
+        return $this;
+    }
+
+    public function getDiretctedBy2323(): ?string
+    {
+        return $this->diretctedBy2323;
+    }
+
+    public function setDiretctedBy2323(?string $diretctedBy2323): self
+    {
+        $this->diretctedBy2323 = $diretctedBy2323;
 
         return $this;
     }
