@@ -3,12 +3,14 @@
 namespace App\Entity;
 
 use App\Repository\SessionRepository;
+use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 
 #[ORM\Entity(repositoryClass: SessionRepository::class)]
-#[UniqueEntity(fields: ['annee'])]
+//#[UniqueEntity(fields: ['annee'])]
 class Session
 {
     #[ORM\Id]
@@ -36,6 +38,38 @@ class Session
 
     #[ORM\ManyToOne]
     private ?Cour $cour = null;
+
+    #[ORM\Column(length: 255, nullable: true)]
+    private ?string $codeSession = null;
+
+    #[ORM\Column(length: 255, nullable: true)]
+    private ?string $designationSession = null;
+
+    #[ORM\Column(length: 255, nullable: true)]
+    private ?string $typeSession = null;
+
+    #[ORM\Column(nullable: true)]
+    private ?float $first = null;
+
+    #[ORM\Column(nullable: true)]
+    private ?float $catA = null;
+
+    #[ORM\Column(nullable: true)]
+    private ?float $catB = null;
+
+    #[ORM\Column(nullable: true)]
+    private ?float $catC = null;
+
+    #[ORM\Column(nullable: true)]
+    private ?float $catD = null;
+
+    #[ORM\OneToMany(mappedBy: 'session', targetEntity: SerieBillet::class)]
+    private Collection $serieBillets;
+
+    public function __construct()
+    {
+        $this->serieBillets = new ArrayCollection();
+    }
 
     public function getId(): ?int
     {
@@ -126,5 +160,133 @@ class Session
         return $this;
     }
 
+    public function getCodeSession(): ?string
+    {
+        return $this->codeSession;
+    }
 
+    public function setCodeSession(?string $codeSession): self
+    {
+        $this->codeSession = $codeSession;
+
+        return $this;
+    }
+
+    public function getDesignationSession(): ?string
+    {
+        return $this->designationSession;
+    }
+
+    public function setDesignationSession($designationSession): self
+    {
+        $this->designationSession = $designationSession;
+
+        return $this;
+    }
+
+    public function getTypeSession(): ?string
+    {
+        return $this->typeSession;
+    }
+
+    public function setTypeSession(?string $typeSession): self
+    {
+        $this->typeSession = $typeSession;
+
+        return $this;
+    }
+
+    public function getFirst(): ?float
+    {
+        return $this->first;
+    }
+
+    public function setFirst(?float $first): self
+    {
+        $this->first = $first;
+
+        return $this;
+    }
+
+    public function getCatA(): ?float
+    {
+        return $this->catA;
+    }
+
+    public function setCatA(?float $catA): self
+    {
+        $this->catA = $catA;
+
+        return $this;
+    }
+
+    public function getCatB(): ?float
+    {
+        return $this->catB;
+    }
+
+    public function setCatB(?float $catB): self
+    {
+        $this->catB = $catB;
+
+        return $this;
+    }
+
+    public function getCatC(): ?float
+    {
+        return $this->catC;
+    }
+
+    public function setCatC(?float $catC): self
+    {
+        $this->catC = $catC;
+
+        return $this;
+    }
+
+    public function getCatD(): ?float
+    {
+        return $this->catD;
+    }
+
+    public function setCatD(?float $catD): self
+    {
+        $this->catD = $catD;
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, SerieBillet>
+     */
+    public function getSerieBillets(): Collection
+    {
+        return $this->serieBillets;
+    }
+
+    public function addSerieBillet(SerieBillet $serieBillet): self
+    {
+        if (!$this->serieBillets->contains($serieBillet)) {
+            $this->serieBillets->add($serieBillet);
+            $serieBillet->setSession($this);
+        }
+
+        return $this;
+    }
+
+    public function removeSerieBillet(SerieBillet $serieBillet): self
+    {
+        if ($this->serieBillets->removeElement($serieBillet)) {
+            // set the owning side to null (unless already changed)
+            if ($serieBillet->getSession() === $this) {
+                $serieBillet->setSession(null);
+            }
+        }
+
+        return $this;
+    }
+    public function __toString() 
+    {
+        return (string) $this->designationSession; 
+    }
 }

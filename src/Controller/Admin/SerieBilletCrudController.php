@@ -22,6 +22,8 @@ class SerieBilletCrudController extends AbstractCrudController
         yield AssociationField::new('acheteur');
 
         yield BooleanField::new('papier');
+        yield AssociationField::new('session','Match');
+
         yield AssociationField::new('cour');
         yield AssociationField::new('tribune');
         yield AssociationField::new('category');

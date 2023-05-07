@@ -70,7 +70,7 @@ class DashboardController extends AbstractDashboardController
 
         yield MenuItem::section('Paramêtres');
 
-        yield MenuItem::linkToCrud('Sessions', 'fa fa-home', Session::class);
+        yield MenuItem::linkToCrud('Matchs', 'fa fa-home', Session::class);
         yield MenuItem::linkToCrud('Sports', 'fa fa-home', Sport::class);
         yield MenuItem::linkToCrud('Categories', 'fa fa-home', Category::class);
         yield MenuItem::linkToCrud('Tribunes', 'fa fa-home', Tribune::class);
@@ -88,4 +88,5 @@ class DashboardController extends AbstractDashboardController
 
         // yield MenuItem::linkToCrud('The Label', 'fas fa-list', EntityClass::class);
     }
+
 }
