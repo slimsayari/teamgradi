@@ -57,7 +57,8 @@ class AcheteurCrudController extends AbstractCrudController
             yield FormField::addRow();
             yield TextareaField::new('note_login', 'Notes');
             yield FormField::addTab('Addresse');
-            yield TextField::new('dob', 'Date de naissance');
+           // yield TextField::new('dob', 'Date de naissance');
+           yield DateField::new('dob', 'Date de naissance');
             yield TextField::new('addresse',);
             yield TextField::new('cp', 'Code postale :');
             yield TextField::new('ville');

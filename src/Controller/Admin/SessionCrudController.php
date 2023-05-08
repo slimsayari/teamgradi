@@ -53,7 +53,7 @@ public function configureActions(Actions $actions): Actions
         yield TimeField::new('heure_end')->setColumns('col-md-3');
         yield TextareaField::new('description')->setColumns('col-md-12');
         yield TextField::new('designation_session');
-        yield TextField::new('code_session');
+        //yield TextField::new('code_session');
         yield TextField::new('type_session');
         yield NumberField::new('cat_a');
         yield NumberField::new('cat_b');
