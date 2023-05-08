@@ -5,9 +5,30 @@ namespace App\Controller\Admin;
 use App\Entity\Cour;
 use EasyCorp\Bundle\EasyAdminBundle\Controller\AbstractCrudController;
 use EasyCorp\Bundle\EasyAdminBundle\Field\TextField;
+use EasyCorp\Bundle\EasyAdminBundle\Config\Crud;
+use EasyCorp\Bundle\EasyAdminBundle\Config\Action;
+use EasyCorp\Bundle\EasyAdminBundle\Config\Actions;
 
 class CourCrudController extends AbstractCrudController
 {
+
+    public function configureCrud(Crud $crud): Crud
+    {
+        return $crud
+    
+            ->setPageTitle('index', 'Lieu')
+            ->setPageTitle('new', 'Create Lieu')
+            ->setEntityLabelInSingular('Lieu');
+    }
+    
+    public function configureActions(Actions $actions): Actions
+    {
+        return $actions
+            // ...
+            ->update(Crud::PAGE_INDEX, Action::NEW, function (Action $action) {
+                return $action->setIcon('fa fa-file-new')->setLabel("Add Lieu");
+            });
+    }
     public static function getEntityFqcn(): string
     {
         return Cour::class;

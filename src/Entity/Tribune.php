@@ -15,10 +15,6 @@ class Tribune
     #[ORM\Column]
     private ?int $id = null;
 
-    #[ORM\ManyToOne(inversedBy: 'tribunes')]
-    #[ORM\JoinColumn(nullable: false)]
-    private ?Cour $cour = null;
-
     #[ORM\Column(length: 255)]
     private ?string $nom = null;
 
@@ -35,17 +31,7 @@ class Tribune
         return $this->id;
     }
 
-    public function getCour(): ?Cour
-    {
-        return $this->cour;
-    }
 
-    public function setCour(?Cour $cour): self
-    {
-        $this->cour = $cour;
-
-        return $this;
-    }
 
     public function getNom(): ?string
     {
@@ -91,6 +77,6 @@ class Tribune
 
     public function __toString()
     {
-        return $this->getCour()->getNom().' - '.$this->getNom();
+        return $this->getNom();
     }
 }
