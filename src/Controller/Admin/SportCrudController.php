@@ -18,7 +18,6 @@ class SportCrudController extends AbstractCrudController
     {
         return [
             TextField::new('name'),
-            TextField::new('code'),
         ];
     }
 

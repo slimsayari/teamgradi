@@ -88,4 +88,9 @@ class Tribune
 
         return $this;
     }
+
+    public function __toString()
+    {
+        return $this->getCour()->getNom().' - '.$this->getNom();
+    }
 }

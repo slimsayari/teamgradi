@@ -16,8 +16,6 @@ class Sport
     #[ORM\Column(length: 255)]
     private ?string $name = null;
 
-    #[ORM\Column(length: 5, unique: true)]
-    private ?string $code = null;
 
     public function getId(): ?int
     {
@@ -36,15 +34,4 @@ class Sport
         return $this;
     }
 
-    public function getCode(): ?string
-    {
-        return $this->code;
-    }
-
-    public function setCode(string $code): self
-    {
-        $this->code = $code;
-
-        return $this;
-    }
 }

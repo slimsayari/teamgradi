@@ -9,6 +9,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Field\BooleanField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\DateField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\TextareaField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\TextField;
+use EasyCorp\Bundle\EasyAdminBundle\Field\NumberField;
 
 class SerieBilletCrudController extends AbstractCrudController
 {
@@ -31,7 +32,7 @@ class SerieBilletCrudController extends AbstractCrudController
         yield TextField::new('rang' );
         yield TextField::new('place' );
         yield TextareaField::new('note' );
-        yield TextField::new('commision' );
+        yield NumberField::new('commision' );
         yield DateField::new('dateAchat' );
     }
 }

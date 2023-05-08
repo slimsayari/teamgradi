@@ -46,7 +46,7 @@ class Acheteur
     #[ORM\Column(length: 255, nullable: true)]
     private ?string $addresse = null;
 
-    #[ORM\Column(length: 10, nullable: true)]
+    #[ORM\Column(length: 20, nullable: true)]
     private ?string $cp = null;
 
     #[ORM\Column(length: 50, nullable: true)]
@@ -109,61 +109,61 @@ class Acheteur
     #[ORM\OneToMany(mappedBy: 'acheteur', targetEntity: SerieBillet::class)]
     private Collection $serieBillets;
 
-    #[ORM\Column(length: 255, nullable: true)]
+    #[ORM\Column(type: Types::TEXT, nullable: true)]
     private ?string $commandIp = null;
 
     #[ORM\Column(type: Types::TEXT, nullable: true)]
     private ?string $commandIpNote = null;
 
-    #[ORM\Column(length: 255, nullable: true)]
+    #[ORM\Column(type: Types::TEXT, nullable: true)]
     private ?string $commandIp2015 = null;
 
     #[ORM\Column(type: Types::TEXT, nullable: true)]
     private ?string $commandIpNote2015 = null;
 
-    #[ORM\Column(length: 255, nullable: true)]
+    #[ORM\Column(type: Types::TEXT, nullable: true)]
     private ?string $commandIp2016 = null;
 
     #[ORM\Column(type: Types::TEXT, nullable: true)]
     private ?string $commandIpNote2016 = null;
 
-    #[ORM\Column(length: 255, nullable: true)]
+    #[ORM\Column(type: Types::TEXT, nullable: true)]
     private ?string $commandIp2017 = null;
 
     #[ORM\Column(type: Types::TEXT, nullable: true)]
     private ?string $commandIpNote2017 = null;
 
-    #[ORM\Column(length: 255, nullable: true)]
+    #[ORM\Column(type: Types::TEXT, nullable: true)]
     private ?string $commandIp2018 = null;
 
     #[ORM\Column(type: Types::TEXT, nullable: true)]
     private ?string $commandIpNote2018 = null;
 
-    #[ORM\Column(length: 255, nullable: true)]
+    #[ORM\Column(type: Types::TEXT, nullable: true)]
     private ?string $commandIp2019 = null;
 
     #[ORM\Column(type: Types::TEXT, nullable: true)]
     private ?string $commandIpNote2019 = null;
 
-    #[ORM\Column(length: 255, nullable: true)]
+    #[ORM\Column(type: Types::TEXT, nullable: true)]
     private ?string $commandIp2020 = null;
 
     #[ORM\Column(type: Types::TEXT, nullable: true)]
     private ?string $commandIpNote2020 = null;
 
-    #[ORM\Column(length: 255, nullable: true)]
+    #[ORM\Column(type: Types::TEXT, nullable: true)]
     private ?string $commandIp2021 = null;
 
-    #[ORM\Column(length: 300)]
+    #[ORM\Column(type: Types::TEXT, nullable: true)]
     private ?string $commandIpNote2021 = null;
 
-    #[ORM\Column(length: 255, nullable: true)]
+    #[ORM\Column(type: Types::TEXT, nullable: true)]
     private ?string $commandIp2022 = null;
 
     #[ORM\Column(type: Types::TEXT, nullable: true)]
     private ?string $commandIpNote2022 = null;
 
-    #[ORM\Column(length: 255, nullable: true)]
+    #[ORM\Column(type: Types::TEXT, nullable: true)]
     private ?string $commandIp2023 = null;
 
     #[ORM\Column(type: Types::TEXT, nullable: true)]
@@ -901,6 +901,6 @@ class Acheteur
 
     public function __toString()
     {
-       return $this->getNom();
+       return $this->getNom().' '.$this->getPrenom();
     }
 }
