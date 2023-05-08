@@ -96,6 +96,8 @@ class AcheteurCrudController extends AbstractCrudController
             
 
             yield FormField::addTab('Commandes IP');
+            yield TextField::new('commandIp2023', 'Commande ip 2023 :');
+            yield TextareaField::new('commandIpNote2023', 'Commande ip Note :');
             yield TextField::new('commandIp', 'Creation Compte ip :');
             yield TextareaField::new('commandIpNote', 'Creation Compte ip Note :');
             yield TextField::new('commandIp2015', 'Commande ip 2015 :');
@@ -114,8 +116,7 @@ class AcheteurCrudController extends AbstractCrudController
             yield TextareaField::new('commandIpNote2021', 'Commande ip Note :');
             yield TextField::new('commandIp2022', 'Commande ip 2022 :');
             yield TextareaField::new('commandIpNote2022', 'Commande ip Note :');
-            yield TextField::new('commandIp2023', 'Commande ip 2023 :');
-            yield TextareaField::new('commandIpNote2023', 'Commande ip Note :');
+           
         }
     }
     
