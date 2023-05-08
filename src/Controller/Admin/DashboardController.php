@@ -75,7 +75,7 @@ class DashboardController extends AbstractDashboardController
         yield MenuItem::linkToCrud('Categories', 'fa fa-home', Category::class);
         yield MenuItem::linkToCrud('Tribunes', 'fa fa-home', Tribune::class);
         yield MenuItem::linkToCrud('Couleurs', 'fa fa-home', Couleur::class);
-        yield MenuItem::linkToCrud('Cout', 'fa fa-home', Cour::class);
+        yield MenuItem::linkToCrud('Lieu', 'fa fa-home', Cour::class);
         yield MenuItem::linkToCrud('Etat', 'fa fa-home', Etat::class);
         yield MenuItem::linkToCrud('Mode paiement', 'fa fa-home', ModePaiement::class);
         yield MenuItem::linkToCrud('Paiement', 'fa fa-home', Paiement::class);
