@@ -287,6 +287,6 @@ class Session
     }
     public function __toString() 
     {
-        return (string) $this->designationSession; 
+        return (string) $this->codeSession; 
     }
 }
