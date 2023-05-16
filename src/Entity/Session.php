@@ -10,7 +10,6 @@ use Doctrine\ORM\Mapping as ORM;
 use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 
 #[ORM\Entity(repositoryClass: SessionRepository::class)]
-//#[UniqueEntity(fields: ['annee'])]
 class Session
 {
     #[ORM\Id]
@@ -20,6 +19,9 @@ class Session
 
     #[ORM\ManyToOne]
     private ?Sport $design = null;
+
+    #[ORM\ManyToOne]
+    private ?Events $event = null;
 
     #[ORM\Column(type: Types::DATE_MUTABLE, nullable: true)]
     private ?\DateTimeInterface $date = null;
@@ -63,7 +65,7 @@ class Session
     #[ORM\Column(nullable: true)]
     private ?float $catD = null;
 
-    #[ORM\OneToMany(mappedBy: 'session', targetEntity: SerieBillet::class)]
+    #[ORM\OneToMany(mappedBy: 'session', targetEntity: SerieBillet::class, cascade: ['persist'])]
     private Collection $serieBillets;
 
     public function __construct()
@@ -84,6 +86,18 @@ class Session
     public function setDesign(?Sport $design): self
     {
         $this->design = $design;
+
+        return $this;
+    }
+
+    public function getEevent(): ?Events
+    {
+        return $this->event;
+    }
+
+    public function setEvent(?Events $event): self
+    {
+        $this->event = $event;
 
         return $this;
     }
@@ -285,6 +299,21 @@ class Session
 
         return $this;
     }
+
+    /**
+     * @return string
+     */
+    public function getSportName(): string
+    {
+        return $this->design->getName();
+    }
+
+    public function getLocalizedDate(): string
+    {
+        setlocale(LC_ALL, 'fr_FR.utf8');
+        return strftime('%A %d %B %Y', $this->date->getTimestamp());
+    }
+
     public function __toString() 
     {
         return (string) $this->codeSession; 

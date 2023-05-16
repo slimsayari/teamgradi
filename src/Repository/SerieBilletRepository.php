@@ -39,28 +39,106 @@ class SerieBilletRepository extends ServiceEntityRepository
         }
     }
 
-//    /**
-//     * @return SerieBillet[] Returns an array of SerieBillet objects
-//     */
-//    public function findByExampleField($value): array
-//    {
-//        return $this->createQueryBuilder('s')
-//            ->andWhere('s.exampleField = :val')
-//            ->setParameter('val', $value)
-//            ->orderBy('s.id', 'ASC')
-//            ->setMaxResults(10)
-//            ->getQuery()
-//            ->getResult()
-//        ;
-//    }
+    public function getTotal($filters)
+    {
+        $queryBuilder = $this->createQueryBuilder('b'); // 'b' est un alias pour 'billet'
 
-//    public function findOneBySomeField($value): ?SerieBillet
-//    {
-//        return $this->createQueryBuilder('s')
-//            ->andWhere('s.exampleField = :val')
-//            ->setParameter('val', $value)
-//            ->getQuery()
-//            ->getOneOrNullResult()
-//        ;
-//    }
+        // Ajouter les conditions de filtrage si les filtres sont définis
+        if (isset($filters['acheteur'])) {
+            $queryBuilder->innerJoin('b.acheteur', 'a')
+                ->andWhere('a.id '.$filters['acheteur']['comparison'].' :value')
+                ->setParameter('value', $filters['acheteur']['value']);
+        }
+
+        if (isset($filters['session'])) {
+            $queryBuilder->innerJoin('b.session', 's');
+            $queryBuilder->andWhere('s.id = :value')
+                ->setParameter('value', $filters['session']['value']);
+        }
+
+        if (isset($filters['cour'])) {
+            $queryBuilder->innerJoin('b.cour', 'c');
+            $queryBuilder->andWhere('c.id '.$filters['cour']['comparison'].' :cour')
+                ->setParameter('cour', $filters['cour']['value']);
+        }
+
+        if (isset($filters['sportFilter'])) {
+            if (!isset($filters['session'])) {
+                $queryBuilder->innerJoin('b.session', 's');
+            }
+            $queryBuilder->innerJoin('s.design', 'd')
+                ->andWhere('d.id = :value')
+                ->setParameter('value', $filters['sportFilter']['sport']);
+        }
+
+        if (isset($filters['sessionDateFilter'])) {
+            if (!isset($filters['session'])) {
+                $queryBuilder->innerJoin('b.session', 's');
+            }
+            $queryBuilder->andWhere('s.date '.$filters['sessionDateFilter']['comparison'].' :value')
+                ->setParameter('value', $filters['sessionDateFilter']['value']);
+        }
+
+        if (isset($filters['category'])) {
+            $queryBuilder->innerJoin('b.category', 'cat');
+            $queryBuilder->andWhere('cat.id '.$filters['category']['comparison'].' :category')
+                ->setParameter('category', $filters['category']['value']);
+        }
+
+        $queryBuilder->select('SUM((b.tarif * b.nbr)) as total');
+
+        return $queryBuilder->getQuery()->getSingleScalarResult();
+    }
+
+
+    public function getTotalBillet($filters)
+    {
+        $queryBuilder = $this->createQueryBuilder('b'); // 'b' est un alias pour 'billet'
+
+        // Ajouter les conditions de filtrage si les filtres sont définis
+        if (isset($filters['acheteur'])) {
+            $queryBuilder->innerJoin('b.acheteur', 'a')
+                ->andWhere('a.id '.$filters['acheteur']['comparison'].' :value')
+                ->setParameter('value', $filters['acheteur']['value']);
+        }
+
+        if (isset($filters['session'])) {
+            $queryBuilder->innerJoin('b.session', 's');
+            $queryBuilder->andWhere('s.id = :value')
+                ->setParameter('value', $filters['session']['value']);
+        }
+
+        if (isset($filters['cour'])) {
+            $queryBuilder->innerJoin('b.cour', 'c');
+            $queryBuilder->andWhere('c.id '.$filters['cour']['comparison'].' :cour')
+                ->setParameter('cour', $filters['cour']['value']);
+        }
+
+        if (isset($filters['sportFilter'])) {
+            if (!isset($filters['session'])) {
+                $queryBuilder->innerJoin('b.session', 's');
+            }
+            $queryBuilder->innerJoin('s.design', 'd')
+                ->andWhere('d.id = :value')
+                ->setParameter('value', $filters['sportFilter']['sport']);
+        }
+
+        if (isset($filters['sessionDateFilter'])) {
+            if (!isset($filters['session'])) {
+                $queryBuilder->innerJoin('b.session', 's');
+            }
+            $queryBuilder->andWhere('s.date '.$filters['sessionDateFilter']['comparison'].' :value')
+                ->setParameter('value', $filters['sessionDateFilter']['value']);
+        }
+
+        if (isset($filters['category'])) {
+            $queryBuilder->innerJoin('b.category', 'cat');
+            $queryBuilder->andWhere('cat.id '.$filters['category']['comparison'].' :category')
+                ->setParameter('category', $filters['category']['value']);
+        }
+
+        $queryBuilder->select('SUM(b.nbr) as total');
+
+        return $queryBuilder->getQuery()->getSingleScalarResult();
+    }
 }

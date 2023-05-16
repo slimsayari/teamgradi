@@ -2,11 +2,19 @@
 
 namespace App\Controller\Admin;
 
+use App\Entity\Billet;
 use App\Entity\SerieBillet;
+use App\Filter\SerieBillet\Session\CodeSessionFilter;
+use App\Filter\SerieBillet\Session\SessionDateFilter;
+use App\Filter\SerieBillet\Session\SportFilter;
+use App\Filter\SessionFilter;
+use App\Repository\SerieBilletRepository;
+use EasyCorp\Bundle\EasyAdminBundle\Config\KeyValueStore;
 use EasyCorp\Bundle\EasyAdminBundle\Controller\AbstractCrudController;
 use EasyCorp\Bundle\EasyAdminBundle\Field\AssociationField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\BooleanField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\DateField;
+use EasyCorp\Bundle\EasyAdminBundle\Field\DateTimeField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\TextareaField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\TextField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\NumberField;
@@ -14,33 +22,80 @@ use EasyCorp\Bundle\EasyAdminBundle\Config\Filters;
 use EasyCorp\Bundle\EasyAdminBundle\Filter\EntityFilter;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Crud;
 use Doctrine\ORM\EntityManagerInterface;
+use EasyCorp\Bundle\EasyAdminBundle\Filter\TextFilter;
 
 class SerieBilletCrudController extends AbstractCrudController
 {
+    private $serieBilletRepository;
 
-    
+    public function __construct(EntityManagerInterface $entityManager, SerieBilletRepository $serieBilletRepository)
+    {
+        $this->entityManager = $entityManager;
+        $this->serieBilletRepository = $serieBilletRepository;
+    }
+
+    public function configureResponseParameters(KeyValueStore $responseParameters): KeyValueStore
+    {
+        $filters = (isset($_GET['filters'])) ? $_GET['filters'] : [];
+        $total = $this->serieBilletRepository->getTotal($filters);
+        $qty = $this->serieBilletRepository->getTotalBillet($filters);
+        $responseParameters->set('total', $total);
+        $responseParameters->set('qty', $qty);
+        return $responseParameters;
+    }
+
     public function persistEntity(EntityManagerInterface $entityManager, $entityInstance): void
     {
-           // could add aleatoir by custom fn from entity by tribune to seriebillet Aléatoire should be in db
-           if($entityInstance->getTribune()->getNom() === "Aléatoire")
-           {
-            // placed to service for custom specifiq random conditions
-            $randomEscalier = random_int(1, 10);
-            $randomRang = random_int(1, 10);
-            $randomPlace = random_int(1, 10);
+        // placed to service for custom specifiq random conditions
+        /** @var SerieBillet $entityInstance */
+        $qty = intval($entityInstance->getNbr());
+        $nbmax = 999 - $qty;
+        $randomEscalierNumber = random_int(100, $nbmax);
+        $randomEscalier = 'X-' . $randomEscalierNumber;
+        $randomRangNumber = random_int(100, $nbmax);
+        $randomRang = 'Y-' . $randomRangNumber;
+        $randomPlaceNumber = random_int(100, $nbmax);
+        $randomPlace = 'Z-' . $randomPlaceNumber;
 
-            $entityInstance->setEscalier($randomEscalier);
-            $entityInstance->setRang($randomRang);
-            $entityInstance->setPlace($randomPlace);
-           }
-        
-            parent::persistEntity($entityManager, $entityInstance);
-        
+        $entityInstance->setEscalier($randomEscalier);
+        $entityInstance->setRang($randomRang);
+        $entityInstance->setPlace($randomPlace);
+
+        for ($i = 1; $i <= $qty; $i++) {
+            $billet = new Billet();
+            $billet->setSerieBillet($entityInstance)
+                ->setAcheteur($entityInstance->getAcheteur())
+                ->setActive($entityInstance->isActive())
+                ->setCategory($entityInstance->getCategory())
+                ->setCommision($entityInstance->getCommision())
+                ->setCour($entityInstance->getCour())
+                ->setDateAchat($entityInstance->getDateAchat())
+                ->setEscalier('X-' . $randomEscalierNumber + $i)
+                ->setNbr(1)
+                ->setNote($entityInstance->getNote())
+                ->setPapier($entityInstance->isPapier())
+                ->setPlace('Y-' . $randomPlaceNumber + $i)
+                ->setRang('Z-' . $randomRangNumber + $i)
+                ->setSession($entityInstance->getSession())
+                ->setTarif($entityInstance->getTarif())
+                ->setTribune($entityInstance->getTribune());
+            $entityManager->persist($billet);
+            $entityManager->flush();
+        }
+
+        $entityManager->persist($entityInstance);
+        $entityManager->flush();
     }
 
     public function configureFilters(Filters $filters): Filters
     {
-        return $filters->add(EntityFilter::new('tribune')) ;
+        return $filters
+            ->add(EntityFilter::new('acheteur', 'Acheteur'))
+            ->add(EntityFilter::new('cour', 'Stade'))
+            ->add(SportFilter::new('sportFilter', 'Sport'))
+            ->add(SessionDateFilter::new('sessionDateFilter', 'Date'))
+            ->add(EntityFilter::new('session', 'Code liste'))
+            ;
     }
 
     public static function getEntityFqcn(): string
@@ -49,28 +104,50 @@ class SerieBilletCrudController extends AbstractCrudController
     }
 
     public function createEntity(string $entityFqcn)
-    {   
-        $dateImmutable = new \DateTime('@'.strtotime('now'));
+    {
+        $dateImmutable = new \DateTime('@' . strtotime('now'));
         $serie = new SerieBillet();
         $serie->setDateAchat($dateImmutable);
         return $serie;
     }
 
+    public function configureCrud(Crud $crud): Crud
+    {
+        return $crud
+            ->overrideTemplate('crud/index', 'admin/SerieBillet/index.html.twig');
+    }
+
     public function configureFields(string $pageName): iterable
     {
-        yield AssociationField::new('acheteur');
-
-        yield BooleanField::new('papier');
-        yield AssociationField::new('session','Match');
-
-        yield AssociationField::new('cour');
-        yield AssociationField::new('tribune');
-        yield AssociationField::new('category');
-        yield TextField::new('escalier');
-        yield TextField::new('rang' );
-        yield TextField::new('place' );
-        yield TextareaField::new('note' );
-        yield NumberField::new('commision' );
-        yield DateField::new('dateAchat' );
+        if ($pageName === Crud::PAGE_INDEX) {
+            yield AssociationField::new('acheteur');
+            yield TextField::new('session.localizedDate', 'Date');
+            yield TextField::new('cour.nom', 'Stade');
+            yield TextField::new('session.design.name', 'Sport');
+            yield TextField::new('session.codeSession', 'Code');
+            yield TextField::new('session.description', 'Match')->setTemplatePath('admin/SerieBillet/fields/match.html.twig');
+            yield TextField::new('category.nom', 'Catégorie');
+            yield NumberField::new('nbr', 'Quantité');
+            yield TextField::new('tribune.nom', 'Tribune');
+            yield TextField::new('escalier');
+            yield TextField::new('rang');
+            yield TextField::new('place');
+            yield NumberField::new('tarif');
+        } else {
+            yield AssociationField::new('acheteur');
+            yield BooleanField::new('papier', 'Billets papiers');
+            yield AssociationField::new('session', 'Match');
+            yield AssociationField::new('cour', 'Stade');
+            yield AssociationField::new('tribune');
+            yield AssociationField::new('category');
+            yield NumberField::new('nbr', 'Quantité');
+            yield TextField::new('escalier');
+            yield TextField::new('rang');
+            yield TextField::new('place');
+            yield NumberField::new('tarif', 'Tarif');
+            yield TextareaField::new('note', 'Note');
+            yield NumberField::new('commision', 'Comission');
+            yield DateField::new('dateAchat', "Date d'achat");
+        }
     }
 }
