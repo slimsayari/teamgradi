@@ -7,6 +7,7 @@ use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
+use Doctrine\ORM\Mapping\OneToMany;
 
 #[ORM\Entity(repositoryClass: AcheteurRepository::class)]
 class Acheteur
@@ -106,7 +107,7 @@ class Acheteur
     #[ORM\Column(type: Types::TEXT, nullable: true)]
     private ?string $note_login = null;
 
-    #[ORM\OneToMany(mappedBy: 'acheteur', targetEntity: SerieBillet::class)]
+    #[OneToMany(mappedBy: 'acheteur', targetEntity: SerieBillet::class, cascade: ['remove'])]
     private Collection $serieBillets;
 
     #[ORM\Column(type: Types::TEXT, nullable: true)]
@@ -186,6 +187,9 @@ class Acheteur
 
     #[ORM\Column(length: 255, nullable: true)]
     private ?string $diretctedBy2323 = null;
+
+    #[ORM\Column(length: 255, nullable: true)]
+    private ?string $noteCb = null;
 
     public function __construct()
     {
@@ -550,7 +554,7 @@ class Acheteur
         return $this->note_login;
     }
 
-    public function setNoteLogin(string $note_login): self
+    public function setNoteLogin(?string $note_login): self
     {
         $this->note_login = $note_login;
 
@@ -899,8 +903,62 @@ class Acheteur
         return $this;
     }
 
+    public function getNoteCb(): ?string
+    {
+        return $this->noteCb;
+    }
+
+    public function setNoteCb(?string $noteCb): self
+    {
+        $this->noteCb = $noteCb;
+
+        return $this;
+    }
+
     public function __toString()
     {
        return $this->getNom().' '.$this->getPrenom();
+    }
+
+    /**
+     * @return string|null
+     */
+    public function getColorCode(): ?string
+    {
+        // Vérifiez si l'entité COLOR est associée à l'acheteur
+        if (null === $this->couleur) {
+            return null;
+        }
+
+        // Récupérez le code couleur de l'entité COLOR associée
+        return $this->couleur->getCode();
+    }
+
+    public function getTotalCommandes(): float
+    {
+        $total = 0;
+        /** @var SerieBillet $serieBillet */
+        foreach ($this->getSerieBillets() as $serieBillet) {
+            $qty = $serieBillet->getNbr();
+            $total += ($serieBillet->getTarif()*$qty);
+        }
+
+        return $total;
+    }
+
+    public function getTotalSerieBillet(): int
+    {
+        return count($this->getSerieBillets());
+    }
+
+    public function getTotalBillet(): int
+    {
+        $total = 0;
+        /** @var SerieBillet $serieBillet */
+        foreach ($this->getSerieBillets() as $serieBillet) {
+            $total += $serieBillet->getNbr();
+        }
+
+        return $total;
     }
 }
