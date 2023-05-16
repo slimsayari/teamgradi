@@ -1,0 +1,14 @@
+{% extends '@EasyAdmin/crud/index.html.twig' %}
+
+{% block table_footer %}
+    <tr>
+        <td colspan="15">
+            <strong>nombre total de billets</strong> : {{ qty }}
+        </td>
+    </tr>
+    <tr>
+        <td colspan="15">
+            <strong>Montant total</strong> : {% if total > 0 %}{{ total }}{% else %}0{% endif %} €
+        </td>
+    </tr>
+{% endblock table_footer %}

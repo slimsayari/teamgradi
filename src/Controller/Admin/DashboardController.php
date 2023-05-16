@@ -11,6 +11,7 @@ use App\Entity\Client;
 use App\Entity\Couleur;
 use App\Entity\Cour;
 use App\Entity\Etat;
+use App\Entity\Events;
 use App\Entity\Gestionnaire;
 use App\Entity\Langue;
 use App\Entity\ModePaiement;
@@ -61,8 +62,12 @@ class DashboardController extends AbstractDashboardController
     {
         yield MenuItem::linkToDashboard('Dashboard', 'fa fa-home');
 
+        yield MenuItem::linkToCrud('Evénements', 'fa fa-user', Events::class);
         yield MenuItem::linkToCrud('Serie Billet', 'fa fa-user', SerieBillet::class);
+        yield MenuItem::linkToCrud('Billets', 'fa fa-user', Billet::class);
+
         yield MenuItem::section('Users');
+
         yield MenuItem::linkToCrud('Acheteurs', 'fa fa-user', Acheteur::class);
         yield MenuItem::linkToCrud('Clients', 'fa fa-user', Client::class);
         yield MenuItem::linkToCrud('Brokers', 'fa fa-user', Broker::class);
@@ -85,8 +90,6 @@ class DashboardController extends AbstractDashboardController
         yield MenuItem::linkToCrud('Statut', 'fa fa-home', Statut::class);
         yield MenuItem::linkToCrud('Langues', 'fa fa-home', Langue::class);
         yield MenuItem::linkToCrud('Type Prepeyé', 'fa fa-home', TypePrepaye::class);
-
-        // yield MenuItem::linkToCrud('The Label', 'fas fa-list', EntityClass::class);
     }
 
 }
