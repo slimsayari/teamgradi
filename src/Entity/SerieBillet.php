@@ -3,8 +3,11 @@
 namespace App\Entity;
 
 use App\Repository\SerieBilletRepository;
+use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
+use Doctrine\ORM\Mapping\OneToMany;
 
 #[ORM\Entity(repositoryClass: SerieBilletRepository::class)]
 class SerieBillet
@@ -18,9 +21,11 @@ class SerieBillet
     private ?\DateTimeInterface $dateAchat = null;
 
     #[ORM\ManyToOne]
+    #[ORM\OrderBy(["nom" => "ASC"])]
     private ?Cour $cour = null;
 
     #[ORM\ManyToOne]
+    #[ORM\OrderBy(["nom" => "ASC"])]
     private ?Category $category = null;
 
     #[ORM\Column(length: 255, nullable: true)]
@@ -35,7 +40,8 @@ class SerieBillet
     #[ORM\Column(length: 20, nullable: true)]
     private ?string $place = null;
 
-    #[ORM\ManyToOne(inversedBy: 'serieBillets')]
+    #[ORM\ManyToOne(targetEntity: Acheteur::class, cascade: ['persist'], inversedBy: 'serieBillets')]
+    #[ORM\OrderBy(["prenom" => "ASC"])]
     private ?Acheteur $acheteur = null;
 
     #[ORM\Column(type: Types::TEXT, nullable: true)]
@@ -54,11 +60,20 @@ class SerieBillet
     private ?bool $active = null;
 
     #[ORM\ManyToOne(inversedBy: 'serieBillets')]
+    #[ORM\OrderBy(["nom" => "ASC"])]
     private ?Tribune $tribune = null;
 
-    #[ORM\ManyToOne(inversedBy: 'serieBillets')]
-    private ?Session $session = null;
+    #[ORM\ManyToOne(targetEntity: Session::class, inversedBy: 'serieBillets')]
+    private $session;
 
+    #[OneToMany(mappedBy: 'serieBillet', targetEntity: Billet::class, cascade: ['remove'])]
+    private Collection $billets;
+
+    public function __construct()
+    {
+        $this->dateAchat = new \DateTime('now');
+        $this->billets = new ArrayCollection();
+    }
 
     public function getId(): ?int
     {
@@ -245,5 +260,41 @@ class SerieBillet
         return $this;
     }
 
-  
+    public function __toString(): string
+    {
+        $acheteurName = $this->acheteur ? $this->acheteur->getNom().' '.$this->acheteur->getPrenom() : '';
+        $sessionDesc = $this->session ? $this->session->getDescription() : '';
+
+        return $acheteurName. ' - '.$sessionDesc;
+    }
+
+    /**
+     * @return Collection<int, Billet>
+     */
+    public function getBillets(): Collection
+    {
+        return $this->billets;
+    }
+
+    public function addBillet(Billet $billet): self
+    {
+        if (!$this->billets->contains($billet)) {
+            $this->billets->add($billet);
+            $billet->setSerieBillet($this);
+        }
+
+        return $this;
+    }
+
+    public function removeBillet(Billet $billet): self
+    {
+        if ($this->billets->removeElement($billet)) {
+            // set the owning side to null (unless already changed)
+            if ($billet->getSerieBillet() === $this) {
+                $billet->setSerieBillet(null);
+            }
+        }
+
+        return $this;
+    }
 }
