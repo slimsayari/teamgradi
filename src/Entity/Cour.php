@@ -18,7 +18,8 @@ class Cour
     #[ORM\Column(length: 50)]
     private ?string $nom = null;
 
-
+    #[ORM\OneToMany(mappedBy: 'session', targetEntity: SerieBillet::class, cascade: ['persist'])]
+    private Collection $serieBillets;
     public function getId(): ?int
     {
         return $this->id;
@@ -38,6 +39,35 @@ class Cour
     public function __toString()
     {
         return $this->getNom();
+    }
+  /**
+     * @return Collection<int, SerieBillet>
+     */
+    public function getSerieBillets(): Collection
+    {
+        return $this->serieBillets;
+    }
+
+    public function addSerieBillet(SerieBillet $serieBillet): self
+    {
+        if (!$this->serieBillets->contains($serieBillet)) {
+            $this->serieBillets->add($serieBillet);
+            $serieBillet->setSession($this);
+        }
+
+        return $this;
+    }
+
+    public function removeSerieBillet(SerieBillet $serieBillet): self
+    {
+        if ($this->serieBillets->removeElement($serieBillet)) {
+            // set the owning side to null (unless already changed)
+            if ($serieBillet->getSession() === $this) {
+                $serieBillet->setSession(null);
+            }
+        }
+
+        return $this;
     }
 
 }

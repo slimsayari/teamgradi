@@ -141,4 +141,72 @@ class SerieBilletRepository extends ServiceEntityRepository
 
         return $queryBuilder->getQuery()->getSingleScalarResult();
     }
+
+    public function getDashboard()
+    {
+        $query = $this->createQueryBuilder('b')
+      //  ->select("b, count(b.cour) as total")
+       // ->join("b.cour", "c")
+        ->groupBy("b.cour")
+        ->getQuery()
+        ->getResult();
+
+return $query;
+    }
+
+    public function getCategory()
+    {
+        $query = $this->createQueryBuilder('b')
+      //  ->select("b, count(b.cour) as total")
+       // ->join("b.cour", "c")
+        ->groupBy("b.cour","b.category")
+        ->getQuery()
+        ->getResult();
+
+return $query;
+    }
+
+    public function getMatch()
+    {
+        $query = $this->createQueryBuilder('b')
+      //  ->select("b, count(b.cour) as total")
+       // ->join("b.cour", "c")
+        ->groupBy("b.session")
+        ->addGroupBy('b.cour')
+        //->addGroupBy('b.category')
+        ->getQuery()
+        ->getResult();
+
+return $query;
+    }
+
+    public function getMatchCategory()
+    {
+        $query = $this->createQueryBuilder('b')
+      //  ->select("b, count(b.cour) as total")
+       // ->join("b.cour", "c")
+       // ->groupBy("b.session")
+       // ->addGroupBy('b.category')
+        //->addGroupBy('b.category')
+        ->getQuery()
+        ->getResult();
+
+return $query;
+    }
+
+  
+   public function findByBilletField($category,$session,$cour)
+    {
+        return $this->createQueryBuilder('b')
+        ->select('count(b.id) as total')
+           ->andWhere('b.session = :session')
+           ->andWhere('b.cour = :cour')
+           ->andWhere('b.category = :category')
+           ->setParameter('session', $session)
+           ->setParameter('category', $category)
+           ->setParameter('cour', $cour)
+           ->getQuery()
+           ->getSingleResult();
+    }
+
 }
