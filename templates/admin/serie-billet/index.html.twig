@@ -2,31 +2,31 @@
 {% extends '@EasyAdmin/layout.html.twig' %}
 
 {% block content %}
-    <h1>{{ entity_config.name }}</h1>
-    <table>
-        <thead>
-        <tr>
-            {% for field_name, metadata in fields %}
-                <th>{{ metadata.label }}</th>
-            {% endfor %}
-        </tr>
-        </thead>
-        <tbody>
-        {% for entity in entities %}
-            <tr>
-                {{ dump(entity) }}
-                {#  for field_name, metadata in fields %}
-                    {% set field_value = attribute(entity, field_name) %}
-                    {% if metadata.property == 'status' %}
-                        <td class="{% if field_value == 'published' %}published{% elseif field_value == 'draft' %}draft{% else %}unknown{% endif %}">
-                            {{ field_value }}
-                        </td>
-                    {% else %}
-                        <td>{{ field_value }}</td>
-                    {% endif %}
-                {% endfor %}#}
-            </tr>
-        {% endfor %}
-        </tbody>
-    </table>
+	<h1>{{ entity_config.name }}</h1>
+	<table>
+		<thead>
+			<tr>
+				{% for field_name, metadata in fields %}
+					<th>{{ metadata.label }}</th>
+				{% endfor %}
+			</tr>
+		</thead>
+		<tbody>
+			{% for entity in entities %}
+				<tr>
+					{{ dump(entity) }}
+					{#  for field_name, metadata in fields %}
+					                    {% set field_value = attribute(entity, field_name) %}
+					                    {% if metadata.property == 'status' %}
+					                        <td class="{% if field_value == 'published' %}published{% elseif field_value == 'draft' %}draft{% else %}unknown{% endif %}">
+					                            {{ field_value }}
+					                        </td>
+					                    {% else %}
+					                        <td>{{ field_value }}</td>
+					                    {% endif %}
+					                {% endfor %}#}
+				</tr>
+			{% endfor %}
+		</tbody>
+	</table>
 {% endblock %}

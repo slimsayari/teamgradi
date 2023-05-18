@@ -63,4 +63,19 @@ class CourRepository extends ServiceEntityRepository
 //            ->getOneOrNullResult()
 //        ;
 //    }
+
+
+public function getDashboard()
+{
+    $query = $this->createQueryBuilder('c')
+    ->innerJoin('c.b', 'b')
+    // ->select("b, count(b.cour) as total")
+  //  ->join("b.c", "c")
+   // ->groupBy("c")
+    ->getQuery()
+    ->getResult();
+
+return $query;
+}
+
 }

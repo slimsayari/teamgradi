@@ -1,10 +1,63 @@
 {% extends '@EasyAdmin/page/content.html.twig' %}
 
-{% block content_title %}Dashbord{% endblock %}
-{% block page_actions %}
-
+{% block content_title %}Dashbord
 {% endblock %}
+{% block page_actions %}{% endblock %}
 
 {% block main %}
 
+	{% for billet in billets %}
+		<br>
+		{% set index = 0 %}
+		{% for cat in categories %}
+			{% if cat.getCour == billet.getCour %}
+				{% set index = index + 1 %}
+			{% endif %}
+		{% endfor %}
+		<table class="table table-bordered">
+			<thead>
+				<tr>
+					<th scope="col">#</th>
+					<th colspan="{{index}}">{{billet.getCour.nom}}</th>
+					<th scope="col">Total</th>
+				</tr>
+			</thead>
+			<tbody>
+				<tr>
+					<th scope="row">Match</th>
+					{% for cat in categories %}
+						{% if cat.getCour == billet.getCour %}
+							<td>{{cat.getCategory.nom}}</td>
+						{% endif %}
+					{% endfor %}
+
+
+				</tr>
+
+				{% for match in matchs %}
+					{% set sum = 0 %}
+
+					<tr>
+						{% if match.getCour == billet.getCour %}
+							<td>{{ match.getSession.codeSession}}</td>
+							{% for cat in categories %}
+								{% if cat.getCour == billet.getCour   %}
+									<td>
+										{% set sum = sum + billet(cat.getCategory.id,match.getSession.id,match.getCour.id)%}
+										{{billet(cat.getCategory.id,match.getSession.id,match.getCour.id)}}</td>
+								{% endif %}
+
+							{% endfor %}
+							<td>{{sum}}</td>
+						{% endif %}
+
+					</tr>
+				{% endfor %}
+				<tr>
+					<td>Totaux</td>
+					<td></td>
+				</tr>
+			</tbody>
+		</table>
+	{% endfor %}
 {% endblock %}

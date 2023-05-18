@@ -43,14 +43,27 @@ use EasyCorp\Bundle\EasyAdminBundle\Config\MenuItem;
 use EasyCorp\Bundle\EasyAdminBundle\Controller\AbstractDashboardController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
+use Doctrine\ORM\EntityManagerInterface;
 
 class DashboardController extends AbstractDashboardController
 {
     #[Route(path: '/admin', name: 'admin')]
-    public function index(): Response
+    public function dashboard(EntityManagerInterface $entityManager): Response
     {
-        return $this->render('admin/dashboard.html.twig');
-    }
+
+        $billets = $entityManager->getRepository(SerieBillet::class)->getDashboard();
+        $cat = $entityManager->getRepository(SerieBillet::class)->getCategory();
+        $matchs = $entityManager->getRepository(SerieBillet::class)->getMatch();
+        $matchsc = $entityManager->getRepository(SerieBillet::class)->getMatchCategory();
+  //dd($matchsc);
+          return $this->render('admin/dashboard.html.twig', [
+              'billets' => $billets,
+              'categories' => $cat,
+              'matchs' => $matchs,
+              'matchCategory' => $matchsc
+          ]);
+            }
+    
 
     public function configureDashboard(): Dashboard
     {
