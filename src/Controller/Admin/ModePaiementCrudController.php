@@ -16,7 +16,7 @@ class ModePaiementCrudController extends AbstractCrudController
     public function configureFields(string $pageName): iterable
     {
         return [
-            TextField::new('nom'),
+            TextField::new('nom')->setTemplatePath('admin/field/edit_link.html.twig'),
         ];
     }
 }

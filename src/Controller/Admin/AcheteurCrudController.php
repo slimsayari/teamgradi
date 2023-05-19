@@ -5,26 +5,37 @@ namespace App\Controller\Admin;
 use App\Entity\Acheteur;
 use App\Entity\Billet;
 use App\Entity\SerieBillet;
-use App\Field\HtmlBlockField;
-use App\Filter\RelatedEntityFilter;
 use App\Form\SerieBilletFormType;
 use Doctrine\ORM\EntityManagerInterface;
+use EasyCorp\Bundle\EasyAdminBundle\Collection\FieldCollection;
+use EasyCorp\Bundle\EasyAdminBundle\Config\Action;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Filters;
+use EasyCorp\Bundle\EasyAdminBundle\Config\KeyValueStore;
+use EasyCorp\Bundle\EasyAdminBundle\Context\AdminContext;
 use EasyCorp\Bundle\EasyAdminBundle\Controller\AbstractCrudController;
+use EasyCorp\Bundle\EasyAdminBundle\Event\AfterCrudActionEvent;
+use EasyCorp\Bundle\EasyAdminBundle\Event\AfterEntityUpdatedEvent;
+use EasyCorp\Bundle\EasyAdminBundle\Event\BeforeCrudActionEvent;
+use EasyCorp\Bundle\EasyAdminBundle\Event\BeforeEntityUpdatedEvent;
+use EasyCorp\Bundle\EasyAdminBundle\Exception\ForbiddenActionException;
+use EasyCorp\Bundle\EasyAdminBundle\Exception\InsufficientEntityPermissionException;
+use EasyCorp\Bundle\EasyAdminBundle\Factory\EntityFactory;
 use EasyCorp\Bundle\EasyAdminBundle\Field\AssociationField;
+use EasyCorp\Bundle\EasyAdminBundle\Field\BooleanField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\CollectionField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\CountryField;
-use EasyCorp\Bundle\EasyAdminBundle\Field\Field;
 use EasyCorp\Bundle\EasyAdminBundle\Field\FormField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\TextareaField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\TextField;
-use EasyCorp\Bundle\EasyAdminBundle\Field\BooleanField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\DateField;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Crud;
-use EasyCorp\Bundle\EasyAdminBundle\Config\Action;
-use EasyCorp\Bundle\EasyAdminBundle\Config\Actions;
 use EasyCorp\Bundle\EasyAdminBundle\Filter\EntityFilter;
 use EasyCorp\Bundle\EasyAdminBundle\Filter\TextFilter;
+use EasyCorp\Bundle\EasyAdminBundle\Security\Permission;
+use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
+use Symfony\Component\HttpKernel\Exception\MethodNotAllowedHttpException;
+use Symfony\Component\Security\Core\Exception\InvalidCsrfTokenException;
 
 class AcheteurCrudController extends AbstractCrudController
 {
@@ -36,24 +47,24 @@ class AcheteurCrudController extends AbstractCrudController
             $qty = $serieBillet->getNbr();
             $nbmax = 999 - $qty;
 
-            if(is_null($serieBillet->getEscalier())) {
+            if (is_null($serieBillet->getEscalier())) {
                 $randomEscalierNumber = random_int(100, $nbmax);
                 $randomEscalier = 'X-' . $randomEscalierNumber;
                 $serieBillet->setEscalier($randomEscalier);
             }
-            if(is_null($serieBillet->getRang())) {
+            if (is_null($serieBillet->getRang())) {
                 $randomRangNumber = random_int(100, $nbmax);
                 $randomRang = 'Y-' . $randomRangNumber;
                 $serieBillet->setRang($randomRang);
             }
-            if(is_null($serieBillet->getPlace())) {
+            if (is_null($serieBillet->getPlace())) {
                 $randomPlaceNumber = random_int(100, $nbmax);
                 $randomPlace = 'Z-' . $randomPlaceNumber;
                 $serieBillet->setPlace($randomPlace);
             }
 
-            if(is_null($serieBillet->getId()) || empty($serieBillet->getId())) {
-                for($i = 1; $i <= $qty; $i++) {
+            if (is_null($serieBillet->getId()) || empty($serieBillet->getId())) {
+                for ($i = 1; $i <= $qty; $i++) {
                     $billet = new Billet();
                     $billet->setSerieBillet($serieBillet)
                         ->setAcheteur($serieBillet->getAcheteur())
@@ -62,22 +73,110 @@ class AcheteurCrudController extends AbstractCrudController
                         ->setCommision($serieBillet->getCommision())
                         ->setCour($serieBillet->getCour())
                         ->setDateAchat($serieBillet->getDateAchat())
-                        ->setEscalier('X-' . $randomEscalierNumber+$i)
+                        ->setEscalier('X-' . $randomEscalierNumber + $i)
                         ->setNbr(1)
                         ->setNote($serieBillet->getNote())
                         ->setPapier($serieBillet->isPapier())
-                        ->setPlace('Y-' . $randomPlaceNumber+$i)
-                        ->setRang('Z-' . $randomRangNumber+$i)
+                        ->setPlace('Y-' . $randomPlaceNumber + $i)
+                        ->setRang('Z-' . $randomRangNumber + $i)
                         ->setSession($serieBillet->getSession())
                         ->setTarif($serieBillet->getTarif())
-                        ->setTribune($serieBillet->getTribune())
-                    ;
+                        ->setTribune($serieBillet->getTribune());
                     $entityManager->persist($billet);
                 }
             }
         }
         $entityManager->persist($entityInstance);
         $entityManager->flush();
+    }
+
+    public function edit(AdminContext $context)
+    {
+        $event = new BeforeCrudActionEvent($context);
+        $this->container->get('event_dispatcher')->dispatch($event);
+        if ($event->isPropagationStopped()) {
+            return $event->getResponse();
+        }
+
+        if (!$this->isGranted(Permission::EA_EXECUTE_ACTION, ['action' => Action::EDIT, 'entity' => $context->getEntity()])) {
+            throw new ForbiddenActionException($context);
+        }
+
+        if (!$context->getEntity()->isAccessible()) {
+            throw new InsufficientEntityPermissionException($context);
+        }
+
+        $this->container->get(EntityFactory::class)->processFields($context->getEntity(), FieldCollection::new($this->configureFields(Crud::PAGE_EDIT)));
+        $context->getCrud()->setFieldAssets($this->getFieldAssets($context->getEntity()->getFields()));
+        $this->container->get(EntityFactory::class)->processActions($context->getEntity(), $context->getCrud()->getActionsConfig());
+        $entityInstance = $context->getEntity()->getInstance();
+
+        if ($context->getRequest()->isXmlHttpRequest()) {
+            if ('PATCH' !== $context->getRequest()->getMethod()) {
+                throw new MethodNotAllowedHttpException(['PATCH']);
+            }
+
+            if (!$this->isCsrfTokenValid(BooleanField::CSRF_TOKEN_NAME, $context->getRequest()->query->get('csrfToken'))) {
+                if (class_exists(InvalidCsrfTokenException::class)) {
+                    throw new InvalidCsrfTokenException();
+                } else {
+                    return new Response('Invalid CSRF token.', 400);
+                }
+            }
+
+            $fieldName = $context->getRequest()->query->get('fieldName');
+            $newValue = 'true' === mb_strtolower($context->getRequest()->query->get('newValue'));
+
+            try {
+                $event = $this->ajaxEdit($context->getEntity(), $fieldName, $newValue);
+            } catch (\Exception) {
+                throw new BadRequestHttpException();
+            }
+
+            if ($event->isPropagationStopped()) {
+                return $event->getResponse();
+            }
+
+            return new Response($newValue ? '1' : '0');
+        }
+
+        $editForm = $this->createEditForm($context->getEntity(), $context->getCrud()->getEditFormOptions(), $context);
+        $editForm->handleRequest($context->getRequest());
+        if ($editForm->isSubmitted() && $editForm->isValid()) {
+            $this->processUploadedFiles($editForm);
+
+            $event = new BeforeEntityUpdatedEvent($entityInstance);
+            $this->container->get('event_dispatcher')->dispatch($event);
+            $entityInstance = $event->getEntityInstance();
+
+            $this->updateEntity($this->container->get('doctrine')->getManagerForClass($context->getEntity()->getFqcn()), $entityInstance);
+
+            $this->container->get('event_dispatcher')->dispatch(new AfterEntityUpdatedEvent($entityInstance));
+
+            return $this->getRedirectResponseAfterSave($context, Action::EDIT);
+        }
+
+        $request = $this->get('request_stack')->getCurrentRequest();
+        $eventId = $request->cookies->get('current_event_id');
+
+        $responseParameters = $this->configureResponseParameters(KeyValueStore::new([
+            'pageName' => Crud::PAGE_EDIT,
+            'templateName' => 'crud/edit',
+            'edit_form' => $editForm,
+            'entity' => $context->getEntity(),
+            'eventId' => $eventId,
+            'totalCommandes' => $context->getEntity()->getInstance()->getTotalCommandes($eventId),
+            'totalSerieBillet' => $context->getEntity()->getInstance()->getTotalSerieBillet($eventId),
+            'totalBillet' => $context->getEntity()->getInstance()->getTotalBillet($eventId),
+        ]));
+
+        $event = new AfterCrudActionEvent($context, $responseParameters);
+        $this->container->get('event_dispatcher')->dispatch($event);
+        if ($event->isPropagationStopped()) {
+            return $event->getResponse();
+        }
+
+        return $responseParameters;
     }
 
     public function configureCrud(Crud $crud): Crud
@@ -99,16 +198,15 @@ class AcheteurCrudController extends AbstractCrudController
             ->add(TextFilter::new('nom', 'Nom'))
             ->add(EntityFilter::new('couleur', 'Couleur'))
             ->add(EntityFilter::new('qualite', 'Qualité'))
-            ->add(EntityFilter::new('paiement', 'Mode de paiement'))
-            ;
+            ->add(EntityFilter::new('paiement', 'Mode de paiement'));
     }
 
     public function configureFields(string $pageName): iterable
     {
         if ($pageName == Crud::PAGE_INDEX) {
             yield FormField::addTab('Information acheteur');
-            yield TextField::new('prenom', 'Prénom');
-            yield TextField::new('nom', 'Nom');
+            yield TextField::new('prenom', 'Prénom')->setTemplatePath('admin/field/edit_link.html.twig');
+            yield TextField::new('nom', 'Nom')->setTemplatePath('admin/field/edit_link.html.twig');
             yield AssociationField::new('qualite', 'Broker');
             yield TextField::new('colorCode', 'Code couleur')
                 ->formatValue(function ($value) {
@@ -193,6 +291,4 @@ class AcheteurCrudController extends AbstractCrudController
             yield TextareaField::new('commandIpNote2022', 'Commande ip Note :');
         }
     }
-
-
 }

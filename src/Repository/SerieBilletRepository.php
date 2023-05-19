@@ -46,7 +46,7 @@ class SerieBilletRepository extends ServiceEntityRepository
         // Ajouter les conditions de filtrage si les filtres sont définis
         if (isset($filters['acheteur'])) {
             $queryBuilder->innerJoin('b.acheteur', 'a')
-                ->andWhere('a.id '.$filters['acheteur']['comparison'].' :value')
+                ->andWhere('a.id ' . $filters['acheteur']['comparison'] . ' :value')
                 ->setParameter('value', $filters['acheteur']['value']);
         }
 
@@ -58,7 +58,7 @@ class SerieBilletRepository extends ServiceEntityRepository
 
         if (isset($filters['cour'])) {
             $queryBuilder->innerJoin('b.cour', 'c');
-            $queryBuilder->andWhere('c.id '.$filters['cour']['comparison'].' :cour')
+            $queryBuilder->andWhere('c.id ' . $filters['cour']['comparison'] . ' :cour')
                 ->setParameter('cour', $filters['cour']['value']);
         }
 
@@ -75,17 +75,17 @@ class SerieBilletRepository extends ServiceEntityRepository
             if (!isset($filters['session'])) {
                 $queryBuilder->innerJoin('b.session', 's');
             }
-            $queryBuilder->andWhere('s.date '.$filters['sessionDateFilter']['comparison'].' :value')
+            $queryBuilder->andWhere('s.date ' . $filters['sessionDateFilter']['comparison'] . ' :value')
                 ->setParameter('value', $filters['sessionDateFilter']['value']);
         }
 
         if (isset($filters['category'])) {
             $queryBuilder->innerJoin('b.category', 'cat');
-            $queryBuilder->andWhere('cat.id '.$filters['category']['comparison'].' :category')
+            $queryBuilder->andWhere('cat.id ' . $filters['category']['comparison'] . ' :category')
                 ->setParameter('category', $filters['category']['value']);
         }
 
-        $queryBuilder->select('SUM((b.tarif * b.nbr)) as total');
+        $queryBuilder->select('SUM((b.tarif )+b.commision) as total');
 
         return $queryBuilder->getQuery()->getSingleScalarResult();
     }
@@ -98,7 +98,7 @@ class SerieBilletRepository extends ServiceEntityRepository
         // Ajouter les conditions de filtrage si les filtres sont définis
         if (isset($filters['acheteur'])) {
             $queryBuilder->innerJoin('b.acheteur', 'a')
-                ->andWhere('a.id '.$filters['acheteur']['comparison'].' :value')
+                ->andWhere('a.id ' . $filters['acheteur']['comparison'] . ' :value')
                 ->setParameter('value', $filters['acheteur']['value']);
         }
 
@@ -110,7 +110,7 @@ class SerieBilletRepository extends ServiceEntityRepository
 
         if (isset($filters['cour'])) {
             $queryBuilder->innerJoin('b.cour', 'c');
-            $queryBuilder->andWhere('c.id '.$filters['cour']['comparison'].' :cour')
+            $queryBuilder->andWhere('c.id ' . $filters['cour']['comparison'] . ' :cour')
                 ->setParameter('cour', $filters['cour']['value']);
         }
 
@@ -127,13 +127,13 @@ class SerieBilletRepository extends ServiceEntityRepository
             if (!isset($filters['session'])) {
                 $queryBuilder->innerJoin('b.session', 's');
             }
-            $queryBuilder->andWhere('s.date '.$filters['sessionDateFilter']['comparison'].' :value')
+            $queryBuilder->andWhere('s.date ' . $filters['sessionDateFilter']['comparison'] . ' :value')
                 ->setParameter('value', $filters['sessionDateFilter']['value']);
         }
 
         if (isset($filters['category'])) {
             $queryBuilder->innerJoin('b.category', 'cat');
-            $queryBuilder->andWhere('cat.id '.$filters['category']['comparison'].' :category')
+            $queryBuilder->andWhere('cat.id ' . $filters['category']['comparison'] . ' :category')
                 ->setParameter('category', $filters['category']['value']);
         }
 
@@ -142,71 +142,103 @@ class SerieBilletRepository extends ServiceEntityRepository
         return $queryBuilder->getQuery()->getSingleScalarResult();
     }
 
+    public function getSerieBilletsWithExtraInfo($data)
+    {
+        $qb = $this->createQueryBuilder('sb');
+
+        $qb->select('s.codeSession', 'sb.nbr', 'cat.nom as categorie', 's.id as session_id', 'c.id as cour_id')
+            ->join('sb.session', 's')
+            ->join('s.cour', 'c')
+            ->join('sb.category', 'cat');
+
+        $session = (isset($data['session'])) ? $data['session'] : null;
+        $cour = (isset($data['cour'])) ? $data['cour'] : null;
+        $categorie = (isset($data['categorie'])) ? $data['categorie'] : null;
+        $dateFrom = (isset($data['dateFrom'])) ? $data['dateFrom'] : null;
+        $dateTo = (isset($data['dateTo'])) ? $data['dateTo'] : null;
+
+        if ($session) {
+            $qb->andWhere('s.id = :session')
+                ->setParameter('session', $session->getId());
+        }
+
+        if ($cour) {
+            $qb->andWhere('c.id = :cour')
+                ->setParameter('cour', $cour);
+        }
+
+        if ($categorie) {
+            $qb->andWhere('cat.nom = :categorie')
+                ->setParameter('categorie', $categorie);
+        }
+
+        if ($dateFrom) {
+            $qb->andWhere('s.date >= :dateFrom')
+                ->setParameter('dateFrom', $dateFrom);
+        }
+
+        if ($dateTo) {
+            $qb->andWhere('s.date <= :dateTo')
+                ->setParameter('dateTo', $dateTo);
+        }
+
+        return $qb->getQuery()
+            ->getResult();
+    }
+
     public function getDashboard()
     {
         $query = $this->createQueryBuilder('b')
-      //  ->select("b, count(b.cour) as total")
-       // ->join("b.cour", "c")
-        ->groupBy("b.cour")
-        ->getQuery()
-        ->getResult();
+            ->groupBy("b.cour")
+            ->getQuery()
+            ->getResult();
 
-return $query;
+        return $query;
     }
 
     public function getCategory()
     {
         $query = $this->createQueryBuilder('b')
-      //  ->select("b, count(b.cour) as total")
-       // ->join("b.cour", "c")
-        ->groupBy("b.cour","b.category")
-        ->getQuery()
-        ->getResult();
+            ->groupBy("b.cour", "b.category")
+            ->getQuery()
+            ->getResult();
 
-return $query;
+        return $query;
     }
 
     public function getMatch()
     {
         $query = $this->createQueryBuilder('b')
-      //  ->select("b, count(b.cour) as total")
-       // ->join("b.cour", "c")
-        ->groupBy("b.session")
-        ->addGroupBy('b.cour')
-        //->addGroupBy('b.category')
-        ->getQuery()
-        ->getResult();
+            ->groupBy("b.session")
+            ->addGroupBy('b.cour')
+            ->getQuery()
+            ->getResult();
 
-return $query;
+        return $query;
     }
 
     public function getMatchCategory()
     {
         $query = $this->createQueryBuilder('b')
-      //  ->select("b, count(b.cour) as total")
-       // ->join("b.cour", "c")
-       // ->groupBy("b.session")
-       // ->addGroupBy('b.category')
-        //->addGroupBy('b.category')
-        ->getQuery()
-        ->getResult();
+            ->getQuery()
+            ->getResult();
 
-return $query;
+        return $query;
     }
 
-  
-   public function findByBilletField($category,$session,$cour)
+
+    public function findByBilletField($category, $session, $cour)
     {
         return $this->createQueryBuilder('b')
-        ->select('count(b.id) as total')
-           ->andWhere('b.session = :session')
-           ->andWhere('b.cour = :cour')
-           ->andWhere('b.category = :category')
-           ->setParameter('session', $session)
-           ->setParameter('category', $category)
-           ->setParameter('cour', $cour)
-           ->getQuery()
-           ->getSingleResult();
+            ->select('count(b.id) as total')
+            ->andWhere('b.session = :session')
+            ->andWhere('b.cour = :cour')
+            ->andWhere('b.category = :category')
+            ->setParameter('session', $session)
+            ->setParameter('category', $category)
+            ->setParameter('cour', $cour)
+            ->getQuery()
+            ->getSingleResult();
     }
 
 }

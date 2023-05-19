@@ -934,29 +934,34 @@ class Acheteur
         return $this->couleur->getCode();
     }
 
-    public function getTotalCommandes(): float
+    public function getTotalCommandes(?int $eventId = null): float
     {
         $total = 0;
         /** @var SerieBillet $serieBillet */
         foreach ($this->getSerieBillets() as $serieBillet) {
-            $qty = $serieBillet->getNbr();
-            $total += ($serieBillet->getTarif()*$qty);
+            if(!is_null($eventId) && $serieBillet->getSession()->getEvent()->getId() == $eventId) {
+                $total += ($serieBillet->getTarif()) + $serieBillet->getCommision();
+            }
         }
 
         return $total;
     }
 
-    public function getTotalSerieBillet(): int
+    public function getTotalSerieBillet(?int $eventId = null): int
     {
-        return count($this->getSerieBillets());
+        $count = 0;
+        foreach ($this->getSerieBillets() as $serieBillet) {
+            if (!is_null($eventId) && $serieBillet->getSession()->getEvent()->getId() == $eventId) $count++;
+        }
+        return $count;
     }
 
-    public function getTotalBillet(): int
+    public function getTotalBillet(?int $eventId = null): int
     {
         $total = 0;
         /** @var SerieBillet $serieBillet */
         foreach ($this->getSerieBillets() as $serieBillet) {
-            $total += $serieBillet->getNbr();
+            if (!is_null($eventId) && $serieBillet->getSession()->getEvent()->getId() == $eventId) $total += $serieBillet->getNbr();
         }
 
         return $total;

@@ -1,3 +1,6 @@
 #index:
 #    path: /
 #    controller: App\Controller\DefaultController::index
+switch_event:
+  path: /switch-event/{id}
+  controller: App\Controller\Admin\EventsCrudController::switchEvent
