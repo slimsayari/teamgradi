@@ -39,43 +39,28 @@ class CourRepository extends ServiceEntityRepository
         }
     }
 
-//    /**
-//     * @return Cour[] Returns an array of Cour objects
-//     */
-//    public function findByExampleField($value): array
-//    {
-//        return $this->createQueryBuilder('c')
-//            ->andWhere('c.exampleField = :val')
-//            ->setParameter('val', $value)
-//            ->orderBy('c.id', 'ASC')
-//            ->setMaxResults(10)
-//            ->getQuery()
-//            ->getResult()
-//        ;
-//    }
+    public function findAllNames(?array $cours)
+    {
+        $qb = $this->createQueryBuilder('c')
+            ->select('c.nom', 'c.id');
+        if(!empty($cours))
+            $qb->where('c.id IN ('.implode(',', $cours).')');
 
-//    public function findOneBySomeField($value): ?Cour
-//    {
-//        return $this->createQueryBuilder('c')
-//            ->andWhere('c.exampleField = :val')
-//            ->setParameter('val', $value)
-//            ->getQuery()
-//            ->getOneOrNullResult()
-//        ;
-//    }
+        return $qb->getQuery()
+            ->getResult();
+    }
 
+    public function getDashboard()
+    {
+        $query = $this->createQueryBuilder('c')
+            ->innerJoin('c.b', 'b')
+            // ->select("b, count(b.cour) as total")
+            //  ->join("b.c", "c")
+            // ->groupBy("c")
+            ->getQuery()
+            ->getResult();
 
-public function getDashboard()
-{
-    $query = $this->createQueryBuilder('c')
-    ->innerJoin('c.b', 'b')
-    // ->select("b, count(b.cour) as total")
-  //  ->join("b.c", "c")
-   // ->groupBy("c")
-    ->getQuery()
-    ->getResult();
-
-return $query;
-}
+        return $query;
+    }
 
 }

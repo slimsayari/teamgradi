@@ -1,0 +1,3 @@
+{% for event in events %}
+    <a class="dropdown-item {% if event.id == currentEvent %}active{% endif %}" href="{{ path('switch_event', {'id': event.id}) }}">{{ event.name }}</a>
+{% endfor %}

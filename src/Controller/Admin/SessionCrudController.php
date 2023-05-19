@@ -3,10 +3,14 @@
 namespace App\Controller\Admin;
 
 use App\Entity\Session;
+use Doctrine\ORM\QueryBuilder;
+use EasyCorp\Bundle\EasyAdminBundle\Collection\FieldCollection;
+use EasyCorp\Bundle\EasyAdminBundle\Collection\FilterCollection;
+use EasyCorp\Bundle\EasyAdminBundle\Config\Filters;
 use EasyCorp\Bundle\EasyAdminBundle\Controller\AbstractCrudController;
+use EasyCorp\Bundle\EasyAdminBundle\Dto\EntityDto;
+use EasyCorp\Bundle\EasyAdminBundle\Dto\SearchDto;
 use EasyCorp\Bundle\EasyAdminBundle\Field\AssociationField;
-use EasyCorp\Bundle\EasyAdminBundle\Field\DateField;
-use EasyCorp\Bundle\EasyAdminBundle\Field\IntegerField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\TextField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\NumberField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\TextareaField;
@@ -14,16 +18,34 @@ use EasyCorp\Bundle\EasyAdminBundle\Field\TimeField;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Crud;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Action;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Actions;
+use EasyCorp\Bundle\EasyAdminBundle\Filter\DateTimeFilter;
+use EasyCorp\Bundle\EasyAdminBundle\Filter\EntityFilter;
+use EasyCorp\Bundle\EasyAdminBundle\Filter\TextFilter;
 
 class SessionCrudController extends AbstractCrudController
 {
-
     public function configureCrud(Crud $crud): Crud
     {
         return $crud
             ->setPageTitle('index', 'Matchs')
             ->setPageTitle('new', 'Create Match')
             ->setEntityLabelInSingular('Match');
+    }
+
+    public function createIndexQueryBuilder(SearchDto $searchDto, EntityDto $entityDto, FieldCollection $fields, FilterCollection $filters): QueryBuilder
+    {
+        $qb = parent::createIndexQueryBuilder($searchDto, $entityDto, $fields, $filters);
+
+        // get the 'event_id' from cookies
+        $request = $this->get('request_stack')->getCurrentRequest();
+        $eventId = $request->cookies->get('current_event_id');
+
+        if ($eventId) {
+            $qb->andWhere('entity.event = :eventId')
+                ->setParameter('eventId', $eventId);
+        }
+
+        return $qb;
     }
 
     public function configureActions(Actions $actions): Actions
@@ -40,6 +62,16 @@ class SessionCrudController extends AbstractCrudController
             ;
     }
 
+    public function configureFilters(Filters $filters): Filters
+    {
+        return $filters
+            ->add(EntityFilter::new('design', 'Sport'))
+            ->add(EntityFilter::new('cour', 'Cour'))
+            ->add(DateTimeFilter::new('date', 'Date'))
+            ->add(TextFilter::new('codeSession', 'Code liste'))
+            ;
+    }
+
     public static function getEntityFqcn(): string
     {
         return Session::class;
@@ -49,7 +81,7 @@ class SessionCrudController extends AbstractCrudController
     public function configureFields(string $pageName): iterable
     {
         yield AssociationField::new('design', 'Sport');
-        yield DateField::new('date')->setFormat('dd/MM/Y');
+        yield TextField::new('localizedDate', 'Date');
         yield TimeField::new('heure_start')->setColumns('col-md-3');
         yield TimeField::new('heure_end')->setColumns('col-md-3');
         yield TextareaField::new('description')->setColumns('col-md-12');

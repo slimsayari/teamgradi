@@ -4,7 +4,14 @@ namespace App\Controller\Admin;
 
 use App\Entity\Billet;
 use App\Filter\RelatedEntityFilter;
+use App\Filter\SerieBillet\Session\SessionDateFilter;
+use App\Filter\SerieBillet\Session\SportFilter;
+use Doctrine\ORM\QueryBuilder;
+use EasyCorp\Bundle\EasyAdminBundle\Collection\FieldCollection;
+use EasyCorp\Bundle\EasyAdminBundle\Collection\FilterCollection;
 use EasyCorp\Bundle\EasyAdminBundle\Controller\AbstractCrudController;
+use EasyCorp\Bundle\EasyAdminBundle\Dto\EntityDto;
+use EasyCorp\Bundle\EasyAdminBundle\Dto\SearchDto;
 use EasyCorp\Bundle\EasyAdminBundle\Field\AssociationField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\BooleanField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\DateField;
@@ -18,13 +25,34 @@ use Doctrine\ORM\EntityManagerInterface;
 
 class BilletCrudController extends AbstractCrudController
 {
+
+    public function createIndexQueryBuilder(SearchDto $searchDto, EntityDto $entityDto, FieldCollection $fields, FilterCollection $filters): QueryBuilder
+    {
+        $qb = parent::createIndexQueryBuilder($searchDto, $entityDto, $fields, $filters);
+
+        // get the 'event_id' from cookies
+        $request = $this->get('request_stack')->getCurrentRequest();
+        $eventId = $request->cookies->get('current_event_id');
+
+        if ($eventId) {
+            $qb->innerJoin('entity.session', 's')
+                ->andWhere('s.event = :eventId')
+                ->setParameter('eventId', $eventId);
+        }
+
+        return $qb;
+    }
+
     public function configureFilters(Filters $filters): Filters
     {
         return $filters
-            ->add(RelatedEntityFilter::new('acheteur', 'Acheteur'))
-            ->add(RelatedEntityFilter::new('session', 'Date')->setRelatedProperty('date'))
+            ->add(EntityFilter::new('acheteur', 'Acheteur'))
+            ->add(SessionDateFilter::new('sessionDateFilter', 'Date'))
+            ->add(SportFilter::new('sportFilter', 'Sport'))
             ->add(EntityFilter::new('cour', 'Stade'))
-            ->add(EntityFilter::new('category', 'Catégorie'));
+            ->add(EntityFilter::new('category', 'Catégorie'))
+            ->add(EntityFilter::new('session', 'Code liste'))
+            ;
     }
 
     public static function getEntityFqcn(): string

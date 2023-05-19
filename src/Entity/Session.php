@@ -90,7 +90,7 @@ class Session
         return $this;
     }
 
-    public function getEevent(): ?Events
+    public function getEvent(): ?Events
     {
         return $this->event;
     }

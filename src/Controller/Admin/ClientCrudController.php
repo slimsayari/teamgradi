@@ -19,8 +19,8 @@ class ClientCrudController extends AbstractCrudController
     public function configureFields(string $pageName): iterable
     {
 
-            yield TextField::new('nom');
-            yield TextField::new('prenom');
+            yield TextField::new('nom')->setTemplatePath('admin/field/edit_link.html.twig');
+            yield TextField::new('prenom')->setTemplatePath('admin/field/edit_link.html.twig');
             yield TextField::new('tel');
             yield TextField::new('mail');
             yield AssociationField::new('statut');

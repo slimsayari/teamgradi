@@ -17,8 +17,8 @@ class BrokerCrudController extends AbstractCrudController
     public function configureFields(string $pageName): iterable
     {
         return [
-            TextField::new('nom'),
-            TextField::new('prenom'),
+            TextField::new('nom')->setTemplatePath('admin/field/edit_link.html.twig'),
+            TextField::new('prenom')->setTemplatePath('admin/field/edit_link.html.twig'),
         ];
     }
 }

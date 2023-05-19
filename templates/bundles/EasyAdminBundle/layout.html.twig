@@ -24,7 +24,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap" rel="stylesheet">        
-        <link rel="stylesheet" href="{{ asset('custom.css', ea.assets.defaultAssetPackageName) }}">
+        <link rel="stylesheet" href="{{ asset('assets/css/custom.css') }}">
     {% endblock %}
    
      
@@ -120,13 +120,13 @@
         <div class="menu_2">
             <ul>
                 <li class="m1" > 
-                    <a href="/admin">
+                    <a href="{{ path('admin') ~ '?crudAction=index&crudControllerFqcn=' ~ 'App\\Controller\\Admin\\DashboardController'|url_encode }}">
                         <span class="icone menu_1"> </span>
                         <span class="menu_item"> Tableau de bord </span>
                     </a>
                 </li>
                 <li class="m1" > 
-                    <a href="/admin?crudAction=index&crudControllerFqcn=App%5CController%5CAdmin%5CAcheteurCrudController">
+                    <a href="{{ path('admin') ~ '?crudAction=index&crudControllerFqcn=' ~ 'App\\Controller\\Admin\\AcheteurCrudController'|url_encode }}">
                         <span class="icone menu_2"> </span>
                         <span class="menu_item"> Acheteurs </span>
                     </a>
@@ -137,14 +137,14 @@
                         <span class="menu_item"> Acheteurs saisies </span>
                     </a>
                 </li>
-                <li class="m1" > 
-                    <a href="/admin?crudAction=index&amp;crudControllerFqcn=App%5CController%5CAdmin%5CSerieBilletCrudController">
+                <li class="m1">
+                    <a href="{{ path('admin') ~ '?crudAction=index&crudControllerFqcn=' ~ 'App\\Controller\\Admin\\BilletCrudController'|url_encode }}">
                         <span class="icone menu_4"> </span>
                         <span class="menu_item"> Billets </span>
                     </a>
                 </li>
                 <li class="m1" > 
-                    <a href="/admin?crudAction=index&crudControllerFqcn=App%5CController%5CAdmin%5CClientCrudController">
+                    <a href="{{ path('admin') ~ '?crudAction=index&crudControllerFqcn=' ~ 'App\\Controller\\Admin\\ClientCrudController'|url_encode }}">
                         <span class="icone menu_5"> </span>
                         <span class="menu_item"> Clients </span>
                     </a>
@@ -191,15 +191,31 @@
             </a>
 
             <div class="dropdown-menu" aria-labelledby="dropdownMenuLink">
-                <a class="dropdown-item" href="#">Action</a>
-                <a class="dropdown-item" href="#">Another action</a>
-                <a class="dropdown-item" href="#">Something else here</a>
+                <h5>Les Evenements</h5>
+                {{ render(controller('App\\Controller\\Admin\\EventsCrudController::getEvents')) }}
+                <h5>Les Paramètres</h5>
+                <a class="dropdown-item" href="{{ path('admin') ~ '?crudAction=index&crudControllerFqcn=' ~ 'App\\Controller\\Admin\\SerieBilletCrudController'|url_encode }}">Serie de billets</a>
+                <a class="dropdown-item" href="{{ path('admin') ~ '?crudAction=index&crudControllerFqcn=' ~ 'App\\Controller\\Admin\\EventsCrudController'|url_encode }}">Evénements</a>
+                <a class="dropdown-item" href="{{ path('admin') ~ '?crudAction=index&crudControllerFqcn=' ~ 'App\\Controller\\Admin\\SessionCrudController'|url_encode }}">Matchs</a>
+                <a class="dropdown-item" href="{{ path('admin') ~ '?crudAction=index&crudControllerFqcn=' ~ 'App\\Controller\\Admin\\SportCrudController'|url_encode }}">Sports</a>
+                <a class="dropdown-item" href="{{ path('admin') ~ '?crudAction=index&crudControllerFqcn=' ~ 'App\\Controller\\Admin\\BrokerCrudController'|url_encode }}">Brokers</a>
+                <a class="dropdown-item" href="{{ path('admin') ~ '?crudAction=index&crudControllerFqcn=' ~ 'App\\Controller\\Admin\\CategoryCrudController'|url_encode }}">Catégories</a>
+                <a class="dropdown-item" href="{{ path('admin') ~ '?crudAction=index&crudControllerFqcn=' ~ 'App\\Controller\\Admin\\CouleurCrudController'|url_encode }}">Couleurs</a>
+                <a class="dropdown-item" href="{{ path('admin') ~ '?crudAction=index&crudControllerFqcn=' ~ 'App\\Controller\\Admin\\CourCrudController'|url_encode }}">Stades</a>
+                <a class="dropdown-item" href="{{ path('admin') ~ '?crudAction=index&crudControllerFqcn=' ~ 'App\\Controller\\Admin\\ModePaiementCrudController'|url_encode }}">Mode de paiements</a>
+                <a class="dropdown-item" href="{{ path('admin') ~ '?crudAction=index&crudControllerFqcn=' ~ 'App\\Controller\\Admin\\PaiementCrudController'|url_encode }}">Paiements</a>
+                <a class="dropdown-item" href="{{ path('admin') ~ '?crudAction=index&crudControllerFqcn=' ~ 'App\\Controller\\Admin\\QualiteCrudController'|url_encode }}">Qualités</a>
+                <a class="dropdown-item" href="{{ path('admin') ~ '?crudAction=index&crudControllerFqcn=' ~ 'App\\Controller\\Admin\\RegionCrudController'|url_encode }}">Regions</a>
+                <a class="dropdown-item" href="{{ path('admin') ~ '?crudAction=index&crudControllerFqcn=' ~ 'App\\Controller\\Admin\\StatusCrudController'|url_encode }}">Statuts</a>
+                <a class="dropdown-item" href="{{ path('admin') ~ '?crudAction=index&crudControllerFqcn=' ~ 'App\\Controller\\Admin\\TribuneCrudController'|url_encode }}">Tribunes</a>
+                <a class="dropdown-item" href="{{ path('admin') ~ '?crudAction=index&crudControllerFqcn=' ~ 'App\\Controller\\Admin\\TypePrepayeCrudController'|url_encode }}">Type de paiements</a>
+                <a class="dropdown-item" href="{{ path('admin') ~ '?crudAction=index&crudControllerFqcn=' ~ 'App\\Controller\\Admin\\SettingCrudController'|url_encode }}">Paramètres</a>
             </div>
         </div>
-    </header> 
-    <div class="banner" style="background-image:url('bundles/easyadmin/images{{ asset("banniere.jpg") }}')">
+    </header>
 
-    </div>
+    {{ render(controller('App\\Controller\\Admin\\EventsCrudController::getEventBanner')) }}
+
     {% block javascript_page_layout %}
         <script src="{{ asset('page-layout.js', ea.assets.defaultAssetPackageName) }}"></script>
     {% endblock javascript_page_layout %}

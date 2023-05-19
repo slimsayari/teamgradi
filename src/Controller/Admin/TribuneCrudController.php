@@ -25,7 +25,7 @@ class TribuneCrudController extends AbstractCrudController
     
     public function configureFields(string $pageName): iterable
     {
-        yield TextField::new('nom');
+        yield TextField::new('nom')->setTemplatePath('admin/field/edit_link.html.twig');
     }
     
 }

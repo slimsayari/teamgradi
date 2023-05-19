@@ -9,8 +9,13 @@ use App\Filter\SerieBillet\Session\SessionDateFilter;
 use App\Filter\SerieBillet\Session\SportFilter;
 use App\Filter\SessionFilter;
 use App\Repository\SerieBilletRepository;
+use Doctrine\ORM\QueryBuilder;
+use EasyCorp\Bundle\EasyAdminBundle\Collection\FieldCollection;
+use EasyCorp\Bundle\EasyAdminBundle\Collection\FilterCollection;
 use EasyCorp\Bundle\EasyAdminBundle\Config\KeyValueStore;
 use EasyCorp\Bundle\EasyAdminBundle\Controller\AbstractCrudController;
+use EasyCorp\Bundle\EasyAdminBundle\Dto\EntityDto;
+use EasyCorp\Bundle\EasyAdminBundle\Dto\SearchDto;
 use EasyCorp\Bundle\EasyAdminBundle\Field\AssociationField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\BooleanField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\DateField;
@@ -32,6 +37,23 @@ class SerieBilletCrudController extends AbstractCrudController
     {
         $this->entityManager = $entityManager;
         $this->serieBilletRepository = $serieBilletRepository;
+    }
+
+    public function createIndexQueryBuilder(SearchDto $searchDto, EntityDto $entityDto, FieldCollection $fields, FilterCollection $filters): QueryBuilder
+    {
+        $qb = parent::createIndexQueryBuilder($searchDto, $entityDto, $fields, $filters);
+
+        // get the 'event_id' from cookies
+        $request = $this->get('request_stack')->getCurrentRequest();
+        $eventId = $request->cookies->get('current_event_id');
+
+        if ($eventId) {
+            $qb->innerJoin('entity.session', 's')
+                ->andWhere('s.event = :eventId')
+                ->setParameter('eventId', $eventId);
+        }
+
+        return $qb;
     }
 
     public function configureResponseParameters(KeyValueStore $responseParameters): KeyValueStore
