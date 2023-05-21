@@ -966,4 +966,9 @@ class Acheteur
 
         return $total;
     }
+
+    public function getFullName(): string
+    {
+        return $this->getNom().' '.$this->getPrenom();
+    }
 }

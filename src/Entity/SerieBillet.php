@@ -28,8 +28,8 @@ class SerieBillet
     #[ORM\OrderBy(["nom" => "ASC"])]
     private ?Category $category = null;
 
-    #[ORM\Column(length: 255, nullable: true)]
-    private ?string $nbr = null;
+    #[ORM\Column(type: "integer", nullable: true)]
+    private ?int $nbr = null;
 
     #[ORM\Column(length: 50, nullable: true)]
     private ?string $escalier = null;
@@ -66,7 +66,7 @@ class SerieBillet
     #[ORM\ManyToOne(targetEntity: Session::class, inversedBy: 'serieBillets')]
     private $session;
 
-    #[OneToMany(mappedBy: 'serieBillet', targetEntity: Billet::class, cascade: ['remove'])]
+    #[OneToMany(mappedBy: 'serieBillet', targetEntity: Billet::class)]
     private Collection $billets;
 
     public function __construct()
@@ -116,12 +116,12 @@ class SerieBillet
         return $this;
     }
 
-    public function getNbr(): ?string
+    public function getNbr(): ?int
     {
         return $this->nbr;
     }
 
-    public function setNbr(?string $nbr): self
+    public function setNbr(?int $nbr): self
     {
         $this->nbr = $nbr;
 

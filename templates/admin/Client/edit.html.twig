@@ -1,0 +1,360 @@
+{% extends '@EasyAdmin/crud/edit.html.twig' %}
+
+{% block content_header %}
+    <script src=
+            "https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js">
+    </script>
+
+    <!--These jQuery libraries for
+       chosen need to be included-->
+    <script src=
+            "https://cdnjs.cloudflare.com/ajax/libs/chosen/1.8.7/chosen.jquery.min.js">
+    </script>
+    <link rel="stylesheet"
+          href=
+          "https://cdnjs.cloudflare.com/ajax/libs/chosen/1.4.2/chosen.min.css" />
+
+    <!--These jQuery libraries for select2
+        need to be included-->
+    <script src=
+            "https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.1/js/select2.min.js">
+    </script>
+    <link rel="stylesheet"
+          href=
+          "https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.1/css/select2.min.css" />
+    <style>
+        .select2-container {
+            width: 100% !important;
+        }
+
+        .serieToHide {
+            display: none;
+        }
+    </style>
+    <script type="text/javascript">
+        $(document).ready(function() {
+            $('#Acheteur_serieBillets .field-collection-item .session').each(function (i, e) {
+                var selectElement = $(this); // le select actuel
+
+                // Si le select actuel n'a pas d'options
+                if (selectElement.find('option').length === 0) {
+                    // Ajoute la classe 'serieToHide' à l'élément parent '.field-collection-item'
+                    selectElement.closest('.field-collection-item').addClass('serieToHide');
+                }
+            });
+        });
+    </script>
+    <div class="content-header-title">
+        <h1 class="title">
+            {{ entity.instance.nom }} {{ entity.instance.prenom }}
+        </h1>
+        <br>
+        <h2>Somme total : {{ totalCommandes }} €</h2>
+    </div>
+    <div class="clearfix"></div>
+    {{ parent() }}
+{% endblock %}
+
+{% block main %}
+    <div class="col-12">
+        <div class="nav-tabs-custom form-tabs">
+            <ul class="nav nav-tabs" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <a class="nav-link active" href="#ea_form_tab_01H03JJHQTG6JQTSZHBH9KN3NA"
+                       id="ea_form_tab_01H03JJHQTG6JQTSZHBH9KN3NA-tab" data-bs-toggle="tab" aria-selected="true"
+                       role="tab">Information client</a>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <a class="nav-link " href="#ea_form_tab_01H03JJHQYATSCE0NH5EJ8A1PG"
+                       id="ea_form_tab_01H03JJHQYATSCE0NH5EJ8A1PG-tab" data-bs-toggle="tab" aria-selected="false"
+                       tabindex="-1" role="tab">Ajouter une commande</a>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <a class="nav-link " href="#ea_form_tab_01H03JJHQYATSCE0NH5EJ8A1PJ"
+                       id="ea_form_tab_01H03JJHQYATSCE0NH5EJ8A1PJ-tab" data-bs-toggle="tab" aria-selected="false"
+                       tabindex="-1" role="tab">Commandes Saisies</a>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <a class="nav-link " href="#ea_form_tab_01H03JJHQYATSCE0NH5EJ8A1PM"
+                       id="ea_form_tab_01H03JJHQYATSCE0NH5EJ8A1PM-tab" data-bs-toggle="tab" aria-selected="false"
+                       tabindex="-1" role="tab">Commandes livrées</a>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <a class="nav-link " href="#ea_form_tab_01H03JJHQYATSCE0NH5EJ8A1PW"
+                       id="ea_form_tab_01H03JJHQYATSCE0NH5EJ8A1PW-tab" data-bs-toggle="tab" aria-selected="false"
+                       tabindex="-1" role="tab">Commandes désactivées</a>
+                </li>
+            </ul>
+            {{ form_start(edit_form) }}
+            <div class="tab-content">
+                <div id="ea_form_tab_01H03JJHQTG6JQTSZHBH9KN3NA" class="tab-pane active " role="tabpanel"
+                     aria-labelledby="#ea_form_tab_01H03JJHQTG6JQTSZHBH9KN3NA-tab">
+
+                    <div class="row">
+                        {{ form_row(edit_form.prenom) }}
+                        {{ form_row(edit_form.nom) }}
+                        {{ form_row(edit_form.mail) }}
+                        {{ form_row(edit_form.tel) }}
+                        {{ form_row(edit_form.statut) }}
+                        {{ form_row(edit_form.societe) }}
+                    </div>
+                    <div class="row">
+                        {{ form_row(edit_form.couleur) }}
+                        {{ form_row(edit_form.langue) }}
+                        {{ form_row(edit_form.paye) }}
+                        {{ form_row(edit_form.modePaiement) }}
+                        {{ form_row(edit_form.note) }}
+                    </div>
+                </div>
+                <div id="ea_form_tab_01H03JJHQYATSCE0NH5EJ8A1PG" class="tab-pane  " role="tabpanel"
+                     aria-labelledby="#ea_form_tab_01H03JJHQYATSCE0NH5EJ8A1PG-tab">
+                    <div class="row">
+                        {{ form_row(edit_form.commandes) }}
+                    </div>
+                </div>
+                <div id="ea_form_tab_01H03JJHQYATSCE0NH5EJ8A1PJ" class="tab-pane  " role="tabpanel"
+                     aria-labelledby="#ea_form_tab_01H03JJHQYATSCE0NH5EJ8A1PJ-tab">
+
+                    <div class="row">
+                        <table class="table datagrid">
+                            <thead>
+                            <tr>
+                                <th class=" field-virtual header-for-field-date text-" dir="ltr">
+                                    <span>Date Evenement</span>
+                                </th>
+
+                                <th class=" field-virtual header-for-field-text text-" dir="ltr">
+                                    <span>Court</span>
+                                </th>
+                                <th class=" field-virtual header-for-field-text text-" dir="ltr">
+                                    <span>Catégorie</span>
+                                </th>
+                                <th class=" field-virtual header-for-field-text text-" dir="ltr">
+                                    <span>Nombre de place</span>
+                                </th>
+                                <th class=" field-virtual header-for-field-text text-" dir="ltr">
+                                    <span>Groupement</span>
+                                </th>
+
+                                <th class=" field-virtual header-for-field-text text-" dir="ltr">
+                                    <span>Noms</span>
+                                </th>
+
+                                <th class="  header-for-field-number text-" dir="ltr">
+                                    <span>Prix unitaire</span>
+                                </th>
+
+                                <th class=" field-virtual header-for-field-text text-" dir="ltr">
+                                    <span>Total</span>
+                                </th>
+
+                                <th class="  header-for-field-text text-" dir="ltr">
+                                    <span>Statut</span>
+                                </th>
+
+                                <th class="  header-for-field-text text-" dir="ltr">
+                                    <span>Stock</span>
+                                </th>
+
+                                <th class="  header-for-field-text text-" dir="ltr">
+                                    <span>Note CMD</span>
+                                </th>
+                            </tr>
+                            </thead>
+                            {% for commande in entity.instance.commandes %}
+                                {% if commande.getSession().getEvent().getId() == eventId %}
+                                    <tr>
+                                        <td style="width: 100px;">{{ commande.session.date|date('d/m-Y') }}</td>
+                                        <td>{{ commande.cour.nom }}</td>
+                                        <td>{{ commande.category.nom }}</td>
+                                        <td>{{ commande.nbr }}</td>
+                                        <td>{{ commande.groupement }}</td>
+                                        <td></td>
+                                        <td>{{ commande.prixUnitaire }}</td>
+                                        <td>{{ commande.getTotal() }}</td>
+                                        <td>{{ commande.client.statut }}</td>
+                                        <td></td>
+                                        <td>{{ commande.note }}</td>
+                                    </tr>
+                                {% endif %}
+                            {% endfor %}
+                            <tfoot>
+                            <tr>
+                                <td colspan="12"><strong>Somme total :</strong> {{ totalCommandes }} €</td>
+                            </tr>
+                            <tr>
+                                <td colspan="12"><strong>Nombre total de series de billets
+                                        :</strong> {{ totalSerieBillet }}</td>
+                            </tr>
+                            <tr>
+                                <td colspan="12"><strong>Nombre total de billets :</strong> {{ totalBillet }}</td>
+                            </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                </div>
+                <div id="ea_form_tab_01H03JJHQYATSCE0NH5EJ8A1PM" class="tab-pane  " role="tabpanel"
+                     aria-labelledby="#ea_form_tab_01H03JJHQYATSCE0NH5EJ8A1PM-tab">
+                    <div class="row">
+                        <table class="table datagrid">
+                            <thead>
+                            <tr>
+                                <th class=" field-virtual header-for-field-date text-" dir="ltr">
+                                    <span>Date Evenement</span>
+                                </th>
+
+                                <th class=" field-virtual header-for-field-text text-" dir="ltr">
+                                    <span>Court</span>
+                                </th>
+                                <th class=" field-virtual header-for-field-text text-" dir="ltr">
+                                    <span>Catégorie</span>
+                                </th>
+                                <th class=" field-virtual header-for-field-text text-" dir="ltr">
+                                    <span>Nombre de place</span>
+                                </th>
+                                <th class=" field-virtual header-for-field-text text-" dir="ltr">
+                                    <span>Groupement</span>
+                                </th>
+
+                                <th class=" field-virtual header-for-field-text text-" dir="ltr">
+                                    <span>Noms</span>
+                                </th>
+
+                                <th class="  header-for-field-number text-" dir="ltr">
+                                    <span>Prix unitaire</span>
+                                </th>
+
+                                <th class=" field-virtual header-for-field-text text-" dir="ltr">
+                                    <span>Total</span>
+                                </th>
+
+                                <th class="  header-for-field-text text-" dir="ltr">
+                                    <span>Statut</span>
+                                </th>
+
+                                <th class="  header-for-field-text text-" dir="ltr">
+                                    <span>Stock</span>
+                                </th>
+
+                                <th class="  header-for-field-text text-" dir="ltr">
+                                    <span>Note CMD</span>
+                                </th>
+                            </tr>
+                            </thead>
+                            {% for commande in entity.instance.commandes %}
+                                {% if commande.getSession().getEvent().getId() == eventId and commande.statut == 'delivered' %}
+                                    <tr>
+                                        <td style="width: 100px;">{{ commande.session.date|date('d/m-Y') }}</td>
+                                        <td>{{ commande.cour.nom }}</td>
+                                        <td>{{ commande.category.nom }}</td>
+                                        <td>{{ commande.nbr }}</td>
+                                        <td>{{ commande.groupement }}</td>
+                                        <td></td>
+                                        <td>{{ commande.prixUnitaire }}</td>
+                                        <td>{{ commande.getTotal() }}</td>
+                                        <td>{{ commande.client.statut }}</td>
+                                        <td></td>
+                                        <td>{{ commande.note }}</td>
+                                    </tr>
+                                {% endif %}
+                            {% endfor %}
+                            <tfoot>
+                            <tr>
+                                <td colspan="12"><strong>Somme total :</strong> {{ totalCommandes }} €</td>
+                            </tr>
+                            <tr>
+                                <td colspan="12"><strong>Nombre total de series de billets
+                                        :</strong> {{ totalSerieBillet }}</td>
+                            </tr>
+                            <tr>
+                                <td colspan="12"><strong>Nombre total de billets :</strong> {{ totalBillet }}</td>
+                            </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                </div>
+                <div id="ea_form_tab_01H03JJHQYATSCE0NH5EJ8A1PW" class="tab-pane  " role="tabpanel"
+                     aria-labelledby="#ea_form_tab_01H03JJHQYATSCE0NH5EJ8A1PW-tab">
+                    <div class="row">
+                        <table class="table datagrid">
+                            <thead>
+                            <tr>
+                                <th class=" field-virtual header-for-field-date text-" dir="ltr">
+                                    <span>Date Evenement</span>
+                                </th>
+
+                                <th class=" field-virtual header-for-field-text text-" dir="ltr">
+                                    <span>Court</span>
+                                </th>
+                                <th class=" field-virtual header-for-field-text text-" dir="ltr">
+                                    <span>Catégorie</span>
+                                </th>
+                                <th class=" field-virtual header-for-field-text text-" dir="ltr">
+                                    <span>Nombre de place</span>
+                                </th>
+                                <th class=" field-virtual header-for-field-text text-" dir="ltr">
+                                    <span>Groupement</span>
+                                </th>
+
+                                <th class=" field-virtual header-for-field-text text-" dir="ltr">
+                                    <span>Noms</span>
+                                </th>
+
+                                <th class="  header-for-field-number text-" dir="ltr">
+                                    <span>Prix unitaire</span>
+                                </th>
+
+                                <th class=" field-virtual header-for-field-text text-" dir="ltr">
+                                    <span>Total</span>
+                                </th>
+
+                                <th class="  header-for-field-text text-" dir="ltr">
+                                    <span>Statut</span>
+                                </th>
+
+                                <th class="  header-for-field-text text-" dir="ltr">
+                                    <span>Stock</span>
+                                </th>
+
+                                <th class="  header-for-field-text text-" dir="ltr">
+                                    <span>Note CMD</span>
+                                </th>
+                            </tr>
+                            </thead>
+                            {% for commande in entity.instance.commandes %}
+                                {% if commande.getSession().getEvent().getId() == eventId and commande.statut == 'delivered' %}
+                                    <tr>
+                                        <td style="width: 100px;">{{ commande.session.date|date('d/m-Y') }}</td>
+                                        <td>{{ commande.cour.nom }}</td>
+                                        <td>{{ commande.category.nom }}</td>
+                                        <td>{{ commande.nbr }}</td>
+                                        <td>{{ commande.groupement }}</td>
+                                        <td></td>
+                                        <td>{{ commande.prixUnitaire }}</td>
+                                        <td>{{ commande.getTotal() }}</td>
+                                        <td>{{ commande.client.statut }}</td>
+                                        <td></td>
+                                        <td>{{ commande.note }}</td>
+                                    </tr>
+                                {% endif %}
+                            {% endfor %}
+                            <tfoot>
+                            <tr>
+                                <td colspan="12"><strong>Somme total :</strong> {{ totalCommandes }} €</td>
+                            </tr>
+                            <tr>
+                                <td colspan="12"><strong>Nombre total de series de billets
+                                        :</strong> {{ totalSerieBillet }}</td>
+                            </tr>
+                            <tr>
+                                <td colspan="12"><strong>Nombre total de billets :</strong> {{ totalBillet }}</td>
+                            </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            {{ form_end(edit_form) }}
+        </div>
+    </div>
+{% endblock %}

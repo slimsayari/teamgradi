@@ -3,7 +3,6 @@
 namespace App\Controller\Admin;
 
 use App\Entity\Billet;
-use App\Filter\RelatedEntityFilter;
 use App\Filter\SerieBillet\Session\SessionDateFilter;
 use App\Filter\SerieBillet\Session\SportFilter;
 use Doctrine\ORM\QueryBuilder;
@@ -21,11 +20,9 @@ use EasyCorp\Bundle\EasyAdminBundle\Field\NumberField;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Filters;
 use EasyCorp\Bundle\EasyAdminBundle\Filter\EntityFilter;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Crud;
-use Doctrine\ORM\EntityManagerInterface;
 
 class BilletCrudController extends AbstractCrudController
 {
-
     public function createIndexQueryBuilder(SearchDto $searchDto, EntityDto $entityDto, FieldCollection $fields, FilterCollection $filters): QueryBuilder
     {
         $qb = parent::createIndexQueryBuilder($searchDto, $entityDto, $fields, $filters);

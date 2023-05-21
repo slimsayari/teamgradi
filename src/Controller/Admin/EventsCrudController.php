@@ -8,6 +8,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Field\ImageField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\TextField;
 use Symfony\Component\HttpFoundation\Cookie;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
+use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -24,14 +25,12 @@ class EventsCrudController extends AbstractCrudController
         $eventId = $event->getId();
 
         // Stocker l'ID de l'événement dans un cookie
-        $response = new Response();
         $cookie = new Cookie('current_event_id', $eventId);
+        $response = new RedirectResponse($request->headers->get('referer'));
         $response->headers->setCookie($cookie);
-        $response->send();
 
         // Rediriger vers la page précédente ou une autre page
-        $refererRoute = $request->headers->get('referer');
-        return $this->redirect($refererRoute);
+        return $response;
     }
 
     public function getEvents(): Response
@@ -49,6 +48,7 @@ class EventsCrudController extends AbstractCrudController
     {
         $request = $this->get('request_stack')->getCurrentRequest();
         $eventId = $request->cookies->get('current_event_id');
+        if(!$eventId) $eventId = 1;
         $event = $this->getDoctrine()->getRepository(Events::class)->find($eventId);
 
         return $this->render('admin/Events/get_event_banner.html.twig', [

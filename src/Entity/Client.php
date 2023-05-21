@@ -3,6 +3,8 @@
 namespace App\Entity;
 
 use App\Repository\ClientRepository;
+use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 
@@ -46,6 +48,14 @@ class Client
 
     #[ORM\Column(nullable: true)]
     private ?bool $paye = null;
+
+    #[ORM\OneToMany(mappedBy: 'client', targetEntity: Commande::class, cascade: ['persist'], orphanRemoval: true)]
+    private Collection $commandes;
+
+    public function __construct()
+    {
+        $this->commandes = new ArrayCollection();
+    }
 
     public function getId(): ?int
     {
@@ -182,5 +192,93 @@ class Client
         $this->paye = $paye;
 
         return $this;
+    }
+
+    /**
+     * @return string|null
+     */
+    public function getColorCode(): ?string
+    {
+        // Vérifiez si l'entité COLOR est associée à l'acheteur
+        if (null === $this->couleur) {
+            return null;
+        }
+
+        // Récupérez le code couleur de l'entité COLOR associée
+        return $this->couleur->getCode();
+    }
+
+    public function getTotalCommandes(?int $eventId = null): float
+    {
+        $total = 0;
+        /** @var SerieBillet $serieBillet */
+        /*foreach ($this->getSerieBillets() as $serieBillet) {
+            if(!is_null($eventId) && $serieBillet->getSession()->getEvent()->getId() == $eventId) {
+                $total += ($serieBillet->getTarif()) + $serieBillet->getCommision();
+            }
+        }*/
+
+        return $total;
+    }
+
+    public function getTotalSerieBillet(?int $eventId = null): int
+    {
+        $count = 0;
+        /*foreach ($this->getSerieBillets() as $serieBillet) {
+            if (!is_null($eventId) && $serieBillet->getSession()->getEvent()->getId() == $eventId) $count++;
+        }*/
+        return $count;
+    }
+
+    public function getTotalBillet(?int $eventId = null): int
+    {
+        $total = 0;
+        /** @var SerieBillet $serieBillet */
+        /*foreach ($this->getSerieBillets() as $serieBillet) {
+            if (!is_null($eventId) && $serieBillet->getSession()->getEvent()->getId() == $eventId) $total += $serieBillet->getNbr();
+        }*/
+
+        return $total;
+    }
+
+    /**
+     * @return Collection<int, Commande>
+     */
+    public function getCommandes(): Collection
+    {
+        return $this->commandes;
+    }
+
+    public function addCommande(Commande $commande): self
+    {
+        if (!$this->commandes->contains($commande)) {
+            $this->commandes->add($commande);
+            $commande->setClient($this);
+        }
+
+        return $this;
+    }
+
+    public function removeCommande(Commande $commande): self
+    {
+        if ($this->commandes->removeElement($commande)) {
+            // set the owning side to null (unless already changed)
+            if ($commande->getClient() === $this) {
+                $commande->setClient(null);
+            }
+        }
+
+        return $this;
+    }
+
+    public function __toString(): string
+    {
+        // TODO: Implement __toString() method.
+        return $this->prenom.' '.$this->nom;
+    }
+
+    public function getFullName(): string
+    {
+        return $this->getNom().' '.$this->getPrenom();
     }
 }
