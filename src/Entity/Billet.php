@@ -21,15 +21,15 @@ class Billet
     #[ORM\OrderBy(["nom" => "ASC"])]
     private ?Cour $cour = null;
 
-    #[ORM\ManyToOne(targetEntity: SerieBillet::class, cascade: ['persist'], inversedBy: 'billets')]
+    #[ORM\ManyToOne(targetEntity: SerieBillet::class, inversedBy: 'billets')]
     private ?SerieBillet $serieBillet = null;
 
     #[ORM\ManyToOne]
     #[ORM\OrderBy(["nom" => "ASC"])]
     private ?Category $category = null;
 
-    #[ORM\Column(length: 255, nullable: true)]
-    private ?string $nbr = null;
+    #[ORM\Column(type: "integer", nullable: true)]
+    private ?int $nbr = null;
 
     #[ORM\Column(length: 50, nullable: true)]
     private ?string $escalier = null;
@@ -40,7 +40,7 @@ class Billet
     #[ORM\Column(length: 20, nullable: true)]
     private ?string $place = null;
 
-    #[ORM\ManyToOne(targetEntity: Acheteur::class, inversedBy: 'serieBillets')]
+    #[ORM\ManyToOne(targetEntity: Acheteur::class)]
     #[ORM\OrderBy(["prenom" => "ASC"])]
     private ?Acheteur $acheteur = null;
 
@@ -59,13 +59,16 @@ class Billet
     #[ORM\Column(nullable: true)]
     private ?bool $active = null;
 
-    #[ORM\ManyToOne(inversedBy: 'serieBillets')]
+    #[ORM\ManyToOne(targetEntity: Tribune::class)]
     #[ORM\OrderBy(["nom" => "ASC"])]
     private ?Tribune $tribune = null;
 
-    #[ORM\ManyToOne(targetEntity: Session::class, inversedBy: 'serieBillets')]
+    #[ORM\ManyToOne(targetEntity: Session::class)]
     #[ORM\OrderBy(["codeSession" => "ASC"])]
     private ?Session $session = null;
+
+    #[ORM\OneToOne(mappedBy: "billet", targetEntity: Attribution::class)]
+    private $attribution;
 
     public function __construct()
     {
@@ -113,12 +116,12 @@ class Billet
         return $this;
     }
 
-    public function getNbr(): ?string
+    public function getNbr(): ?int
     {
         return $this->nbr;
     }
 
-    public function setNbr(?string $nbr): self
+    public function setNbr(?int $nbr): self
     {
         $this->nbr = $nbr;
 
@@ -273,5 +276,22 @@ class Billet
     {
         // TODO: Implement __toString() method.
         return $this->acheteur->getNom().' '.$this->acheteur->getPrenom(). ' - '.$this->session->getDescription();
+    }
+
+    public function getAttribution(): ?Attribution
+    {
+        return $this->attribution;
+    }
+
+    public function setAttribution(Attribution $attribution): self
+    {
+        $this->attribution = $attribution;
+
+        // set the owning side of the relation if necessary
+        if ($attribution->getBillet() !== $this) {
+            $attribution->setBillet($this);
+        }
+
+        return $this;
     }
 }

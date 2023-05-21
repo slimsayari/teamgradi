@@ -1,0 +1,137 @@
+{% extends '@EasyAdmin/page/content.html.twig' %}
+
+{% block content_title %}Attribution{% endblock %}
+{% block page_actions %}{% endblock %}
+
+{% block main %}
+    {{ form_start(filterForm, { 'attr': { 'class': 'form-inline' } }) }}
+    <input type="hidden" name="crudAction" value="index">
+    <input type="hidden" name="crudControllerFqcn" value="{{ 'App\\Controller\\Admin\\AttributionController' }}">
+    {{ form_row(filterForm.Match, { 'label': 'Match', 'attr': { 'class': 'form-control mr-2' } }) }}
+    {{ form_row(filterForm.Cour, { 'label': 'Cour', 'attr': { 'class': 'form-control mr-2' } }) }}
+    {{ form_row(filterForm.Tribune, { 'label': 'Tribune', 'attr': { 'class': 'form-control mr-2' } }) }}
+    {{ form_row(filterForm.Categorie, { 'label': 'Categorie', 'attr': { 'class': 'form-control mr-2' } }) }}
+    {{ form_row(filterForm.Places, { 'label': 'Places', 'attr': { 'class': 'form-control mr-2' } }) }}
+    {{ form_row(filterForm.Statut, { 'label': 'Statut', 'attr': { 'class': 'form-control mr-2' } }) }}
+    {{ form_row(filterForm.filter, { 'attr': { 'class': 'btn btn-primary' } }) }}
+
+    <button class="btn btn-secondary" id="attribuer-button" style="margin: 5px">ATTRIBUER</button>
+    <button class="btn btn-danger" id="desattribuer-button" style="margin: 5px">DESATTRIBUER</button>
+    {{ form_end(filterForm) }}
+
+
+    <div class="row">
+        <div class="col">
+            <table class="table table-bordered table-hover">
+                <thead>
+                <th></th>
+                <th>Match</th>
+                <th>Cour</th>
+                <th>Catégorie</th>
+                <th>Tribune</th>
+                <th>Escalier</th>
+                <th>Rang</th>
+                <th>Place</th>
+                <th>Acheteur</th>
+                <th>Client</th>
+                <th>Spectateur</th>
+                <th>Statut</th>
+                </thead>
+                {% for billet in billets %}
+                    <tr>
+                        <td><input type="checkbox" class="billet-checkbox" value="{{ billet.id }}"></td>
+                        <td>{{ billet.session.codeSession }}</td>
+                        <td>{{ billet.cour.nom }}</td>
+                        <td>{{ billet.category.nom }}</td>
+                        <td>{{ billet.tribune.nom }}</td>
+                        <td>{{ billet.escalier }}</td>
+                        <td>{{ billet.rang }}</td>
+                        <td>{{ billet.place }}</td>
+                        <td>{{ billet.acheteur.getFullName() }}</td>
+                        <td>
+                            {% if billet.attribution is not null %}
+                                {{ billet.attribution.commande.client.getFullName() }}
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if billet.attribution is not null %}
+                                {{ billet.attribution.commande.client.getFullName() }}
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if billet.attribution is not null %}
+                                {{ billet.attribution.statut }}
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% endfor %}
+            </table>
+        </div>
+        <div class="col">
+            <table class="table table-bordered table-hover">
+                <thead>
+                <th></th>
+                <th>Client</th>
+                <th>Macth</th>
+                <th>Cour</th>
+                <th>Catégorie</th>
+                <th>Quantité</th>
+                <th>Groupement</th>
+                <th>Noms</th>
+                <th>Prix</th>
+                <th>Statut</th>
+                <th>Stock</th>
+                <th>Note</th>
+                </thead>
+                {% for commande in commandes %}
+                    <tr>
+                        <td><input type="radio" class="commande-radio" value="{{ commande.id }}"></td>
+                        <td>{{ commande.client.getFullName() }}</td>
+                        <td>{{ commande.session.codeSession }}</td>
+                        <td>{{ commande.cour.nom }}</td>
+                        <td>{{ commande.category.nom }}</td>
+                        <td>{{ commande.nbr }}</td>
+                        <td>{{ commande.groupement }}</td>
+                        <td></td>
+                        <td>{{ commande.getPrixUnitaire() }}</td>
+                        <td>{{ commande.statut }}</td>
+                        <td></td>
+                        <td>{{ commande.note }}</td>
+                    </tr>
+                {% endfor %}
+            </table>
+        </div>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script>
+        $('#attribuer-button').click(function (e) {
+            e.preventDefault();
+            $.post('{{ path('attribution_attribuer') }}', {
+                'billets': $('.billet-checkbox:checked').map(function () {
+                    return this.value;
+                }).get(),
+                'commande': $('.commande-radio:checked').val(),
+            }).done(function (data) {
+                alert(data.message);
+                window.location.reload();
+            }).fail(function () {
+                alert('Une erreur s\'est produite lors de l\'attribution.');
+            });
+        });
+
+        $('#desattribuer-button').click(function (e) {
+            e.preventDefault();
+            $.post('{{ path('attribution_desattribuer') }}', {
+                'attributions': $('.billet-checkbox:checked').map(function () {
+                    return this.value;
+                }).get(),
+            }).done(function (data) {
+                alert(data.message);
+                window.location.reload();
+            }).fail(function () {
+                alert('Une erreur s\'est produite lors de la désattribution.');
+            });
+        });
+    </script>
+{% endblock %}

@@ -150,13 +150,13 @@
                     </a>
                 </li>
                 <li class="m1" > 
-                    <a href="#">
+                    <a href="{{ path('admin') ~ '?crudAction=index&crudControllerFqcn=' ~ 'App\\Controller\\Admin\\CommandeCrudController'|url_encode }}">
                         <span class="icone menu_6"> </span>
                         <span class="menu_item">Commandes </span>
                     </a>
                 </li>
                 <li class="m1" > 
-                    <a href="#">
+                    <a href="{{ path('admin') ~ '?crudAction=index&crudControllerFqcn=' ~ 'App\\Controller\\Admin\\AttributionController'|url_encode }}">
                         <span class="icone menu_7"> </span>
                         <span class="menu_item">Attributions  </span>
                     </a>

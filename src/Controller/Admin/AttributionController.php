@@ -1,0 +1,169 @@
+<?php
+
+namespace App\Controller\Admin;
+
+use App\Entity\Attribution;
+use App\Entity\Billet;
+use App\Entity\Category;
+use App\Entity\Commande;
+use App\Entity\Cour;
+use App\Entity\Session;
+use App\Entity\Tribune;
+use EasyCorp\Bundle\EasyAdminBundle\Config\Crud;
+use EasyCorp\Bundle\EasyAdminBundle\Controller\AbstractCrudController;
+use EasyCorp\Bundle\EasyAdminBundle\Context\AdminContext;
+use EasyCorp\Bundle\EasyAdminBundle\Router\AdminUrlGenerator;
+use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
+use Symfony\Component\Form\Extension\Core\Type\SubmitType;
+use Symfony\Bridge\Doctrine\Form\Type\EntityType;
+use Symfony\Component\Form\FormInterface;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\Routing\Annotation\Route;
+
+class AttributionController extends AbstractCrudController
+{
+    private AdminUrlGenerator $adminUrlGenerator;
+
+    public function __construct(AdminUrlGenerator $adminUrlGenerator)
+    {
+        $this->adminUrlGenerator = $adminUrlGenerator;
+    }
+
+    public static function getEntityFqcn(): string
+    {
+        return Attribution::class;
+    }
+
+    public function index(AdminContext $context)
+    {
+        $request = $context->getRequest();
+        $billetRepository = $this->getDoctrine()->getRepository(Billet::class);
+        $commandeRepository = $this->getDoctrine()->getRepository(Commande::class);
+
+        $filterForm = $this->createFilterForm();
+        $filterForm->handleRequest($request);
+
+        if ($filterForm->isSubmitted() && $filterForm->isValid()) {
+            $filters = $filterForm->getData();
+            $billets = $billetRepository->findFiltered($filters);
+            $commandes = $commandeRepository->findFiltered($filters);
+
+            $billets = array_filter($billets, function($billet) use ($filters) {
+                /** @var Billet $billet */
+                $nbr = intval(str_replace('Y-', '', $billet->getPlace()));
+                return $filters['Places'] === 'Pair' ? $nbr % 2 === 0 : $nbr % 2 !== 0;
+            });
+        } else {
+            $billets = $billetRepository->findAll();
+            $commandes = $commandeRepository->findAll();
+        }
+
+        return $this->render('admin/attribution/index.html.twig', [
+            'filterForm' => $filterForm->createView(),
+            'billets' => $billets,
+            'commandes' => $commandes,
+        ]);
+    }
+
+    public function configureCrud(Crud $crud): Crud
+    {
+        return $crud
+            ->setPageTitle(Crud::PAGE_INDEX, 'Attribution');
+    }
+
+    private function createFilterForm(): FormInterface
+    {
+        $form = $this->createFormBuilder(null, ['csrf_protection' => false])
+            ->setMethod('GET')
+            ->add('Match', EntityType::class, [
+                'class' => Session::class,
+                'choice_label' => 'codeSession',
+                'required' => false,
+            ])
+            ->add('Cour', EntityType::class, [
+                'class' => Cour::class,
+                'choice_label' => 'nom',
+                'required' => false,
+            ])
+            ->add('Tribune', EntityType::class, [
+                'class' => Tribune::class,
+                'choice_label' => 'nom',
+                'required' => false,
+            ])
+            ->add('Categorie', EntityType::class, [
+                'class' => Category::class,
+                'choice_label' => 'nom',
+                'required' => false,
+            ])
+            ->add('Places', ChoiceType::class, [
+                'choices' => [
+                    'Pair' => 'Pair',
+                    'Impair' => 'Impair'
+                ],
+                'required' => false,
+            ])
+            ->add('Statut', ChoiceType::class, [
+                'choices' => [
+                    'Saisie' => 'Saisie',
+                    'Attribué' => 'Attribué',
+                    'Edité' => 'Edité',
+                    'Livré' => 'Livré'
+                ],
+                'required' => false,
+            ])
+            ->add('filter', SubmitType::class, ['label' => 'Filtrer'])
+            ->getForm();
+
+        return $form;
+    }
+
+    /**
+     * @Route("/attribution/attribuer", name="attribution_attribuer", methods={"POST"})
+     */
+    public function attribuer(Request $request)
+    {
+        $billetIds = $request->request->get('billets');
+        $commandeId = $request->request->get('commande');
+
+        // Find the corresponding entities
+        $billets = $this->getDoctrine()->getRepository(Billet::class)->findBy(['id' => $billetIds]);
+        $commande = $this->getDoctrine()->getRepository(Commande::class)->find($commandeId);
+
+        // Create a new Attribution for each selected Billet
+        foreach ($billets as $billet) {
+            $attribution = new Attribution();
+            $attribution->setBillet($billet);
+            $attribution->setCommande($commande);
+
+            // Save to the database
+            $em = $this->getDoctrine()->getManager();
+            $em->persist($attribution);
+        }
+
+        $em->flush();
+
+        return $this->json(['message' => 'Commande attribuée avec succès.']);
+    }
+
+    /**
+     * @Route("/attribution/desattribuer", name="attribution_desattribuer", methods={"POST"})
+     */
+    public function desattribuer(Request $request)
+    {
+        $attributionIds = $request->request->get('attributions');
+
+        // Remove each Attribution
+        $em = $this->getDoctrine()->getManager();
+
+        // Find the corresponding Attribution entities
+        $attributions = $em->getRepository(Attribution::class)->findBy(['billet' => $attributionIds]);
+
+        foreach ($attributions as $attribution) {
+            $em->remove($attribution);
+        }
+
+        $em->flush();
+
+        return $this->json(['message' => 'Billets désattribués avec succès.']);
+    }
+}
