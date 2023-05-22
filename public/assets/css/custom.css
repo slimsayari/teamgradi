@@ -415,3 +415,6 @@ header.header-top {
 .datagrid tbody td a {
     display: inline;
 }
+.content-top.ea-search-disabled {
+    display: none;
+}

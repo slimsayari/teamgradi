@@ -4,3 +4,6 @@
 switch_event:
   path: /switch-event/{id}
   controller: App\Controller\Admin\EventsCrudController::switchEvent
+
+app_logout:
+  path: /logout
