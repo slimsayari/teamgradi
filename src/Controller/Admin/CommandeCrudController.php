@@ -2,10 +2,11 @@
 
 namespace App\Controller\Admin;
 
-use App\Entity\Billet;
 use App\Entity\Commande;
 use App\Filter\SerieBillet\Session\SessionDateFilter;
 use App\Filter\SerieBillet\Session\SportFilter;
+use App\Form\CommandeEditFormType;
+use App\Services\CommandeService;
 use Doctrine\ORM\QueryBuilder;
 use EasyCorp\Bundle\EasyAdminBundle\Collection\FieldCollection;
 use EasyCorp\Bundle\EasyAdminBundle\Collection\FilterCollection;
@@ -15,16 +16,52 @@ use EasyCorp\Bundle\EasyAdminBundle\Dto\SearchDto;
 use EasyCorp\Bundle\EasyAdminBundle\Field\AssociationField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\BooleanField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\DateField;
-use EasyCorp\Bundle\EasyAdminBundle\Field\TextareaField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\TextField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\NumberField;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Filters;
 use EasyCorp\Bundle\EasyAdminBundle\Filter\EntityFilter;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Crud;
-use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Component\HttpFoundation\JsonResponse;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\Routing\Annotation\Route;
 
 class CommandeCrudController extends AbstractCrudController
 {
+    #[Route(path: '/admin/edit-command/{id}/valider-spectateur', name: 'valider_spectateur_commande', options: ['expose' => true])]
+    public function validerSpectateur(Commande $commande, Request $request, CommandeService $service): Response
+    {
+        $service->updateSpectateurs((array)$request->request->get('valeurs', []), $commande);
+        return new JsonResponse(['success' => true]);
+    }
+
+    #[Route(path: '/admin/desactiver-command/{id}', name: 'desactiver_commande', options: ['expose' => true])]
+    public function desactiverCommande(Commande $commande): Response
+    {
+        $commande->setStatut(Commande::COMMANDE_STATUS_DESACTIVER);
+        $this->getDoctrine()->getManager()->flush();
+        return new JsonResponse(['success' => true]);
+    }
+
+    public function editCommande(Request $request): Response
+    {
+        $commande = $this->getDoctrine()->getRepository(Commande::class)->find($request->query->get('entityId'));
+        $form = $this->createForm(CommandeEditFormType::class, $commande);
+        $form->handleRequest($request);
+        if ($form->isSubmitted() && $form->isValid()) {
+            // Process the form data
+            $data = $form->getData();
+
+            // Perform any further actions with the form data
+            // ...
+
+            // Redirect or render a response
+        }
+        return $this->render('admin/commande/edit_commande.html.twig', [
+            'commande' => $commande,
+            'edit_form' => $form->createView(),
+        ]);
+    }
 
     public function createIndexQueryBuilder(SearchDto $searchDto, EntityDto $entityDto, FieldCollection $fields, FilterCollection $filters): QueryBuilder
     {

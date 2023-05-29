@@ -11,6 +11,12 @@ use Doctrine\ORM\Mapping as ORM;
 #[ORM\Entity(repositoryClass: CommandeRepository::class)]
 class Commande
 {
+    const COMMANDE_STATUS_SAISIE = 'saisie';
+    const COMMANDE_STATUS_DESACTIVER = 'desactiver';
+    const COMMANDE_STATUS_ATTRIBUER = 'attribuer';
+    const COMMANDE_STATUS_EDITER = 'editer';
+    const COMMANDE_STATUS_LIVRER = 'livrer';
+
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
@@ -51,10 +57,33 @@ class Commande
     #[ORM\OneToMany(mappedBy: 'commande', targetEntity: Attribution::class)]
     private $attributions;
 
+    #[ORM\OneToMany(mappedBy: 'commande', targetEntity: Spectateur::class)]
+    private Collection $spectateurs;
+
+    #[ORM\OneToMany(mappedBy: 'commande', targetEntity: CommandeActions::class)]
+    private Collection $commandeActions;
+
+    #[ORM\Column(nullable: true)]
+    private ?bool $isPapier = null;
+
+    #[ORM\Column(length: 255, nullable: true)]
+    private ?string $contactEmail = null;
+
+    #[ORM\Column(type: Types::TEXT, nullable: true)]
+    private ?string $noteCommande = null;
+
+    #[ORM\Column(type: Types::TEXT, nullable: true)]
+    private ?string $noteClient = null;
+
+    #[ORM\Column(type: Types::TEXT, nullable: true)]
+    private ?string $noteSpectateur = null;
+
     public function __construct()
     {
         $this->statut = 'Saisie';
         $this->attributions = new ArrayCollection();
+        $this->spectateurs = new ArrayCollection();
+        $this->commandeActions = new ArrayCollection();
     }
 
     public function getId(): ?int
@@ -184,7 +213,7 @@ class Commande
 
     public function getTotal(): float
     {
-        return $this->prix_unitaire*$this->nbr;
+        return $this->prix_unitaire * $this->nbr;
     }
 
     public function __toString(): string
@@ -222,5 +251,177 @@ class Commande
         }
 
         return $this;
+    }
+
+    /**
+     * @return Collection<int, Spectateur>
+     */
+    public function getSpectateurs(): Collection
+    {
+        return $this->spectateurs;
+    }
+
+    public function addSpectateur(Spectateur $spectateur): self
+    {
+        if (!$this->spectateurs->contains($spectateur)) {
+            $this->spectateurs->add($spectateur);
+            $spectateur->setCommande($this);
+        }
+
+        return $this;
+    }
+
+    public function removeSpectateur(Spectateur $spectateur): self
+    {
+        if ($this->spectateurs->removeElement($spectateur)) {
+            // set the owning side to null (unless already changed)
+            if ($spectateur->getCommande() === $this) {
+                $spectateur->setCommande(null);
+            }
+        }
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, CommandeActions>
+     */
+    public function getCommandeActions(): Collection
+    {
+        return $this->commandeActions;
+    }
+
+    public function addCommandeAction(CommandeActions $commandeAction): self
+    {
+        if (!$this->commandeActions->contains($commandeAction)) {
+            $this->commandeActions->add($commandeAction);
+            $commandeAction->setCommande($this);
+        }
+
+        return $this;
+    }
+
+    public function removeCommandeAction(CommandeActions $commandeAction): self
+    {
+        if ($this->commandeActions->removeElement($commandeAction)) {
+            // set the owning side to null (unless already changed)
+            if ($commandeAction->getCommande() === $this) {
+                $commandeAction->setCommande(null);
+            }
+        }
+
+        return $this;
+    }
+
+    public function isIsPapier(): ?bool
+    {
+        return $this->isPapier;
+    }
+
+    public function setIsPapier(?bool $isPapier): self
+    {
+        $this->isPapier = $isPapier;
+
+        return $this;
+    }
+
+    public function getContactEmail(): ?string
+    {
+        return $this->contactEmail;
+    }
+
+    public function setContactEmail(?string $contactEmail): self
+    {
+        $this->contactEmail = $contactEmail;
+
+        return $this;
+    }
+
+    public function getNoteCommande(): ?string
+    {
+        return $this->noteCommande;
+    }
+
+    public function setNoteCommande(?string $noteCommande): self
+    {
+        $this->noteCommande = $noteCommande;
+
+        return $this;
+    }
+
+    public function getNoteClient(): ?string
+    {
+        return $this->noteClient;
+    }
+
+    public function setNoteClient(?string $noteClient): self
+    {
+        $this->noteClient = $noteClient;
+
+        return $this;
+    }
+
+    public function getNoteSpectateur(): ?string
+    {
+        return $this->noteSpectateur;
+    }
+
+    public function setNoteSpectateur(?string $noteSpectateur): self
+    {
+        $this->noteSpectateur = $noteSpectateur;
+
+        return $this;
+    }
+
+    public function getFormSpectateurs(): array
+    {
+        $spectateurs = array_values(
+            array_filter(
+                array_map(
+                    function ($spectateur) {
+                        if ($spectateur->isIsActive())
+                            return [
+                                'nom' => $spectateur->getNom()
+                            ];
+                        return null;
+                    },
+                    $this->getSpectateurs()->toArray()
+                ),
+                function ($value) {
+                    return $value !== null;
+                }
+            )
+        );
+        $result = [];
+
+        for ($i = 1; $i <= $this->nbr; $i++) {
+            if (count($spectateurs) >= $i) $result[] = $spectateurs[($i - 1)]['nom'];
+            else $result[$i] = '';
+        }
+
+        return $result;
+    }
+
+    public function getHistoriqueSpectateur(): array
+    {
+        return array_values(
+            array_filter(
+                array_map(
+                    function ($spectateur) {
+                        if (!$spectateur->isIsActive())
+                            return [
+                                'id' => $spectateur->getId(),
+                                'nom' => $spectateur->getNom(),
+                                'date' => $spectateur->getLocalizedDate()
+                            ];
+                        return null;
+                    },
+                    $this->getSpectateurs()->toArray()
+                ),
+                function ($value) {
+                    return $value !== null;
+                }
+            )
+        );
     }
 }

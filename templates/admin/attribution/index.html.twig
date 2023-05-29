@@ -36,6 +36,7 @@
                 <th>Client</th>
                 <th>Spectateur</th>
                 <th>Statut</th>
+                <th></th>
                 </thead>
                 {% for billet in billets %}
                     <tr>
@@ -82,6 +83,7 @@
                 <th>Statut</th>
                 <th>Stock</th>
                 <th>Note</th>
+                <th></th>
                 </thead>
                 {% for commande in commandes %}
                     <tr>
@@ -97,6 +99,7 @@
                         <td>{{ commande.statut }}</td>
                         <td></td>
                         <td>{{ commande.note }}</td>
+                        <td><a href="{{ path('admin') ~ '?crudAction=editCommande&crudControllerFqcn=' ~ 'App\\Controller\\Admin\\CommandeCrudController'|url_encode~'&entityId='~commande.id }}"><i class="fa fa-pencil">&nbsp;</i></a></td>
                     </tr>
                 {% endfor %}
             </table>
