@@ -1,0 +1,156 @@
+{% extends '@EasyAdmin/page/content.html.twig' %}
+
+{% block page_actions %}{% endblock %}
+
+{% block main %}
+    <div class="row">
+        <div class="col-6">
+            <div class="nav-tabs-custom form-tabs">
+                <ul class="nav nav-tabs" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <a class="nav-link active" href="#ea_form_tab_01H03JJHQTG6JQTSZHBH9KN3NA"
+                           id="ea_form_tab_01H03JJHQTG6JQTSZHBH9KN3NA-tab" data-bs-toggle="tab" aria-selected="true"
+                           role="tab">Commande</a>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <a class="nav-link " href="#ea_form_tab_01H03JJHQWNBY2GD5P3452Y63J"
+                           id="ea_form_tab_01H03JJHQWNBY2GD5P3452Y63J-tab" data-bs-toggle="tab" aria-selected="false"
+                           tabindex="-1" role="tab">Historique des spectateurs</a>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <a class="nav-link " href="#ea_form_tab_01H03JJHQWNBY2GD5P3452Y64E"
+                           id="ea_form_tab_01H03JJHQWNBY2GD5P3452Y64E-tab" data-bs-toggle="tab" aria-selected="false"
+                           tabindex="-1" role="tab">Actions effectuées sur la commande</a>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <a class="nav-link " href="#ea_form_tab_01H03JJHQYATSCE0NH5EJ8A1PG"
+                           id="ea_form_tab_01H03JJHQYATSCE0NH5EJ8A1PG-tab" data-bs-toggle="tab" aria-selected="false"
+                           tabindex="-1" role="tab">Notes</a>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <a class="nav-link " href="#ea_form_tab_01H03JJHQYATSCE0NH5EJ8A1PJ"
+                           id="ea_form_tab_01H03JJHQYATSCE0NH5EJ8A1PJ-tab" data-bs-toggle="tab" aria-selected="false"
+                           tabindex="-1" role="tab">Spectateur</a>
+                    </li>
+                </ul>
+                {{ form_start(edit_form) }}
+                <div class="tab-content">
+                    <div id="ea_form_tab_01H03JJHQTG6JQTSZHBH9KN3NA" class="tab-pane active " role="tabpanel"
+                         aria-labelledby="#ea_form_tab_01H03JJHQTG6JQTSZHBH9KN3NA-tab">
+
+                        <div class="row">
+                            <div class="">
+                                <div class=" form-group"><label class="form-control-label" for="idcommande">Commande</label>
+                                    <div class="form-widget">{{ commande.id }}</div>
+                                </div>
+                            </div>
+                            <div class="">
+                                <div class=" form-group"><label class="form-control-label" for="isPapier">Réception pdf</label>
+                                    <div class="form-widget">{% if commande.isPapier %}oui{% else %}non{% endif %}</div>
+                                </div>
+                            </div>
+                            {{ form_row(edit_form.session) }}
+                            {{ form_row(edit_form.cour) }}
+                            {{ form_row(edit_form.category) }}
+                            {{ form_row(edit_form.nbr, {'attr': {'readonly': true, 'class': 'form-control dispabled'}}) }}
+                            {{ form_row(edit_form.groupement, {'attr': {'readonly': true, 'class': 'form-control dispabled'}}) }}
+                            {{ form_row(edit_form.prix_unitaire) }}
+                            {{ form_row(edit_form.note) }}
+                            {{ form_row(edit_form.option_commande) }}
+                            {{ form_row(edit_form.contactEmail) }}
+                            <button type="submit" class="btn btn-primary">Mettre à jour</button>
+                        </div>
+                        <div class="clearfix">&nbsp;</div>
+                        <div class="row">
+                            <div class="clearfix">&nbsp;</div>
+                            <div class="alert alert-info">Spectateur(s)</div>
+                            <div class="clearfix">&nbsp;</div>
+                            <div class="row">
+                                <div class="col-3">
+                                    <button type="button" id="valider-spectateur" data-commande-id="{{ commande.id }}">Valider le / les spectateurs</button>
+                                </div>
+                                <div class="col-3">
+                                    <button type="button" id="desactiver-commande" data-commande-id="{{ commande.id }}">Désactiver la commande</button>
+                                </div>
+                            </div>
+                            <div class="clearfix">&nbsp;</div>
+                            {% for key, spectateur in commande.getFormSpectateurs() %}
+                                <div class="mb-3">
+                                    <label for="spectateur_{{ key+1 }}" class="form-label">Place {{ key+1 }}</label>
+                                    <input type="text" id="spectateur_{{ key }}" name="spectateurs[{{ key+1 }}]" class="form-control spectateur_list" value="{{ spectateur }}">
+                                </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    <div id="ea_form_tab_01H03JJHQWNBY2GD5P3452Y63J" class="tab-pane  " role="tabpanel"
+                         aria-labelledby="#ea_form_tab_01H03JJHQWNBY2GD5P3452Y63J-tab">
+                        <div class="row">
+                            <table class="table table-bordered table-hover">
+                                <thead>
+                                <th>ID</th>
+                                <th>Date</th>
+                                <th>Spectateur</th>
+                                <th></th>
+                                </thead>
+                                <tbody>
+                                {% for spectateur in commande.getHistoriqueSpectateur() %}
+                                    <tr data-id="{{ spectateur.id }}">
+                                        <td>{{ spectateur.id }}</td>
+                                        <td>{{ spectateur.date }}</td>
+                                        <td>{{ spectateur.nom }}</td>
+                                        <td><a href="#" class="delete-spectateur" data-id="{{ spectateur.id }}"><i class="fa fa-trash">&nbsp;</i></a></td>
+                                    </tr>
+                                {% endfor %}
+                                </tbody>
+                                <tfoot>
+                                <tr>
+                                    <td colspan="4">
+                                        Supprimer l'historique : <button type="button" id="delete-history-spectateur" data-commande-id="{{ commande.id }}" class="btn btn-primary">Supprimer l'historique</button>
+                                    </td>
+                                </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                    </div>
+                    <div id="ea_form_tab_01H03JJHQWNBY2GD5P3452Y64E" class="tab-pane  " role="tabpanel"
+                         aria-labelledby="#ea_form_tab_01H03JJHQWNBY2GD5P3452Y64E-tab">
+                        <div class="row">
+                            <table class="table table-bordered table-hover">
+                                <thead>
+                                <th>Date</th>
+                                <th>Action</th>
+                                </thead>
+                                <tbody>
+                                {% for action in commande.getCommandeActions() %}
+                                    <tr data-id="{{ action.id }}">
+                                        <td>{{ action.getLocalizedDate() }}</td>
+                                        <td>{{ action.action }}</td>
+                                    </tr>
+                                {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div id="ea_form_tab_01H03JJHQYATSCE0NH5EJ8A1PG" class="tab-pane  " role="tabpanel"
+                         aria-labelledby="#ea_form_tab_01H03JJHQYATSCE0NH5EJ8A1PG-tab">
+                        <div class="row">
+                            <div class="col-6">
+                                {{ form_row(edit_form.noteCommande) }}
+                            </div>
+                            <div class="col-6">
+                                {{ form_row(edit_form.noteClient) }}
+                            </div>
+                        </div>
+                    </div>
+                    <div id="ea_form_tab_01H03JJHQYATSCE0NH5EJ8A1PJ" class="tab-pane  " role="tabpanel"
+                         aria-labelledby="#ea_form_tab_01H03JJHQYATSCE0NH5EJ8A1PJ-tab">
+                        <div class="row">
+                            {{ form_row(edit_form.noteSpectateur) }}
+                        </div>
+                    </div>
+                </div>
+                {{ form_end(edit_form) }}
+            </div>
+        </div>
+    </div>
+{% endblock %}
