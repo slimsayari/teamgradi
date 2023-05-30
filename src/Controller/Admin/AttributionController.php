@@ -6,6 +6,7 @@ use App\Entity\Attribution;
 use App\Entity\Billet;
 use App\Entity\Category;
 use App\Entity\Commande;
+use App\Entity\CommandeActions;
 use App\Entity\Cour;
 use App\Entity\Session;
 use App\Entity\Tribune;
@@ -138,6 +139,13 @@ class AttributionController extends AbstractCrudController
             // Save to the database
             $em = $this->getDoctrine()->getManager();
             $em->persist($attribution);
+
+            $action = new CommandeActions();
+            $action->setCommande($commande)
+                ->setAction('Commande attribué')
+                ->setDate(new \DateTime());
+
+            $em->persist($action);
         }
 
         $em->flush();
@@ -158,7 +166,14 @@ class AttributionController extends AbstractCrudController
         // Find the corresponding Attribution entities
         $attributions = $em->getRepository(Attribution::class)->findBy(['billet' => $attributionIds]);
 
+        /** @var Attribution $attribution */
         foreach ($attributions as $attribution) {
+            $action = new CommandeActions();
+            $action->setCommande($attribution->getCommande())
+                ->setAction('Commande complète désatribuée')
+                ->setDate(new \DateTime());
+            $em->persist($action);
+
             $em->remove($attribution);
         }
 

@@ -21,6 +21,7 @@ $(function (){
             data: { valeurs: valeurs },
             success: function(response) {
                alert('iste des spectateurs à été modifier.');
+                location.reload();
             },
             error: function(xhr, status, error) {
                 // Gérer les erreurs éventuelles

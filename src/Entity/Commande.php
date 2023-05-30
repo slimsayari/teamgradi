@@ -11,6 +11,7 @@ use Doctrine\ORM\Mapping as ORM;
 #[ORM\Entity(repositoryClass: CommandeRepository::class)]
 class Commande
 {
+    const COMMANDE_STATUS_NOT_DEFINED = 'non défini';
     const COMMANDE_STATUS_SAISIE = 'saisie';
     const COMMANDE_STATUS_DESACTIVER = 'desactiver';
     const COMMANDE_STATUS_ATTRIBUER = 'attribuer';
@@ -80,7 +81,7 @@ class Commande
 
     public function __construct()
     {
-        $this->statut = 'Saisie';
+        $this->statut = self::COMMANDE_STATUS_NOT_DEFINED;
         $this->attributions = new ArrayCollection();
         $this->spectateurs = new ArrayCollection();
         $this->commandeActions = new ArrayCollection();
