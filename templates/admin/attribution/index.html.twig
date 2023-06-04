@@ -63,7 +63,7 @@
                                 {{ billet.attribution.statut }}
                             {% endif %}
                         </td>
-                        <td><a href=""><i class="fa fa-pencil">&nbsp;</i></a></td>
+                        <td><a href="{{ path('admin') ~ '?crudAction=editBillet&crudControllerFqcn=' ~ 'App\\Controller\\Admin\\BilletCrudController'|url_encode~'&entityId='~billet.id }}"><i class="fa fa-pencil">&nbsp;</i></a></td>
                     </tr>
                 {% endfor %}
             </table>

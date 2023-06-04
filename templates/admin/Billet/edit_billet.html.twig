@@ -35,7 +35,11 @@
                             <div class="">
                                 <div class=" form-group"><label class="form-control-label" for="idcommande">Statut du
                                         billet</label>
+                                    {% if billet.attribution is not null %}
                                     <div class="form-widget">{{ billet.attribution.commande.statut }}</div>
+                                    {% else %}
+                                        <div class="form-widget">non défini</div>
+                                    {% endif %}
                                 </div>
                             </div>
                             {% if billet.file %}
