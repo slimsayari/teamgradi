@@ -3,8 +3,15 @@
 namespace App\Controller\Admin;
 
 use App\Entity\Billet;
+use App\Entity\Broker;
+use App\Entity\Commande;
+use App\Entity\CommandeActions;
 use App\Filter\SerieBillet\Session\SessionDateFilter;
 use App\Filter\SerieBillet\Session\SportFilter;
+use App\Form\BilletEditFormType;
+use App\Form\BilletEditNoteFormType;
+use App\Form\BrokerType;
+use App\Form\CommandeEditFormType;
 use Doctrine\ORM\QueryBuilder;
 use EasyCorp\Bundle\EasyAdminBundle\Collection\FieldCollection;
 use EasyCorp\Bundle\EasyAdminBundle\Collection\FilterCollection;
@@ -20,9 +27,89 @@ use EasyCorp\Bundle\EasyAdminBundle\Field\NumberField;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Filters;
 use EasyCorp\Bundle\EasyAdminBundle\Filter\EntityFilter;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Crud;
+use Symfony\Component\HttpFoundation\File\Exception\FileException;
+use Symfony\Component\HttpFoundation\File\UploadedFile;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\KernelInterface;
+use Symfony\Component\Routing\Annotation\Route;
 
 class BilletCrudController extends AbstractCrudController
 {
+    public function editBillet(Request $request, KernelInterface $kernel): Response
+    {
+        /** @var Billet $billet */
+        $billet = $this->getDoctrine()->getRepository(Billet::class)->find($request->query->get('entityId'));
+        $form = $this->createForm(BilletEditFormType::class, $billet);
+        $broker = $this->getDoctrine()->getRepository(Broker::class)->findOneByBillet($billet);
+        if(is_null($broker)) $broker = new Broker();
+        $brokerForm = $this->createForm(BrokerType::class, $broker, [
+            'action' => $this->generateUrl('broker_update'),
+            'method' => 'POST',
+        ]);
+        $noteUpdateForm = $this->createForm(BilletEditNoteFormType::class, $billet, [
+            'action' => $this->generateUrl('billet_note_update'),
+            'method' => 'POST',
+        ]);
+        $form->handleRequest($request);
+        if ($form->isSubmitted() && $form->isValid()) {
+            $file = $form['fileUpload']->getData();
+            if ($file) {
+                $originalFilename = pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME);
+                $safeFilename = transliterator_transliterate('Any-Latin; Latin-ASCII; [^A-Za-z0-9_] remove;', $originalFilename);
+                $newFilename = $safeFilename.'-'.uniqid().'.'.$file->guessExtension();
+
+                try {
+                    $publicPath = $kernel->getProjectDir() . '/public';
+                    $uploadDirectory = $publicPath . '/uploads/billets';
+                    $file->move(
+                        $uploadDirectory,
+                        $newFilename
+                    );
+                    $billet->setFile($newFilename);
+                    $billet->getAttribution()->getCommande()->setStatut(Commande::COMMANDE_STATUS_EDITER);
+
+                    $action = new CommandeActions();
+                    $action->setCommande($billet->getAttribution()->getCommande())
+                        ->setAction('Commande Edité')
+                        ->setDate(new \DateTime());
+                    $this->getDoctrine()->getManager()->persist($action);
+
+                } catch (FileException $e) {
+                   dd($e->getMessage());
+                }
+            }
+
+            // Save the form data to the database
+            $entityManager = $this->getDoctrine()->getManager();
+            $entityManager->persist($billet);
+            $entityManager->flush();
+        }
+
+        return $this->render('admin/Billet/edit_billet.html.twig', [
+            'billet' => $billet,
+            'broker' => $broker,
+            'edit_form' => $form->createView(),
+            'brokerForm' => $brokerForm->createView(),
+            'billetNoteForm' => $noteUpdateForm->createView(),
+        ]);
+    }
+
+    #[Route(path: '/admin/billet-note-update', name: 'billet_note_update', options: ['expose' => true])]
+    public function billetNoteUpdate(Request $request): Response
+    {
+        $billet = $this->getDoctrine()->getRepository(Billet::class)->find($request->request->get('billet_id'));
+        $form = $this->createForm(BilletEditNoteFormType::class, $billet);
+        $form->handleRequest($request);
+        if ($form->isSubmitted() && $form->isValid()) {
+            // Save the form data to the database
+            $entityManager = $this->getDoctrine()->getManager();
+            $entityManager->persist($billet);
+            $entityManager->flush();
+        }
+        return $this->redirect($request->headers->get('referer'));
+    }
+
     public function createIndexQueryBuilder(SearchDto $searchDto, EntityDto $entityDto, FieldCollection $fields, FilterCollection $filters): QueryBuilder
     {
         $qb = parent::createIndexQueryBuilder($searchDto, $entityDto, $fields, $filters);

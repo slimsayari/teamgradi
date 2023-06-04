@@ -3,6 +3,8 @@
 namespace App\Entity;
 
 use App\Repository\BilletRepository;
+use Symfony\Component\HttpFoundation\File\File;
+use Symfony\Component\Validator\Constraints as Assert;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 
@@ -69,6 +71,18 @@ class Billet
 
     #[ORM\OneToOne(mappedBy: "billet", targetEntity: Attribution::class)]
     private $attribution;
+
+    #[ORM\Column(type: Types::TEXT, nullable: true)]
+    private ?string $noteBillet = null;
+
+    #[ORM\Column(type: Types::TEXT, nullable: true)]
+    private ?string $noteSerieBillet = null;
+
+    #[ORM\Column(length: 255, nullable: true)]
+    private ?string $file = null;
+
+    #[Assert\File(maxSize: "6000000")]
+    private ?File $fileUpload = null;
 
     public function __construct()
     {
@@ -291,6 +305,54 @@ class Billet
         if ($attribution->getBillet() !== $this) {
             $attribution->setBillet($this);
         }
+
+        return $this;
+    }
+
+    public function getNoteBillet(): ?string
+    {
+        return $this->noteBillet;
+    }
+
+    public function setNoteBillet(?string $noteBillet): self
+    {
+        $this->noteBillet = $noteBillet;
+
+        return $this;
+    }
+
+    public function getNoteSerieBillet(): ?string
+    {
+        return $this->noteSerieBillet;
+    }
+
+    public function setNoteSerieBillet(?string $noteSerieBillet): self
+    {
+        $this->noteSerieBillet = $noteSerieBillet;
+
+        return $this;
+    }
+
+    public function getFile(): ?string
+    {
+        return $this->file;
+    }
+
+    public function setFile(?string $file): self
+    {
+        $this->file = $file;
+
+        return $this;
+    }
+
+    public function getFileUpload(): ?File
+    {
+        return $this->fileUpload;
+    }
+
+    public function setFileUpload(?File $fileUpload): self
+    {
+        $this->fileUpload = $fileUpload;
 
         return $this;
     }

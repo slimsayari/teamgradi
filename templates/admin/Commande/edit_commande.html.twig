@@ -61,6 +61,7 @@
                             <button type="submit" class="btn btn-primary">Mettre à jour</button>
                         </div>
                         <div class="clearfix">&nbsp;</div>
+                        {% if commande.getSpectateurs()|length > 0 %}
                         <div class="row">
                             <div class="clearfix">&nbsp;</div>
                             <div class="alert alert-info">Spectateur(s)</div>
@@ -74,13 +75,20 @@
                                 </div>
                             </div>
                             <div class="clearfix">&nbsp;</div>
-                            {% for key, spectateur in commande.getFormSpectateurs() %}
+
+                            {% for attribution in commande.getAttributions() %}
+                                {% set spectateur = attribution.spectateur %}
+                                {% set billet = attribution.billet %}
+                                {% if spectateur.isIsActive() %}
                                 <div class="mb-3">
-                                    <label for="spectateur_{{ key+1 }}" class="form-label">Place {{ key+1 }}</label>
-                                    <input type="text" id="spectateur_{{ key }}" name="spectateurs[{{ key+1 }}]" class="form-control spectateur_list" value="{{ spectateur }}">
+                                    <label for="spectateur_{{ spectateur.id }}" class="form-label"><a href="{{ path('admin') ~ '?crudAction=editBillet&crudControllerFqcn=' ~ 'App\\Controller\\Admin\\BilletCrudController'|url_encode~'&entityId='~billet.id }}">Place ({{ billet.place }})</a></label>
+                                    <input type="text" id="spectateur_{{ spectateur.id }}" name="spectateurs[{{ spectateur.id }}]" class="form-control spectateur_list" value="{{ spectateur.nom }}" data-spectateur-id="{{ spectateur.id }}">
                                 </div>
+                                {% endif %}
                             {% endfor %}
+
                         </div>
+                        {% endif %}
                     </div>
                     <div id="ea_form_tab_01H03JJHQWNBY2GD5P3452Y63J" class="tab-pane  " role="tabpanel"
                          aria-labelledby="#ea_form_tab_01H03JJHQWNBY2GD5P3452Y63J-tab">
@@ -141,15 +149,84 @@
                                 {{ form_row(edit_form.noteClient) }}
                             </div>
                         </div>
+                        <div class="row">
+                            <div class="col-4"></div>
+                            <div class="col-4"><button type="submit" class="btn btn-primary">Mettre à jour les notes</button></div>
+                            <div class="col-4"></div>
+                        </div>
                     </div>
                     <div id="ea_form_tab_01H03JJHQYATSCE0NH5EJ8A1PJ" class="tab-pane  " role="tabpanel"
                          aria-labelledby="#ea_form_tab_01H03JJHQYATSCE0NH5EJ8A1PJ-tab">
                         <div class="row">
                             {{ form_row(edit_form.noteSpectateur) }}
                         </div>
+                        <div class="row">
+                            <div class="col-4"></div>
+                            <div class="col-4"><button type="submit" class="btn btn-primary">Mettre à jour les informations</button></div>
+                            <div class="col-4"></div>
+                        </div>
                     </div>
                 </div>
                 {{ form_end(edit_form) }}
+            </div>
+        </div>
+        <div class="col-6">
+            <h3>Client</h3>
+            <div class="table-responsive">
+                <table class="table">
+                    <tr>
+                        <td>Prénom :</td><td>{{ commande.client.prenom }}</td>
+                    </tr>
+                    <tr>
+                        <td>Nom :</td><td>{{ commande.client.nom }}</td>
+                    </tr>
+                    <tr>
+                        <td>Mail :</td><td>{{ commande.client.mail }}</td>
+                    </tr>
+                    <tr>
+                        <td>Téléphone :</td><td>{{ commande.client.tel }}</td>
+                    </tr>
+                </table>
+            </div>
+            <div class="clearfix">&nbsp;</div>
+            <div class="alert alert-info">Envoyer la commande</div>
+            <div class="clearfix">&nbsp;</div>
+            <div class="table-responsive">
+                <table class="table">
+                    <tr>
+                        <td>Destinataire :</td><td>
+                            <select name="destinataire" id="destinataire">
+                                <option value="{{ commande.contactEmail }}">{{ commande.contactEmail }}</option>
+                                <option value="{{ commande.client.mail }}">{{ commande.client.mail }}</option>
+                            </select>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>En copie :</td><td><input type="text" name="en_copie" id="en_copie"></td>
+                    </tr>
+                    <tr>
+                        <td>Langue :</td><td>
+                            <select name="langue" id="langue">
+                                <option value="mailFr">Français</option>
+                                <option value="MailUk">Anglais</option>
+                                <option value="mailDe">Allemand</option>
+                                <option value="mailEs">Espagnol</option>
+                                <option value="mailIt">Italien</option>
+                            </select>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td colspan="2">Texte supplémentaire pour le client</td>
+                    </tr>
+                    <tr>
+                        <td colspan="2">
+                            <textarea name="texte_supp" id="text_supp" style="width:60%; height:60px;"></textarea>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td colspan="2"><a href="#" class="btn btn-primary" id="send_pdf" data-commande-id="{{ commande.id }}">Envoyer PDF</a></td>
+                    </tr>
+                </table>
             </div>
         </div>
     </div>

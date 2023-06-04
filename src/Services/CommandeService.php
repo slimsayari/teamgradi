@@ -4,32 +4,32 @@ namespace App\Services;
 
 use App\Entity\Commande;
 use App\Entity\CommandeActions;
+use App\Entity\Setting;
 use App\Entity\Spectateur;
 use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Component\HttpKernel\KernelInterface;
+use Symfony\Component\Mailer\MailerInterface;
+use Symfony\Component\Mime\Email;
 
 class CommandeService
 {
     private EntityManagerInterface $em;
+    private MailerInterface $mailer;
+    private KernelInterface $kernel;
 
-    public function __construct(EntityManagerInterface $em)
+    public function __construct(EntityManagerInterface $em, MailerInterface $mailer, KernelInterface $kernel)
     {
         $this->em = $em;
+        $this->mailer = $mailer;
+        $this->kernel = $kernel;
     }
 
-    public function updateSpectateurs(array $spectateurs, Commande $commande): void
+    public function updateSpectateurs(array $spectateurs, array $ids, Commande $commande): void
     {
-        /** @var Spectateur $spectateur */
-        foreach ($commande->getSpectateurs() as $spectateur) {
-            $spectateur->setIsActive(false);
-        }
-
-        foreach ($spectateurs as $newSpectateur) {
-            if(!empty($newSpectateur)) {
-                $spectateur = new Spectateur();
-                $spectateur->setIsActive(true)
-                    ->setCommande($commande)
-                    ->setNom($newSpectateur);
-                $this->em->persist($spectateur);
+        foreach ($spectateurs as $key => $newSpectateur) {
+            if(!empty(trim($newSpectateur))) {
+                $spectateur = $this->em->getRepository(Spectateur::class)->find(intval($ids[$key]));
+                $spectateur->setNom($newSpectateur);
             }
         }
 
@@ -39,8 +39,76 @@ class CommandeService
         $action->setCommande($commande)
             ->setAction('Saisie des Spectateurs')
             ->setDate(new \DateTime());
-
         $this->em->persist($action);
+
+        $this->em->flush();
+    }
+
+    public function sendEmailPdf(Commande $commande, string $destinataire, string $langue, ?string $enCopie, ?string $texteSupp): void
+    {
+        // Récupérer les données de l'entité Setting
+        $setting = $this->em->getRepository(Setting::class)->find(1);
+
+        // Récupérer le contenu de l'email en fonction de la langue
+        $contenuEmail = '';
+        switch ($langue) {
+            case 'mailFr':
+                $contenuEmail = $setting->getMailFr();
+                break;
+            case 'mailUk':
+                $contenuEmail = $setting->getMailUk();
+                break;
+            case 'mailDe':
+                $contenuEmail = $setting->getMailDe();
+                break;
+            case 'mailEs':
+                $contenuEmail = $setting->getMailEs();
+                break;
+            case 'mailIt':
+                $contenuEmail = $setting->getMailIt();
+                break;
+            // Gérer les autres cas si nécessaire
+        }
+
+        // Remplacer les variables dans le contenu de l'email
+        $contenuEmail = str_replace('##client##', $commande->getClient()->getFullName(), $contenuEmail);
+        $contenuEmail = str_replace('##date_match##', $commande->getSession()->getLocalizedDate(), $contenuEmail);
+        $contenuEmail = str_replace('##all_client##', $commande->getAllSpectateurToEmail(), $contenuEmail);
+        $contenuEmail = str_replace('##notes_perso##', $commande->getNoteCommande(), $contenuEmail);
+        $contenuEmail = str_replace('##link_confirme##', '', $contenuEmail);
+
+        // Concaténer le texte supplémentaire à la fin du contenu de l'email
+        $contenuEmail .= ' ' . $texteSupp;
+
+        // Envoyer l'email via Symfony
+        $email = (new Email())
+            ->from($setting->getExpediteur())
+            ->to($destinataire)
+            ->subject('Envoie E-tickets : '.$commande->getSession()->getLocalizedDate())
+            ->text($contenuEmail);
+
+        if (!is_null($enCopie) && $enCopie != "") $email->cc($enCopie);
+
+        // Ajouter la pièce jointe $pdf si nécessaire
+        $publicPath = $this->kernel->getProjectDir() . '/public';
+        $uploadDirectory = $publicPath . '/uploads/billets/';
+        foreach ($commande->getAttributions() as $attribution) {
+            $pdf = $attribution->getBillet()->getFile();
+            if(!is_null($pdf)) {
+                $attachment = $uploadDirectory.$pdf;
+                $email->attachFromPath($attachment, $pdf);
+            }
+        }
+
+        $this->mailer->send($email);
+
+        $action = new CommandeActions();
+        $action->setCommande($commande)
+            ->setAction('Livraison de la commande')
+            ->setDate(new \DateTime());
+        $this->em->persist($action);
+
+        $commande->setStatut(Commande::COMMANDE_STATUS_LIVRER);
 
         $this->em->flush();
     }

@@ -24,6 +24,7 @@ class SettingCrudController extends AbstractCrudController
         yield TextareaField::new('MailUk', 'Mail (EN)')->setFormTypeOption('attr.class', 'editor');
         yield TextareaField::new('mailDe', 'Mail (DE)')->setFormTypeOption('attr.class', 'editor');
         yield TextareaField::new('mailEs', 'Mail (ES)')->setFormTypeOption('attr.class', 'editor');
+        yield TextareaField::new('mailIt', 'Mail (It)')->setFormTypeOption('attr.class', 'editor');
 
         yield FormField::addTab('Notes et Echanges');
         yield TextareaField::new('noteEchange', 'Rédigez ci-dessous vos notes d\'echange')->setFormTypeOption('attr.class', 'editor');

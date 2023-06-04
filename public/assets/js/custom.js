@@ -6,21 +6,52 @@ $(function (){
         $( ".menu_2" ).slideToggle();
     });
 
-    $('#valider-spectateur').on('click', function(){
+    $('#send_pdf').on('click', function(){
         // Récupérer les valeurs des champs texte avec la classe "spectateur"
         var valeurs = [];
         var id = $(this).data('commande-id');
+
+        // Envoyer les valeurs à l'action PHP via AJAX
+        $.ajax({
+            url: Routing.generate('send_pdf_email_commande', {id: id}),
+            type: 'POST',
+            data: {
+                destinataire: $('#destinataire').val(),
+                en_copie: $('#en_copie').val(),
+                langue: $('#langue').val(),
+                texte_supp: $('#texte_supp').val()
+            },
+            success: function(response) {
+                alert('Le pdf à été envoyé.');
+            },
+            error: function(xhr, status, error) {
+                // Gérer les erreurs éventuelles
+                console.error(error);
+            }
+        });
+
+    });
+
+    $('#valider-spectateur').on('click', function(){
+        // Récupérer les valeurs des champs texte avec la classe "spectateur"
+        var valeurs = [];
+        var ids = [];
+        var id = $(this).data('commande-id');
         $('input[type="text"].spectateur_list').each(function() {
             valeurs.push($(this).val());
+            ids.push($(this).data('spectateur-id'));
         });
 
         // Envoyer les valeurs à l'action PHP via AJAX
         $.ajax({
             url: Routing.generate('valider_spectateur_commande', {id: id}),
             type: 'POST',
-            data: { valeurs: valeurs },
+            data: {
+                valeurs: valeurs,
+                ids: ids
+            },
             success: function(response) {
-               alert('iste des spectateurs à été modifier.');
+                alert('Liste des spectateurs à été modifier.');
                 location.reload();
             },
             error: function(xhr, status, error) {

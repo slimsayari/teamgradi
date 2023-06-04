@@ -26,6 +26,9 @@ class Spectateur
     #[ORM\ManyToOne(inversedBy: 'spectateurs')]
     private ?Commande $commande = null;
 
+    #[ORM\OneToOne(mappedBy: "spectateur", targetEntity: Attribution::class)]
+    private $attribution;
+
     public function __construct()
     {
         $this->date = new \DateTime();
@@ -94,5 +97,22 @@ class Spectateur
     {
         // TODO: Implement __toString() method.
         return $this->getNom();
+    }
+
+    public function getAttribution(): ?Attribution
+    {
+        return $this->attribution;
+    }
+
+    public function setAttribution(Attribution $attribution): self
+    {
+        $this->attribution = $attribution;
+
+        // set the owning side of the relation if necessary
+        if ($attribution->getSpectateur() !== $this) {
+            $attribution->setSpectateur($this);
+        }
+
+        return $this;
     }
 }

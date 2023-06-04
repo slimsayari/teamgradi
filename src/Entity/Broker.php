@@ -19,6 +19,28 @@ class Broker
     #[ORM\Column(length: 50)]
     private ?string $prenom = null;
 
+    #[ORM\Column(length: 255, nullable: true)]
+    private ?string $identifiant = null;
+
+    #[ORM\Column(length: 255, nullable: true)]
+    private ?string $password = null;
+
+    #[ORM\Column(length: 255, nullable: true)]
+    private ?string $mail = null;
+
+    #[ORM\Column(length: 255, nullable: true)]
+    private ?string $phone = null;
+
+    #[ORM\Column(length: 255, nullable: true)]
+    private ?string $nomBroker = null;
+
+    #[ORM\Column(length: 255, nullable: true)]
+    private ?string $prenomBroker = null;
+
+    #[ORM\OneToOne(cascade: ['persist', 'remove'])]
+    #[ORM\JoinColumn(nullable: false)]
+    private ?Billet $billet = null;
+
     public function getId(): ?int
     {
         return $this->id;
@@ -44,6 +66,90 @@ class Broker
     public function setPrenom(string $prenom): self
     {
         $this->prenom = $prenom;
+
+        return $this;
+    }
+
+    public function getIdentifiant(): ?string
+    {
+        return $this->identifiant;
+    }
+
+    public function setIdentifiant(?string $identifiant): self
+    {
+        $this->identifiant = $identifiant;
+
+        return $this;
+    }
+
+    public function getPassword(): ?string
+    {
+        return $this->password;
+    }
+
+    public function setPassword(?string $password): self
+    {
+        $this->password = $password;
+
+        return $this;
+    }
+
+    public function getMail(): ?string
+    {
+        return $this->mail;
+    }
+
+    public function setMail(?string $mail): self
+    {
+        $this->mail = $mail;
+
+        return $this;
+    }
+
+    public function getPhone(): ?string
+    {
+        return $this->phone;
+    }
+
+    public function setPhone(?string $phone): self
+    {
+        $this->phone = $phone;
+
+        return $this;
+    }
+
+    public function getNomBroker(): ?string
+    {
+        return $this->nomBroker;
+    }
+
+    public function setNomBroker(?string $nomBroker): self
+    {
+        $this->nomBroker = $nomBroker;
+
+        return $this;
+    }
+
+    public function getPrenomBroker(): ?string
+    {
+        return $this->prenomBroker;
+    }
+
+    public function setPrenomBroker(?string $prenomBroker): self
+    {
+        $this->prenomBroker = $prenomBroker;
+
+        return $this;
+    }
+
+    public function getBillet(): ?Billet
+    {
+        return $this->billet;
+    }
+
+    public function setBillet(Billet $billet): self
+    {
+        $this->billet = $billet;
 
         return $this;
     }

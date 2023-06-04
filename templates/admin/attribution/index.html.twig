@@ -18,10 +18,9 @@
     <button class="btn btn-secondary" id="attribuer-button" style="margin: 5px">ATTRIBUER</button>
     <button class="btn btn-danger" id="desattribuer-button" style="margin: 5px">DESATTRIBUER</button>
     {{ form_end(filterForm) }}
-
-
+    <div class="clearfix">&nbsp;</div>
     <div class="row">
-        <div class="col">
+        <div class="col-6">
             <table class="table table-bordered table-hover">
                 <thead>
                 <th></th>
@@ -64,11 +63,12 @@
                                 {{ billet.attribution.statut }}
                             {% endif %}
                         </td>
+                        <td><a href=""><i class="fa fa-pencil">&nbsp;</i></a></td>
                     </tr>
                 {% endfor %}
             </table>
         </div>
-        <div class="col">
+        <div class="col-6">
             <table class="table table-bordered table-hover">
                 <thead>
                 <th></th>

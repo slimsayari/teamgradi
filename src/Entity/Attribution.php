@@ -17,6 +17,10 @@ class Attribution
     #[ORM\JoinColumn(nullable: false)]
     private ?Billet $billet = null;
 
+    #[ORM\OneToOne(inversedBy: "attribution", targetEntity: Spectateur::class)]
+    #[ORM\JoinColumn(nullable: false)]
+    private ?Spectateur $spectateur = null;
+
     #[ORM\ManyToOne(inversedBy: "attributions", targetEntity: Commande::class)]
     #[ORM\JoinColumn(nullable: false)]
     private ?Commande $commande = null;
@@ -46,6 +50,23 @@ class Attribution
         // set the owning side of the relation if necessary
         if ($billet->getAttribution() !== $this) {
             $billet->setAttribution($this);
+        }
+
+        return $this;
+    }
+
+    public function getSpectateur(): ?Spectateur
+    {
+        return $this->spectateur;
+    }
+
+    public function setSpectateur(Spectateur $spectateur): self
+    {
+        $this->spectateur = $spectateur;
+
+        // set the owning side of the relation if necessary
+        if ($spectateur->getAttribution() !== $this) {
+            $spectateur->setAttribution($this);
         }
 
         return $this;

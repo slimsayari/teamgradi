@@ -1,0 +1,175 @@
+{% extends '@EasyAdmin/page/content.html.twig' %}
+
+{% block page_actions %}{% endblock %}
+
+{% block main %}
+    <div class="row">
+        <div class="col-6">
+            <div class="nav-tabs-custom form-tabs">
+                <ul class="nav nav-tabs" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <a class="nav-link active" href="#ea_form_tab_01H03JJHQTG6JQTSZHBH9KN3NA"
+                           id="ea_form_tab_01H03JJHQTG6JQTSZHBH9KN3NA-tab" data-bs-toggle="tab" aria-selected="true"
+                           role="tab">Information sur le billet</a>
+                    </li>
+                </ul>
+                {{ form_start(edit_form) }}
+                <div class="tab-content">
+                    <div id="ea_form_tab_01H03JJHQTG6JQTSZHBH9KN3NA" class="tab-pane active " role="tabpanel"
+                         aria-labelledby="#ea_form_tab_01H03JJHQTG6JQTSZHBH9KN3NA-tab">
+
+                        <div class="row">
+                            <div class="">
+                                <div class=" form-group"><label class="form-control-label" for="idcommande">Type de
+                                        billet</label>
+                                    <div class="form-widget">{% if billet.isPapier %}Billet Papier{% else %}Billet Electronique{% endif %}</div>
+                                </div>
+                            </div>
+                            {{ form_row(edit_form.session, {'attr': {'readonly': true, 'class': 'form-control dispabled'}}) }}
+                            {{ form_row(edit_form.cour, {'attr': {'readonly': true, 'class': 'form-control dispabled'}}) }}
+                            {{ form_row(edit_form.category, {'attr': {'readonly': true, 'class': 'form-control dispabled'}}) }}
+                            {{ form_row(edit_form.tribune, {'attr': {'readonly': true, 'class': 'form-control dispabled'}}) }}
+                            {{ form_row(edit_form.escalier, {'attr': {'readonly': true, 'class': 'form-control dispabled'}}) }}
+                            {{ form_row(edit_form.rang, {'attr': {'readonly': true, 'class': 'form-control dispabled'}}) }}
+                            {{ form_row(edit_form.place, {'attr': {'readonly': true, 'class': 'form-control dispabled'}}) }}
+                            <div class="">
+                                <div class=" form-group"><label class="form-control-label" for="idcommande">Statut du
+                                        billet</label>
+                                    <div class="form-widget">{{ billet.attribution.commande.statut }}</div>
+                                </div>
+                            </div>
+                            {% if billet.file %}
+                                <div class="">
+                                    <div class=" form-group"><label class="form-control-label" for="idcommande">Billet
+                                            actuel</label>
+                                        <div class="form-widget"><a href="{{ asset('/uploads/billets/'~billet.file) }}"
+                                                                    target="_blank">Voir le billet</a></div>
+                                    </div>
+                                </div>
+                            {% endif %}
+                            {{ form_row(edit_form.fileUpload) }}
+                            <button type="submit" class="btn btn-primary">Mettre à jour</button>
+                        </div>
+                        <div class="clearfix">&nbsp;</div>
+                        <div class="row">
+                            <div class="clearfix">&nbsp;</div>
+                            <div class="alert alert-info">Commande</div>
+
+                            <div class="clearfix">&nbsp;</div>
+                            {% if billet.attribution %}
+                                <div class="">
+                                    <div class=" form-group"><label class="form-control-label"
+                                                                    for="idcommande">Client</label>
+                                        <div class="form-widget">{{ billet.attribution.commande.client.fullName() }}</div>
+                                    </div>
+                                </div>
+                                <div class="">
+                                    <div class=" form-group"><label class="form-control-label"
+                                                                    for="idcommande">Spectateur</label>
+                                        <div class="form-widget">{{ billet.attribution.spectateur.nom }}</div>
+                                    </div>
+                                </div>
+                                <div class="clearfix">&nbsp;</div>
+                                <div class="row">
+                                    {% set commande = billet.attribution.commande %}
+                                    <table class="table table-bordered table-hover">
+                                        <thead>
+                                        <th>Client</th>
+                                        <th>Macth</th>
+                                        <th>Cour</th>
+                                        <th>Catégorie</th>
+                                        <th>Quantité</th>
+                                        <th>Groupement</th>
+                                        <th>Noms</th>
+                                        <th>Prix</th>
+                                        <th>Statut</th>
+                                        <th>Stock</th>
+                                        <th>Note</th>
+                                        <th></th>
+                                        </thead>
+                                        <tr>
+                                            </td>
+                                            <td>{{ commande.client.getFullName() }}</td>
+                                            <td>{{ commande.session.codeSession }}</td>
+                                            <td>{{ commande.cour.nom }}</td>
+                                            <td>{{ commande.category.nom }}</td>
+                                            <td>{{ commande.nbr }}</td>
+                                            <td>{{ commande.groupement }}</td>
+                                            <td></td>
+                                            <td>{{ commande.getPrixUnitaire() }}</td>
+                                            <td>{{ commande.statut }}</td>
+                                            <td></td>
+                                            <td>{{ commande.note }}</td>
+                                            <td>
+                                                <a href="{{ path('admin') ~ '?crudAction=editCommande&crudControllerFqcn=' ~ 'App\\Controller\\Admin\\CommandeCrudController'|url_encode~'&entityId='~commande.id }}"><i
+                                                            class="fa fa-pencil">&nbsp;</i></a></td>
+                                        </tr>
+                                    </table>
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                {{ form_end(edit_form) }}
+            </div>
+        </div>
+        <div class="col-6">
+            <div class="nav-tabs-custom form-tabs">
+                <ul class="nav nav-tabs" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <a class="nav-link active" href="#ea_form_tab_01H03JJHQWNBY2GD5P3452Y63J"
+                           id="ea_form_tab_01H03JJHQWNBY2GD5P3452Y63J-tab" data-bs-toggle="tab" aria-selected="false"
+                           tabindex="-1" role="tab">Acheteur / Broker</a>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <a class="nav-link " href="#ea_form_tab_01H03JJHQYATSCE0NH5EJ8A1PJ"
+                           id="ea_form_tab_01H03JJHQYATSCE0NH5EJ8A1PJ-tab" data-bs-toggle="tab" aria-selected="false"
+                           tabindex="-1" role="tab">Notes</a>
+                    </li>
+                </ul>
+                <div class="tab-content">
+                    <div id="ea_form_tab_01H03JJHQWNBY2GD5P3452Y63J" class="tab-pane active" role="tabpanel"
+                         aria-labelledby="#ea_form_tab_01H03JJHQWNBY2GD5P3452Y63J-tab">
+                        <div class="row">
+                            {{ form_start(brokerForm) }}
+                            <input type="hidden" name="broker_id" value="{{ broker.id }}">
+                            <input type="hidden" name="billet_id" value="{{ billet.id }}">
+                            {{ form_row(brokerForm.nom) }}
+                            {{ form_row(brokerForm.prenom) }}
+                            {{ form_row(brokerForm.identifiant) }}
+                            {{ form_row(brokerForm.password) }}
+                            {{ form_row(brokerForm.mail) }}
+                            {{ form_row(brokerForm.phone) }}
+                            <hr>
+                            {{ form_row(brokerForm.nomBroker) }}
+                            {{ form_row(brokerForm.prenomBroker) }}
+                            <button type="submit" class="btn btn-primary">Mettre à jour</button>
+                            {{ form_end(brokerForm) }}
+                        </div>
+                    </div>
+                    <div id="ea_form_tab_01H03JJHQYATSCE0NH5EJ8A1PJ" class="tab-pane  " role="tabpanel"
+                         aria-labelledby="#ea_form_tab_01H03JJHQYATSCE0NH5EJ8A1PJ-tab">
+                        {{ form_start(billetNoteForm) }}
+                        <div class="row">
+                            <input type="hidden" name="billet_id" value="{{ billet.id }}">
+                            <div class="col-6">
+                                {{ form_row(billetNoteForm.noteBillet) }}
+                            </div>
+                            <div class="col-6">
+                                {{ form_row(billetNoteForm.noteSerieBillet) }}
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-4"></div>
+                            <div class="col-4">
+                                <button type="submit" class="btn btn-primary">Mettre à jour les notes</button>
+                            </div>
+                            <div class="col-4"></div>
+                        </div>
+                        {{ form_end(billetNoteForm) }}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

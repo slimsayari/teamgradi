@@ -31,7 +31,7 @@ class CommandeCrudController extends AbstractCrudController
     #[Route(path: '/admin/edit-command/{id}/valider-spectateur', name: 'valider_spectateur_commande', options: ['expose' => true])]
     public function validerSpectateur(Commande $commande, Request $request, CommandeService $service): Response
     {
-        $service->updateSpectateurs((array)$request->request->get('valeurs', []), $commande);
+        $service->updateSpectateurs((array)$request->request->get('valeurs', []), (array)$request->request->get('ids', []), $commande);
         return new JsonResponse(['success' => true]);
     }
 
@@ -43,21 +43,30 @@ class CommandeCrudController extends AbstractCrudController
         return new JsonResponse(['success' => true]);
     }
 
+    #[Route(path: '/admin/send-pdf-email/{id}', name: 'send_pdf_email_commande', options: ['expose' => true])]
+    public function sendEmailPdfCommande(Commande $commande, Request $request, CommandeService $service): Response
+    {
+        $destinataire = $request->request->get('destinataire');
+        $enCopie = $request->request->get('en_copie');
+        $langue = $request->request->get('langue');
+        $texteSupp = $request->request->get('texte_supp');
+        $service->sendEmailPdf($commande, $destinataire, $langue, $enCopie, $texteSupp);
+        return new JsonResponse(['success' => true]);
+    }
+
     public function editCommande(Request $request): Response
     {
         $commande = $this->getDoctrine()->getRepository(Commande::class)->find($request->query->get('entityId'));
         $form = $this->createForm(CommandeEditFormType::class, $commande);
         $form->handleRequest($request);
         if ($form->isSubmitted() && $form->isValid()) {
-            // Process the form data
-            $data = $form->getData();
-
-            // Perform any further actions with the form data
-            // ...
-
-            // Redirect or render a response
+            // Save the form data to the database
+            $entityManager = $this->getDoctrine()->getManager();
+            $entityManager->persist($commande);
+            $entityManager->flush();
         }
-        return $this->render('admin/commande/edit_commande.html.twig', [
+
+        return $this->render('admin/Commande/edit_commande.html.twig', [
             'commande' => $commande,
             'edit_form' => $form->createView(),
         ]);

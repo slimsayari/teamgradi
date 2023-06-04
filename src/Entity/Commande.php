@@ -287,9 +287,9 @@ class Commande
     /**
      * @return Collection<int, CommandeActions>
      */
-    public function getCommandeActions(): Collection
+    public function getCommandeActions(): array
     {
-        return $this->commandeActions;
+        return array_reverse($this->commandeActions->toArray());
     }
 
     public function addCommandeAction(CommandeActions $commandeAction): self
@@ -409,13 +409,11 @@ class Commande
             array_filter(
                 array_map(
                     function ($spectateur) {
-                        if (!$spectateur->isIsActive())
-                            return [
-                                'id' => $spectateur->getId(),
-                                'nom' => $spectateur->getNom(),
-                                'date' => $spectateur->getLocalizedDate()
-                            ];
-                        return null;
+                        return [
+                            'id' => $spectateur->getId(),
+                            'nom' => $spectateur->getNom(),
+                            'date' => $spectateur->getLocalizedDate()
+                        ];
                     },
                     $this->getSpectateurs()->toArray()
                 ),
@@ -424,5 +422,17 @@ class Commande
                 }
             )
         );
+    }
+
+    public function getAllSpectateurToEmail(): ?string
+    {
+        $result = '<ul>';
+        /** @var Spectateur $spectateur */
+        foreach ($this->spectateurs as $spectateur) {
+            $result .= '<li>' . $spectateur->getNom() . '</li>';
+        }
+        $result .= '</ul>';
+
+        return $result;
     }
 }

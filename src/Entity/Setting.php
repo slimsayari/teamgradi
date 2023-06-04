@@ -30,6 +30,9 @@ class Setting
     private ?string $mailEs = null;
 
     #[ORM\Column(type: Types::TEXT, nullable: true)]
+    private ?string $mailIt = null;
+
+    #[ORM\Column(type: Types::TEXT, nullable: true)]
     private ?string $note = null;
 
     #[ORM\Column(type: Types::TEXT, nullable: true)]
@@ -99,6 +102,18 @@ class Setting
     public function setMailEs(?string $mailEs): self
     {
         $this->mailEs = $mailEs;
+
+        return $this;
+    }
+
+    public function getMailIt(): ?string
+    {
+        return $this->mailIt;
+    }
+
+    public function setMailIt(?string $mailIt): self
+    {
+        $this->mailIt = $mailIt;
 
         return $this;
     }

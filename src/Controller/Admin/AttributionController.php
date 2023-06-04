@@ -9,6 +9,7 @@ use App\Entity\Commande;
 use App\Entity\CommandeActions;
 use App\Entity\Cour;
 use App\Entity\Session;
+use App\Entity\Spectateur;
 use App\Entity\Tribune;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Crud;
 use EasyCorp\Bundle\EasyAdminBundle\Controller\AbstractCrudController;
@@ -20,6 +21,7 @@ use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\FormInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Annotation\Route;
+use function PHPUnit\Framework\isNull;
 
 class AttributionController extends AbstractCrudController
 {
@@ -128,25 +130,33 @@ class AttributionController extends AbstractCrudController
 
         // Find the corresponding entities
         $billets = $this->getDoctrine()->getRepository(Billet::class)->findBy(['id' => $billetIds]);
+        /** @var Commande $commande */
         $commande = $this->getDoctrine()->getRepository(Commande::class)->find($commandeId);
+        $commande->setStatut(Commande::COMMANDE_STATUS_ATTRIBUER);
+        $em = $this->getDoctrine()->getManager();
 
         // Create a new Attribution for each selected Billet
         foreach ($billets as $billet) {
+
+            $spectateur = new Spectateur();
+            $spectateur->setCommande($commande)
+                ->setNom(' ')
+                ->setIsActive(true)
+                ->setDate(new \DateTime());
+            $em->persist($spectateur);
+
             $attribution = new Attribution();
             $attribution->setBillet($billet);
             $attribution->setCommande($commande);
-
-            // Save to the database
-            $em = $this->getDoctrine()->getManager();
+            $attribution->setSpectateur($spectateur);
             $em->persist($attribution);
-
-            $action = new CommandeActions();
-            $action->setCommande($commande)
-                ->setAction('Commande attribué')
-                ->setDate(new \DateTime());
-
-            $em->persist($action);
         }
+
+        $action = new CommandeActions();
+        $action->setCommande($commande)
+            ->setAction('Commande attribué')
+            ->setDate(new \DateTime());
+        $em->persist($action);
 
         $em->flush();
 
@@ -165,17 +175,20 @@ class AttributionController extends AbstractCrudController
 
         // Find the corresponding Attribution entities
         $attributions = $em->getRepository(Attribution::class)->findBy(['billet' => $attributionIds]);
+        $commande = null;
 
         /** @var Attribution $attribution */
         foreach ($attributions as $attribution) {
-            $action = new CommandeActions();
-            $action->setCommande($attribution->getCommande())
-                ->setAction('Commande complète désatribuée')
-                ->setDate(new \DateTime());
-            $em->persist($action);
-
+            if(isNull($commande)) $commande = $attribution->getCommande();
+            $attribution->getSpectateur()->setIsActive(false);
             $em->remove($attribution);
         }
+
+        $action = new CommandeActions();
+        $action->setCommande($commande)
+            ->setAction('Commande complète désatribuée')
+            ->setDate(new \DateTime());
+        $em->persist($action);
 
         $em->flush();
 
