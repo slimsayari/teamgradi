@@ -69,4 +69,48 @@ class CommandeRepository extends ServiceEntityRepository
 
         return $qb->getQuery()->getResult();
     }
+
+    public function getCommandesWithExtraInfo($data)
+    {
+        $qb = $this->createQueryBuilder('sb');
+
+        $qb->select('s.codeSession', 'sb.nbr', 'cat.nom as categorie', 's.id as session_id', 'c.id as cour_id')
+            ->join('sb.session', 's')
+            ->join('s.cour', 'c')
+            ->join('sb.category', 'cat');
+
+        $session = (isset($data['session'])) ? $data['session'] : null;
+        $cour = (isset($data['cour'])) ? $data['cour'] : null;
+        $categorie = (isset($data['categorie'])) ? $data['categorie'] : null;
+        $dateFrom = (isset($data['dateFrom'])) ? $data['dateFrom'] : null;
+        $dateTo = (isset($data['dateTo'])) ? $data['dateTo'] : null;
+
+        if ($session) {
+            $qb->andWhere('s.id = :session')
+                ->setParameter('session', $session->getId());
+        }
+
+        if ($cour) {
+            $qb->andWhere('c.id = :cour')
+                ->setParameter('cour', $cour);
+        }
+
+        if ($categorie) {
+            $qb->andWhere('cat.nom = :categorie')
+                ->setParameter('categorie', $categorie);
+        }
+
+        if ($dateFrom) {
+            $qb->andWhere('s.date >= :dateFrom')
+                ->setParameter('dateFrom', $dateFrom);
+        }
+
+        if ($dateTo) {
+            $qb->andWhere('s.date <= :dateTo')
+                ->setParameter('dateTo', $dateTo);
+        }
+
+        return $qb->getQuery()
+            ->getResult();
+    }
 }

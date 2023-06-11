@@ -65,23 +65,38 @@ class DashboardController extends AbstractDashboardController
 
         if ($form->isSubmitted() && $form->isValid()) {
             $data = $form->getData();
-            $processedData = $billetService->getProcessedData($data);
+            $processedDataSerieBillet = $billetService->getProcessedData('serieBillet', $data);
+            $processedDataCommandes = $billetService->getProcessedData('commande', $data);
         } else {
-            $processedData = $billetService->getProcessedData();
+            $processedDataSerieBillet = $billetService->getProcessedData('serieBillet');
+            $processedDataCommandes = $billetService->getProcessedData('commande');
         }
 
         $cours = [];
-        foreach ($processedData as $sessions) {
+        foreach ($processedDataSerieBillet as $sessions) {
             foreach ($sessions as $cour_id => $session) {
                 $cours[] = $cour_id;
             }
         }
-        $courNames = $this->getDoctrine()->getRepository(Cour::class)->findAllNames($cours);
+        $courSerieBilletNames = $this->getDoctrine()->getRepository(Cour::class)->findAllNames($cours);
+
+        $cours = [];
+        foreach ($processedDataCommandes as $sessions) {
+            foreach ($sessions as $cour_id => $session) {
+                $cours[] = $cour_id;
+            }
+        }
+        $courCommandeNames = $this->getDoctrine()->getRepository(Cour::class)->findAllNames($cours);
+
+        $soldes = $billetService->getSolde($processedDataSerieBillet, $processedDataCommandes);
 
         return $this->render('admin/dashboard.html.twig', [
             'form' => $form->createView(),
-            'processedData' => $processedData,
-            'courNames' => $courNames,
+            'processedDataSerieBillet' => $processedDataSerieBillet,
+            'processedDataSerieCommande' => $processedDataCommandes,
+            'soldes' => $soldes,
+            'courSerieBilletNames' => $courSerieBilletNames,
+            'courCommandeNames' => $courCommandeNames,
         ]);
     }
 

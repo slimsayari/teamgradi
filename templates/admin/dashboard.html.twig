@@ -32,87 +32,271 @@
         </div>
         {{ form_end(form) }}
     </div>
-    <div class="table-responsive">
-        <table class="table">
-            <thead>
-            <tr>
-                <th scope="col">Session</th>
-                {% for courName in courNames %}
-                    <th scope="col">
-                        {{ courName.nom }}
-                        <table class="table">
-                            <thead>
-                            <tr>
-                                <th scope="col">cat_a</th>
-                                <th scope="col">cat_b</th>
-                                <th scope="col">cat_c</th>
-                                <th scope="col">cat_d</th>
-                                <th scope="col">Total</th>
-                            </tr>
-                            </thead>
-                        </table>
-                    </th>
-                {% endfor %}
-            </tr>
-            </thead>
-            <tbody>
-            {% for sessionId, sessionData in processedData %}
+
+    <div class="clearfix">&nbsp;</div>
+
+    <div class="row">
+        <h3>Tableau Billets</h3>
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
                 <tr>
-                    <td>{{ sessionId }}</td>
-                    {% for courName in courNames %}
+                    <th scope="col">Session</th>
+                    {% for courName in courSerieBilletNames %}
+                        <th scope="col">
+                            {{ courName.nom }}
+                            <table class="table">
+                                <thead>
+                                <tr>
+                                    <th scope="col">cat_a</th>
+                                    <th scope="col">cat_b</th>
+                                    <th scope="col">cat_c</th>
+                                    <th scope="col">cat_d</th>
+                                    <th scope="col">Total</th>
+                                </tr>
+                                </thead>
+                            </table>
+                        </th>
+                    {% endfor %}
+                </tr>
+                </thead>
+                <tbody>
+                {% for sessionId, sessionData in processedDataSerieBillet %}
+                    <tr>
+                        <td>{{ sessionId }}</td>
+                        {% for courName in courSerieBilletNames %}
+                            <td>
+                                {% if courName.id in sessionData|keys %}
+                                    <table class="table">
+                                        <tbody>
+                                        <tr>
+                                            <td style="font-weight: bold;">{{ sessionData[courName.id]['cat_a'] }}</td>
+                                            <td style="font-weight: bold;">{{ sessionData[courName.id]['cat_b'] }}</td>
+                                            <td style="font-weight: bold;">{{ sessionData[courName.id]['cat_c'] }}</td>
+                                            <td style="font-weight: bold;">{{ sessionData[courName.id]['cat_d'] }}</td>
+                                            <td style="font-weight: bold;">{{ sessionData[courName.id]['total'] }}</td>
+                                        </tr>
+                                        </tbody>
+                                    </table>
+                                {% else %}
+                                    <table class="table">
+                                        <tbody>
+                                        <tr>
+                                            <td>0</td>
+                                            <td>0</td>
+                                            <td>0</td>
+                                            <td>0</td>
+                                            <td>0</td>
+                                        </tr>
+                                        </tbody>
+                                    </table>
+                                {% endif %}
+                            </td>
+                        {% endfor %}
+                    </tr>
+                {% endfor %}
+                </tbody>
+                <tfoot>
+                {% set grandTotal = 0 %}
+                <tr>
+                    <td>Totaux</td>
+                    {% for courName in courSerieBilletNames %}
                         <td>
-                            {% if courName.id in sessionData|keys %}
-                                <table class="table">
-                                    <tbody>
-                                    <tr>
-                                        <td style="font-weight: bold;">{{ sessionData[courName.id]['cat_a'] }}</td>
-                                        <td style="font-weight: bold;">{{ sessionData[courName.id]['cat_b'] }}</td>
-                                        <td style="font-weight: bold;">{{ sessionData[courName.id]['cat_c'] }}</td>
-                                        <td style="font-weight: bold;">{{ sessionData[courName.id]['cat_d'] }}</td>
-                                        <td style="font-weight: bold;">{{ sessionData[courName.id]['total'] }}</td>
-                                    </tr>
-                                    </tbody>
-                                </table>
-                            {% else %}
-                                <table class="table">
-                                    <tbody>
-                                    <tr>
-                                        <td>0</td>
-                                        <td>0</td>
-                                        <td>0</td>
-                                        <td>0</td>
-                                        <td>0</td>
-                                    </tr>
-                                    </tbody>
-                                </table>
-                            {% endif %}
+                            {% set courTotal = 0 %}
+                            {% for sessionData in processedDataSerieBillet %}
+                                {% if courName.id in sessionData|keys %}
+                                    {% set courTotal = courTotal + sessionData[courName.id]['total'] %}
+                                {% endif %}
+                            {% endfor %}
+                            {% set grandTotal = grandTotal + courTotal %}
+                            {{ courTotal }}
                         </td>
                     {% endfor %}
                 </tr>
-            {% endfor %}
-            </tbody>
-            <tfoot>
-            {% set grandTotal = 0 %}
-            <tr>
-                <td>Totaux</td>
-                {% for courName in courNames %}
-                    <td>
-                        {% set courTotal = 0 %}
-                        {% for sessionData in processedData %}
-                            {% if courName.id in sessionData|keys %}
-                                {% set courTotal = courTotal + sessionData[courName.id]['total'] %}
-                            {% endif %}
+                <tr>
+                    <td>Sommes</td>
+                    <td colspan="{{ courSerieBilletNames|length }}">{{ grandTotal }}</td>
+                </tr>
+                </tfoot>
+            </table>
+        </div>
+    </div>
+
+    <div class="clearfix">&nbsp;</div>
+
+    <div class="row">
+        <h3>Tableau de commandes</h3>
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                <tr>
+                    <th scope="col">Session</th>
+                    {% for courName in courCommandeNames %}
+                        <th scope="col">
+                            {{ courName.nom }}
+                            <table class="table">
+                                <thead>
+                                <tr>
+                                    <th scope="col">cat_a</th>
+                                    <th scope="col">cat_b</th>
+                                    <th scope="col">cat_c</th>
+                                    <th scope="col">cat_d</th>
+                                    <th scope="col">Total</th>
+                                </tr>
+                                </thead>
+                            </table>
+                        </th>
+                    {% endfor %}
+                </tr>
+                </thead>
+                <tbody>
+                {% for sessionId, sessionData in processedDataSerieCommande %}
+                    <tr>
+                        <td>{{ sessionId }}</td>
+                        {% for courName in courCommandeNames %}
+                            <td>
+                                {% if courName.id in sessionData|keys %}
+                                    <table class="table">
+                                        <tbody>
+                                        <tr>
+                                            <td style="font-weight: bold;">{{ sessionData[courName.id]['cat_a'] }}</td>
+                                            <td style="font-weight: bold;">{{ sessionData[courName.id]['cat_b'] }}</td>
+                                            <td style="font-weight: bold;">{{ sessionData[courName.id]['cat_c'] }}</td>
+                                            <td style="font-weight: bold;">{{ sessionData[courName.id]['cat_d'] }}</td>
+                                            <td style="font-weight: bold;">{{ sessionData[courName.id]['total'] }}</td>
+                                        </tr>
+                                        </tbody>
+                                    </table>
+                                {% else %}
+                                    <table class="table">
+                                        <tbody>
+                                        <tr>
+                                            <td>0</td>
+                                            <td>0</td>
+                                            <td>0</td>
+                                            <td>0</td>
+                                            <td>0</td>
+                                        </tr>
+                                        </tbody>
+                                    </table>
+                                {% endif %}
+                            </td>
                         {% endfor %}
-                        {% set grandTotal = grandTotal + courTotal %}
-                        {{ courTotal }}
-                    </td>
+                    </tr>
                 {% endfor %}
-            </tr>
-            <tr>
-                <td>Sommes</td>
-                <td colspan="{{ courNames|length }}">{{ grandTotal }}</td>
-            </tr>
-            </tfoot>
-        </table>
+                </tbody>
+                <tfoot>
+                {% set grandTotal = 0 %}
+                <tr>
+                    <td>Totaux</td>
+                    {% for courName in courCommandeNames %}
+                        <td>
+                            {% set courTotal = 0 %}
+                            {% for sessionData in processedDataSerieCommande %}
+                                {% if courName.id in sessionData|keys %}
+                                    {% set courTotal = courTotal + sessionData[courName.id]['total'] %}
+                                {% endif %}
+                            {% endfor %}
+                            {% set grandTotal = grandTotal + courTotal %}
+                            {{ courTotal }}
+                        </td>
+                    {% endfor %}
+                </tr>
+                <tr>
+                    <td>Sommes</td>
+                    <td colspan="{{ courCommandeNames|length }}">{{ grandTotal }}</td>
+                </tr>
+                </tfoot>
+            </table>
+        </div>
+    </div>
+
+    <div class="clearfix">&nbsp;</div>
+
+    <div class="row">
+        <h3>Soldes Billets / Commandes</h3>
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                <tr>
+                    <th scope="col">Session</th>
+                    {% for courName in courSerieBilletNames %}
+                        <th scope="col">
+                            {{ courName.nom }}
+                            <table class="table">
+                                <thead>
+                                <tr>
+                                    <th scope="col">cat_a</th>
+                                    <th scope="col">cat_b</th>
+                                    <th scope="col">cat_c</th>
+                                    <th scope="col">cat_d</th>
+                                    <th scope="col">Total</th>
+                                </tr>
+                                </thead>
+                            </table>
+                        </th>
+                    {% endfor %}
+                </tr>
+                </thead>
+                <tbody>
+                {% for sessionId, sessionData in soldes %}
+                    <tr>
+                        <td>{{ sessionId }}</td>
+                        {% for courName in courSerieBilletNames %}
+                            <td>
+                                {% if courName.id in sessionData|keys %}
+                                    <table class="table">
+                                        <tbody>
+                                        <tr>
+                                            <td style="font-weight: bold;">{{ sessionData[courName.id]['cat_a'] }}</td>
+                                            <td style="font-weight: bold;">{{ sessionData[courName.id]['cat_b'] }}</td>
+                                            <td style="font-weight: bold;">{{ sessionData[courName.id]['cat_c'] }}</td>
+                                            <td style="font-weight: bold;">{{ sessionData[courName.id]['cat_d'] }}</td>
+                                            <td style="font-weight: bold;">{{ sessionData[courName.id]['total'] }}</td>
+                                        </tr>
+                                        </tbody>
+                                    </table>
+                                {% else %}
+                                    <table class="table">
+                                        <tbody>
+                                        <tr>
+                                            <td>0</td>
+                                            <td>0</td>
+                                            <td>0</td>
+                                            <td>0</td>
+                                            <td>0</td>
+                                        </tr>
+                                        </tbody>
+                                    </table>
+                                {% endif %}
+                            </td>
+                        {% endfor %}
+                    </tr>
+                {% endfor %}
+                </tbody>
+                <tfoot>
+                {% set grandTotal = 0 %}
+                <tr>
+                    <td>Totaux</td>
+                    {% for courName in courSerieBilletNames %}
+                        <td>
+                            {% set courTotal = 0 %}
+                            {% for sessionData in soldes %}
+                                {% if courName.id in sessionData|keys %}
+                                    {% set courTotal = courTotal + sessionData[courName.id]['total'] %}
+                                {% endif %}
+                            {% endfor %}
+                            {% set grandTotal = grandTotal + courTotal %}
+                            {{ courTotal }}
+                        </td>
+                    {% endfor %}
+                </tr>
+                <tr>
+                    <td>Sommes</td>
+                    <td colspan="{{ courSerieBilletNames|length }}">{{ grandTotal }}</td>
+                </tr>
+                </tfoot>
+            </table>
+        </div>
     </div>
 {% endblock %}

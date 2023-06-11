@@ -2,20 +2,40 @@
 
 namespace App\Services;
 
+use App\Repository\CommandeRepository;
 use App\Repository\SerieBilletRepository;
 
 class BilletService
 {
     private $serieBilletRepository;
+    private $commandeRepository;
 
-    public function __construct(SerieBilletRepository $serieBilletRepository)
+    public function __construct(SerieBilletRepository $serieBilletRepository, CommandeRepository $commandeRepository)
     {
         $this->serieBilletRepository = $serieBilletRepository;
+        $this->commandeRepository = $commandeRepository;
     }
 
-    public function getProcessedData(?array $data = [])
+    public function getData(string $type = 'serieBillet', ?array $data = []): array
     {
-        $data = $this->serieBilletRepository->getSerieBilletsWithExtraInfo($data);
+        $data = [];
+
+        switch ($type) {
+            case 'commande':
+                $data = $this->commandeRepository->getCommandesWithExtraInfo($data);
+                break;
+
+            default:
+                $data = $this->serieBilletRepository->getSerieBilletsWithExtraInfo($data);
+                break;
+        }
+
+        return $data;
+    }
+
+    public function getProcessedData(string $type = 'serieBillet', ?array $data = []): array
+    {
+        $data = $this->getData($type, $data);
 
         $processedData = [];
         foreach ($data as $row) {
@@ -33,6 +53,31 @@ class BilletService
         }
 
         return $processedData;
+    }
+
+    public function getSolde(array $serieBilletData, array $commandeData): array
+    {
+        $result = [];
+        foreach ($serieBilletData as $sessionId => $billets) {
+            if(array_key_exists($sessionId, $commandeData))
+            {
+                foreach ($billets as $courId => $billet) {
+                    if(array_key_exists($courId, $commandeData[$sessionId])) {
+                        $result[$sessionId][$courId]['cat_a'] = $billet['cat_a'] - $commandeData[$sessionId][$courId]['cat_a'];
+                        $result[$sessionId][$courId]['cat_b'] = $billet['cat_b'] - $commandeData[$sessionId][$courId]['cat_b'];
+                        $result[$sessionId][$courId]['cat_c'] = $billet['cat_c'] - $commandeData[$sessionId][$courId]['cat_c'];
+                        $result[$sessionId][$courId]['cat_d'] = $billet['cat_d'] - $commandeData[$sessionId][$courId]['cat_d'];
+                        $result[$sessionId][$courId]['total'] = $billet['total'] - $commandeData[$sessionId][$courId]['total'];
+                    } else {
+                        $result[$sessionId][$courId] = $billet;
+                    }
+                }
+            } else {
+                $result[$sessionId] = $billets;
+            }
+        }
+
+        return $result;
     }
 
 }
