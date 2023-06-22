@@ -16,6 +16,9 @@ class Client
     #[ORM\Column]
     private ?int $id = null;
 
+    #[ORM\ManyToOne]
+    private ?Events $event = null;
+
     #[ORM\Column(length: 50, nullable: true)]
     private ?string $nom = null;
 
@@ -60,6 +63,18 @@ class Client
     public function getId(): ?int
     {
         return $this->id;
+    }
+
+    public function getEvent(): ?Events
+    {
+        return $this->event;
+    }
+
+    public function setEvent(?Events $event): self
+    {
+        $this->event = $event;
+
+        return $this;
     }
 
     public function getNom(): ?string

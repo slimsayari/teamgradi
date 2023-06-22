@@ -18,8 +18,6 @@ class BilletService
 
     public function getData(string $type = 'serieBillet', ?array $data = []): array
     {
-        $data = [];
-
         switch ($type) {
             case 'commande':
                 $data = $this->commandeRepository->getCommandesWithExtraInfo($data);

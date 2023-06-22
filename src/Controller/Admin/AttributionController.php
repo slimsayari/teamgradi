@@ -43,11 +43,17 @@ class AttributionController extends AbstractCrudController
         $billetRepository = $this->getDoctrine()->getRepository(Billet::class);
         $commandeRepository = $this->getDoctrine()->getRepository(Commande::class);
 
+        $request = $this->get('request_stack')->getCurrentRequest();
+        $eventId = $request->cookies->get('current_event_id');
+
         $filterForm = $this->createFilterForm();
         $filterForm->handleRequest($request);
 
+        $filters = [];
+
         if ($filterForm->isSubmitted() && $filterForm->isValid()) {
             $filters = $filterForm->getData();
+            $filters['event'] = $eventId;
             $billets = $billetRepository->findFiltered($filters);
             $commandes = $commandeRepository->findFiltered($filters);
 
@@ -57,8 +63,9 @@ class AttributionController extends AbstractCrudController
                 return $filters['Places'] === 'Pair' ? $nbr % 2 === 0 : $nbr % 2 !== 0;
             });
         } else {
-            $billets = $billetRepository->findAll();
-            $commandes = $commandeRepository->findAll();
+            $filters['event'] = $eventId;
+            $billets = $billetRepository->findFiltered($filters);
+            $commandes = $commandeRepository->findFiltered($filters);
         }
 
         return $this->render('admin/attribution/index.html.twig', [

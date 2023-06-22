@@ -63,13 +63,19 @@ class DashboardController extends AbstractDashboardController
 
         $form->handleRequest($request);
 
+        $request = $this->get('request_stack')->getCurrentRequest();
+        $eventId = $request->cookies->get('current_event_id');
+        $data = [];
+
         if ($form->isSubmitted() && $form->isValid()) {
             $data = $form->getData();
+            $data['event'] = $eventId;
             $processedDataSerieBillet = $billetService->getProcessedData('serieBillet', $data);
             $processedDataCommandes = $billetService->getProcessedData('commande', $data);
         } else {
-            $processedDataSerieBillet = $billetService->getProcessedData('serieBillet');
-            $processedDataCommandes = $billetService->getProcessedData('commande');
+            $data['event'] = $eventId;
+            $processedDataSerieBillet = $billetService->getProcessedData('serieBillet', $data);
+            $processedDataCommandes = $billetService->getProcessedData('commande', $data);
         }
 
         $cours = [];

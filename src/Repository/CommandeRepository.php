@@ -42,26 +42,27 @@ class CommandeRepository extends ServiceEntityRepository
     public function findFiltered(array $filters): array
     {
         $qb = $this->createQueryBuilder('e');
+        $qb->join('e.session', 's');
+        $qb->where('s.event = :eventId')->setParameter('eventId', $filters['event']);
 
-        if ($filters['Match']) {
-            $qb->join('e.session', 's')
-                ->andWhere('s.id = :match')
+        if (isset($filters['Match'])) {
+            $qb->andWhere('s.id = :match')
                 ->setParameter('match', $filters['Match']->getId());
         }
 
-        if ($filters['Cour']) {
+        if (isset($filters['Cour'])) {
             $qb->join('e.cour', 'c')
                 ->andWhere('c.id = :cour')
                 ->setParameter('cour', $filters['Cour']->getId());
         }
 
-        if ($filters['Categorie']) {
+        if (isset($filters['Categorie'])) {
             $qb->join('e.category', 'cat')
                 ->andWhere('cat.id = :categorie')
                 ->setParameter('categorie', $filters['Categorie']->getId());
         }
 
-        if ($filters['Statut']) {
+        if (isset($filters['Statut'])) {
             $qb->join('e.attribution', 'a') // supposons que la relation vers Attribution s'appelle 'attribution' dans l'entité Billet
             ->andWhere('a.statut = :statut')
                 ->setParameter('statut', $filters['Statut']);
@@ -79,6 +80,7 @@ class CommandeRepository extends ServiceEntityRepository
             ->join('s.cour', 'c')
             ->join('sb.category', 'cat');
 
+        $event = (isset($data['event'])) ? $data['event'] : null;
         $session = (isset($data['session'])) ? $data['session'] : null;
         $cour = (isset($data['cour'])) ? $data['cour'] : null;
         $categorie = (isset($data['categorie'])) ? $data['categorie'] : null;
@@ -88,6 +90,11 @@ class CommandeRepository extends ServiceEntityRepository
         if ($session) {
             $qb->andWhere('s.id = :session')
                 ->setParameter('session', $session->getId());
+        }
+
+        if ($event) {
+            $qb->andWhere('s.event = :eventId')
+                ->setParameter('eventId', $event);
         }
 
         if ($cour) {
