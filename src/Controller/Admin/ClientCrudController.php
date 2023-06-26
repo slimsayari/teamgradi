@@ -2,15 +2,22 @@
 
 namespace App\Controller\Admin;
 
+use App\Entity\Attribution;
 use App\Entity\Client;
+use App\Entity\Commande;
+use App\Entity\Spectateur;
 use App\Form\CommandeFormType;
 use EasyCorp\Bundle\EasyAdminBundle\Collection\FieldCollection;
+use EasyCorp\Bundle\EasyAdminBundle\Collection\FilterCollection;
+use Doctrine\ORM\QueryBuilder;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Action;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Crud;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Filters;
 use EasyCorp\Bundle\EasyAdminBundle\Config\KeyValueStore;
 use EasyCorp\Bundle\EasyAdminBundle\Context\AdminContext;
 use EasyCorp\Bundle\EasyAdminBundle\Controller\AbstractCrudController;
+use EasyCorp\Bundle\EasyAdminBundle\Dto\EntityDto;
+use EasyCorp\Bundle\EasyAdminBundle\Dto\SearchDto;
 use EasyCorp\Bundle\EasyAdminBundle\Event\AfterCrudActionEvent;
 use EasyCorp\Bundle\EasyAdminBundle\Event\AfterEntityUpdatedEvent;
 use EasyCorp\Bundle\EasyAdminBundle\Event\BeforeCrudActionEvent;
@@ -37,6 +44,22 @@ class ClientCrudController extends AbstractCrudController
     public static function getEntityFqcn(): string
     {
         return Client::class;
+    }
+
+    public function createIndexQueryBuilder(SearchDto $searchDto, EntityDto $entityDto, FieldCollection $fields, FilterCollection $filters): QueryBuilder
+    {
+        $qb = parent::createIndexQueryBuilder($searchDto, $entityDto, $fields, $filters);
+
+        // get the 'event_id' from cookies
+        $request = $this->get('request_stack')->getCurrentRequest();
+        $eventId = $request->cookies->get('current_event_id');
+
+        if ($eventId) {
+            $qb->andWhere('entity.event = :eventId')
+                ->setParameter('eventId', $eventId);
+        }
+
+        return $qb;
     }
 
     public function edit(AdminContext $context)
@@ -101,6 +124,29 @@ class ClientCrudController extends AbstractCrudController
             $this->updateEntity($this->container->get('doctrine')->getManagerForClass($context->getEntity()->getFqcn()), $entityInstance);
 
             $this->container->get('event_dispatcher')->dispatch(new AfterEntityUpdatedEvent($entityInstance));
+            $commandes = $entityInstance->getCommandes();
+            $entityManager = $this->getDoctrine()->getManager();
+            /** @var Commande $commande */
+            foreach ($commandes as $commande) {
+                if(count($commande->getSpectateurs()) < $commande->getNbr()) {
+                    $nbr = $commande->getNbr() - count($commande->getSpectateurs());
+                    for ($i=0; $i < $nbr; $i++) {
+                        $spectateur = new Spectateur();
+                        $spectateur->setCommande($commande)
+                            ->setNom(' ')
+                            ->setIsActive(true)
+                            ->setDate(new \DateTime());
+                        $entityManager->persist($spectateur);
+
+                        $attribution = new Attribution();
+                        $attribution->setCommande($commande);
+                        $attribution->setSpectateur($spectateur);
+                        $entityManager->persist($attribution);
+                    }
+                }
+            }
+
+            $entityManager->flush();
 
             return $this->getRedirectResponseAfterSave($context, Action::EDIT);
         }

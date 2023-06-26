@@ -13,6 +13,7 @@
 {% endblock %}
 
 {% block main %}
+    <input type="hidden" id="current_event" value="{{ eventId }}">
     <div class="col-12">
         <div class="nav-tabs-custom form-tabs">
             <ul class="nav nav-tabs" role="tablist">
@@ -120,7 +121,7 @@
                             </tr>
                             </thead>
                             {% for commande in entity.instance.commandes %}
-                                {% if commande.getSession().getEvent().getId() == eventId %}
+                                {% if commande.getEvent().getId() == eventId %}
                                     <tr>
                                         <td style="width: 100px;">{{ commande.session.date|date('d/m-Y') }}</td>
                                         <td>{{ commande.cour.nom }}</td>

@@ -1,0 +1,63 @@
+{% extends '@EasyAdmin/page/content.html.twig' %}
+
+{% block content_title %}Attribution{% endblock %}
+{% block page_actions %}{% endblock %}
+
+{% block main %}
+    {{ form_start(filterForm, { 'attr': { 'class': 'form-inline' } }) }}
+    <input type="hidden" name="crudAction" value="index">
+    <input type="hidden" name="crudControllerFqcn" value="{{ 'App\\Controller\\Admin\\AttributionController' }}">
+    {{ form_row(filterForm.Match, { 'label': 'Match', 'attr': { 'class': 'form-control mr-2' } }) }}
+    {{ form_row(filterForm.Cour, { 'label': 'Cour', 'attr': { 'class': 'form-control mr-2' } }) }}
+    {{ form_row(filterForm.Categorie, { 'label': 'Categorie', 'attr': { 'class': 'form-control mr-2' } }) }}
+    {{ form_row(filterForm.Qualite, { 'label': 'Qualite', 'attr': { 'class': 'form-control mr-2' } }) }}
+    {{ form_row(filterForm.Acheteur, { 'label': 'Acheteur', 'attr': { 'class': 'form-control mr-2' } }) }}
+    {{ form_row(filterForm.Paiement, { 'label': 'Paiement', 'attr': { 'class': 'form-control mr-2' } }) }}
+    {{ form_row(filterForm.User, { 'label': 'Gérer par', 'attr': { 'class': 'form-control mr-2' } }) }}
+    {{ form_row(filterForm.statutBillet, { 'label': 'Statut billet', 'attr': { 'class': 'form-control mr-2' } }) }}
+
+    {{ form_end(filterForm) }}
+    <div class="clearfix">&nbsp;</div>
+    <div class="row">
+        <div class="col-12">
+            <table class="table table-bordered table-hover">
+                <thead>
+                <th>Acheteur</th>
+                <th>Match</th>
+                <th>Cour</th>
+                <th>Catégorie</th>
+                <th>Quantité</th>
+                <th>Prix Unitaire</th>
+                <th>Total</th>
+                <th>Commission</th>
+                <th>Paiement</th>
+                <th>Note Acheteur</th>
+                <th>Note Billets</th>
+                <th>Géré par</th>
+                <th>Date Achat</th>
+                </thead>
+                {% for attribution in attributions %}
+                    <tr>
+                        <td>{{ attribution.billet.acheteur.getFullName() }}</td>
+                        <td>{{ attribution.billet.session.codeSession }}</td>
+                        <td>{{ attribution.billet.cour.nom }}</td>
+                        <td>{{ attribution.billet.category.nom }}</td>
+                        <td>{{ attribution.billet.nbr }}</td>
+                        <td>{{ attribution.commande.getPrixUnitaire() }}</td>
+                        <td>{{ attribution.commande.getTotal() }}</td>
+                        <td>{{ attribution.billet.commision }}</td>
+                        <td>{{ attribution.billet.acheteur.getPaiement().getNom() }}</td>
+                        <td><a href="#" data-toggle="tooltip" data-placement="top"
+                               title="{{ attribution.billet.acheteur.note }}"><i
+                                        class="fas fa-sticky-note">&nbsp;</i></a></td>
+                        <td><a href="#" data-toggle="tooltip" data-placement="top"
+                               title="{{ attribution.billet.note }}"><i class="fas fa-sticky-note">&nbsp;</i></a></td>
+                        <td>{{ attribution.billet.acheteur.getGererPar() }}</td>
+                        <td>{{ attribution.billet.getLocalizedDate() }}</td>
+                    </tr>
+                {% endfor %}
+            </table>
+        </div>
+
+    </div>
+{% endblock %}

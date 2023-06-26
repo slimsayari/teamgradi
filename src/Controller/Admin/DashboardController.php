@@ -10,6 +10,7 @@ use App\Entity\Events;
 use App\Entity\Gestionnaire;
 use App\Entity\SerieBillet;
 use App\Entity\Session;
+use App\Repository\SessionRepository;
 use App\Services\BilletService;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Dashboard;
 use EasyCorp\Bundle\EasyAdminBundle\Config\MenuItem;
@@ -27,9 +28,18 @@ class DashboardController extends AbstractDashboardController
     #[Route(path: '/admin', name: 'admin')]
     public function dashboard(Request $request, BilletService $billetService): Response
     {
+        $request = $this->get('request_stack')->getCurrentRequest();
+        $eventId = $request->cookies->get('current_event_id');
+
         $form = $this->createFormBuilder()
             ->add('session', EntityType::class, [
                 'class' => Session::class,
+                'query_builder' => function (SessionRepository $er) use ($eventId) {
+                    return $er->createQueryBuilder('a')
+                        ->where('a.event = :currentEventId')
+                        ->setParameter('currentEventId', $eventId)
+                        ->orderBy('a.codeSession', 'ASC');
+                },
                 'choice_label' => 'codeSession',
                 'required' => false
             ])
@@ -63,13 +73,19 @@ class DashboardController extends AbstractDashboardController
 
         $form->handleRequest($request);
 
+        $request = $this->get('request_stack')->getCurrentRequest();
+        $eventId = $request->cookies->get('current_event_id');
+        $data = [];
+
         if ($form->isSubmitted() && $form->isValid()) {
             $data = $form->getData();
+            $data['event'] = $eventId;
             $processedDataSerieBillet = $billetService->getProcessedData('serieBillet', $data);
             $processedDataCommandes = $billetService->getProcessedData('commande', $data);
         } else {
-            $processedDataSerieBillet = $billetService->getProcessedData('serieBillet');
-            $processedDataCommandes = $billetService->getProcessedData('commande');
+            $data['event'] = $eventId;
+            $processedDataSerieBillet = $billetService->getProcessedData('serieBillet', $data);
+            $processedDataCommandes = $billetService->getProcessedData('commande', $data);
         }
 
         $cours = [];

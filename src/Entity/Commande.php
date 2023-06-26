@@ -24,6 +24,9 @@ class Commande
     private ?int $id = null;
 
     #[ORM\ManyToOne]
+    private ?Events $event = null;
+
+    #[ORM\ManyToOne]
     #[ORM\JoinColumn(nullable: false)]
     private ?Session $session = null;
 
@@ -90,6 +93,18 @@ class Commande
     public function getId(): ?int
     {
         return $this->id;
+    }
+
+    public function getEvent(): ?Events
+    {
+        return $this->event;
+    }
+
+    public function setEvent(?Events $event): self
+    {
+        $this->event = $event;
+
+        return $this;
     }
 
     public function getSession(): ?Session

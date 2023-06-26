@@ -9,6 +9,7 @@ use App\Repository\CourRepository;
 use App\Repository\SessionRepository;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\AbstractType;
+use Symfony\Component\Form\Extension\Core\Type\HiddenType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\OptionsResolver\OptionsResolver;
@@ -38,8 +39,7 @@ class CommandeFormType extends AbstractType
 
                     // construire la requête pour obtenir seulement les sessions pour l'événement actuel
                     return $er->createQueryBuilder('s')
-                        ->join('s.event', 'e')
-                        ->where('e.id = :currentEventId')
+                        ->where('s.event = :currentEventId')
                         ->setParameter('currentEventId', $currentEventId)
                         ->orderBy('s.codeSession', 'ASC');
                 },
@@ -74,6 +74,11 @@ class CommandeFormType extends AbstractType
             ->add('prix_unitaire')
             ->add('note')
             ->add('option_commande')
+            ->add('event', null, [
+                'attr' => [
+                    'class' => 'eventtohide'
+                ]
+            ])
         ;
     }
 

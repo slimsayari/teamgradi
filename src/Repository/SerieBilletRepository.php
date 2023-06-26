@@ -151,6 +151,7 @@ class SerieBilletRepository extends ServiceEntityRepository
             ->join('s.cour', 'c')
             ->join('sb.category', 'cat');
 
+        $event = (isset($data['event'])) ? $data['event'] : null;
         $session = (isset($data['session'])) ? $data['session'] : null;
         $cour = (isset($data['cour'])) ? $data['cour'] : null;
         $categorie = (isset($data['categorie'])) ? $data['categorie'] : null;
@@ -160,6 +161,11 @@ class SerieBilletRepository extends ServiceEntityRepository
         if ($session) {
             $qb->andWhere('s.id = :session')
                 ->setParameter('session', $session->getId());
+        }
+
+        if ($event) {
+            $qb->andWhere('s.event = :eventId')
+                ->setParameter('eventId', $event);
         }
 
         if ($cour) {

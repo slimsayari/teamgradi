@@ -3,6 +3,11 @@
 namespace App\Controller\Admin;
 
 use App\Entity\Events;
+use App\Form\ImportType;
+use App\Services\EventImportService;
+use EasyCorp\Bundle\EasyAdminBundle\Config\Action;
+use EasyCorp\Bundle\EasyAdminBundle\Config\Actions;
+use EasyCorp\Bundle\EasyAdminBundle\Config\Crud;
 use EasyCorp\Bundle\EasyAdminBundle\Controller\AbstractCrudController;
 use EasyCorp\Bundle\EasyAdminBundle\Field\ImageField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\TextField;
@@ -55,6 +60,35 @@ class EventsCrudController extends AbstractCrudController
             'event' => $event
         ]);
     }
+
+    public function configureActions(Actions $actions): Actions
+    {
+        $importAction = Action::new('import', 'Import')
+            ->linkToCrudAction('import') // pointe vers la méthode import() dans ce controller
+            ->addCssClass('btn btn-success')
+            ->createAsGlobalAction(); // ceci rendra l'action visible pour toutes les pages du CRUD
+
+        return $actions
+            ->add(Crud::PAGE_INDEX, $importAction);
+    }
+
+    // cette méthode sera invoquée lorsque vous cliquez sur le bouton 'Import'
+    public function import(Request $request, EventImportService $eventImportService): Response
+    {
+        $form = $this->createForm(ImportType::class);
+
+        $form->handleRequest($request);
+        if ($form->isSubmitted() && $form->isValid()) {
+            // Handle form submission, call the service to do the importing.
+            $data = $form->getData();
+            $eventImportService->importData($data);
+        }
+
+        return $this->render('admin/Events/import.html.twig', [
+            'form' => $form->createView(),
+        ]);
+    }
+
 
     public function configureFields(string $pageName): iterable
     {

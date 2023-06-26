@@ -138,12 +138,26 @@ $(document).ready(function() {
             selectElement.closest('.field-collection-item').addClass('serieToHide');
         }
     });
+
+    $('.field-collection-item .eventtohide').each(function (i, e) {
+        var selectElement = $(this); // le select actuel
+        selectElement.closest('.form-group').hide();
+        if($(this).val() != $('#current_event').val()) {
+            // Si le select actuel n'a pas d'options
+            selectElement.closest('.field-collection-item').addClass('serieToHide');
+        }
+    });
     
     $('.select2').select2();
 
     $('.field-collection-add-button').on('click', function (e){
         setTimeout(function (){
             $('.select2').select2();
+            $('.field-collection-item .eventtohide').each(function (i, e) {
+                if($(this).val() == '') {
+                    $(this).val($('#current_event').val());
+                }
+            });
         }, 500);
     });
 

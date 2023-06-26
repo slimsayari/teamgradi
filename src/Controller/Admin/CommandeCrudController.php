@@ -2,7 +2,10 @@
 
 namespace App\Controller\Admin;
 
+use App\Entity\Attribution;
 use App\Entity\Commande;
+use App\Entity\Events;
+use App\Entity\Spectateur;
 use App\Filter\SerieBillet\Session\SessionDateFilter;
 use App\Filter\SerieBillet\Session\SportFilter;
 use App\Form\CommandeEditFormType;
@@ -56,13 +59,32 @@ class CommandeCrudController extends AbstractCrudController
 
     public function editCommande(Request $request): Response
     {
+        /** @var Commande $commande */
         $commande = $this->getDoctrine()->getRepository(Commande::class)->find($request->query->get('entityId'));
         $form = $this->createForm(CommandeEditFormType::class, $commande);
         $form->handleRequest($request);
         if ($form->isSubmitted() && $form->isValid()) {
             // Save the form data to the database
             $entityManager = $this->getDoctrine()->getManager();
+            $request = $this->get('request_stack')->getCurrentRequest();
+            $eventId = $request->cookies->get('current_event_id');
+            $event = $entityManager->getRepository(Events::class)->find($eventId);
+            $commande->setEvent($event);
             $entityManager->persist($commande);
+
+            for ($i=0; $i < $commande->getNbr(); $i++) {
+                $spectateur = new Spectateur();
+                $spectateur->setCommande($commande)
+                    ->setNom(' ')
+                    ->setIsActive(true)
+                    ->setDate(new \DateTime());
+                $entityManager->persist($spectateur);
+
+                $attribution = new Attribution();
+                $attribution->setCommande($commande);
+                $attribution->setSpectateur($spectateur);
+                $entityManager->persist($attribution);
+            }
             $entityManager->flush();
         }
 

@@ -136,7 +136,7 @@
                     </a>
                 </li>
                 <li class="m1" > 
-                    <a href="#">
+                    <a href="{{ path('admin') ~ '?crudAction=acheteurSaisie&crudControllerFqcn=' ~ 'App\\Controller\\Admin\\AcheteurCrudController'|url_encode }}">
                         <span class="icone menu_3"> </span>
                         <span class="menu_item"> Acheteurs saisies </span>
                     </a>
@@ -166,7 +166,7 @@
                     </a>
                 </li>
                 <li class="m1" > 
-                    <a href="#">
+                    <a href="{{ path('admin') ~ '?crudAction=index&crudControllerFqcn=' ~ 'App\\Controller\\Admin\\SpectateurCrudController'|url_encode }}">
                         <span class="icone menu_8"> </span>
                         <span class="menu_item">Spectateur  </span>
                     </a>
