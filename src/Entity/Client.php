@@ -296,4 +296,13 @@ class Client
     {
         return $this->getNom().' '.$this->getPrenom();
     }
+
+    public function __clone(): void
+    {
+        if ($this->id) {
+            $this->id = null;
+            $this->event = null;
+            $this->commandes = new ArrayCollection();
+        }
+    }
 }

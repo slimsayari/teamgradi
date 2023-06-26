@@ -4,8 +4,16 @@ namespace App\Controller\Admin;
 
 use App\Entity\Acheteur;
 use App\Entity\Billet;
+use App\Entity\Category;
+use App\Entity\Cour;
+use App\Entity\Paiement;
+use App\Entity\Qualite;
 use App\Entity\SerieBillet;
+use App\Entity\Session;
+use App\Entity\User;
 use App\Form\SerieBilletFormType;
+use App\Repository\AcheteurRepository;
+use App\Repository\AttributionRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\QueryBuilder;
 use EasyCorp\Bundle\EasyAdminBundle\Collection\FieldCollection;
@@ -36,6 +44,10 @@ use EasyCorp\Bundle\EasyAdminBundle\Config\Crud;
 use EasyCorp\Bundle\EasyAdminBundle\Filter\EntityFilter;
 use EasyCorp\Bundle\EasyAdminBundle\Filter\TextFilter;
 use EasyCorp\Bundle\EasyAdminBundle\Security\Permission;
+use Symfony\Bridge\Doctrine\Form\Type\EntityType;
+use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
+use Symfony\Component\Form\Extension\Core\Type\SubmitType;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\HttpKernel\Exception\MethodNotAllowedHttpException;
@@ -43,6 +55,79 @@ use Symfony\Component\Security\Core\Exception\InvalidCsrfTokenException;
 
 class AcheteurCrudController extends AbstractCrudController
 {
+    public function acheteurSaisie(Request $request, AttributionRepository $attributionRepository): Response
+    {
+        $request = $this->get('request_stack')->getCurrentRequest();
+        $eventId = $request->cookies->get('current_event_id');
+
+        $form = $this->createFormBuilder()
+            ->add('Match', EntityType::class, [
+                'class' => Session::class,
+                'choice_label' => 'codeSession',
+                'required' => false
+            ])
+            ->add('Cour', EntityType::class, [
+                'class' => Cour::class,
+                'choice_label' => 'nom',
+                'required' => false
+            ])
+            ->add('Categorie', EntityType::class, [
+                'class' => Category::class,
+                'choice_label' => 'nom',
+                'required' => false,
+            ])
+            ->add('Qualite', EntityType::class, [
+                'class' => Qualite::class,
+                'choice_label' => 'nom',
+                'required' => false
+            ])
+            ->add('Acheteur', EntityType::class, [
+                'class' => Acheteur::class,
+                'query_builder' => function (AcheteurRepository $er) use ($eventId) {
+                    return $er->createQueryBuilder('a')
+                        ->where('a.event = :currentEventId')
+                        ->setParameter('currentEventId', $eventId)
+                        ->orderBy('a.nom', 'ASC');
+                },
+                'required' => false
+            ])
+            ->add('Paiement', EntityType::class, [
+                'class' => Paiement::class,
+                'required' => false
+            ])
+            ->add('User', EntityType::class, [
+                'class' => User::class,
+                'required' => false
+            ])
+            ->add('statutBillet', ChoiceType::class, [
+                'choices' => [
+                    'Activer' => 'Activer',
+                    'Desactiver' => 'Desactiver'
+                ],
+                'required' => false
+            ])
+            ->add('submit', SubmitType::class, ['label' => 'Filtrer'])
+            ->getForm();
+
+        $form->handleRequest($request);
+
+        $data = [
+            'event' => $eventId
+        ];
+
+        if ($form->isSubmitted() && $form->isValid()) {
+            $data = array_merge($form->getData(), $data);
+
+        }
+
+        $attributions = $attributionRepository->findFiltered($data);
+
+        return $this->render('admin/acheteur/saisie.html.twig', [
+            'filterForm' => $form->createView(),
+            'attributions' => $attributions,
+        ]);
+    }
+
     public function updateEntity(EntityManagerInterface $entityManager, $entityInstance): void
     {
         /** @var Acheteur $entityInstance */

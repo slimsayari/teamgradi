@@ -2,7 +2,10 @@
 
 namespace App\Controller\Admin;
 
+use App\Entity\Attribution;
 use App\Entity\Client;
+use App\Entity\Commande;
+use App\Entity\Spectateur;
 use App\Form\CommandeFormType;
 use EasyCorp\Bundle\EasyAdminBundle\Collection\FieldCollection;
 use EasyCorp\Bundle\EasyAdminBundle\Collection\FilterCollection;
@@ -121,6 +124,29 @@ class ClientCrudController extends AbstractCrudController
             $this->updateEntity($this->container->get('doctrine')->getManagerForClass($context->getEntity()->getFqcn()), $entityInstance);
 
             $this->container->get('event_dispatcher')->dispatch(new AfterEntityUpdatedEvent($entityInstance));
+            $commandes = $entityInstance->getCommandes();
+            $entityManager = $this->getDoctrine()->getManager();
+            /** @var Commande $commande */
+            foreach ($commandes as $commande) {
+                if(count($commande->getSpectateurs()) < $commande->getNbr()) {
+                    $nbr = $commande->getNbr() - count($commande->getSpectateurs());
+                    for ($i=0; $i < $nbr; $i++) {
+                        $spectateur = new Spectateur();
+                        $spectateur->setCommande($commande)
+                            ->setNom(' ')
+                            ->setIsActive(true)
+                            ->setDate(new \DateTime());
+                        $entityManager->persist($spectateur);
+
+                        $attribution = new Attribution();
+                        $attribution->setCommande($commande);
+                        $attribution->setSpectateur($spectateur);
+                        $entityManager->persist($attribution);
+                    }
+                }
+            }
+
+            $entityManager->flush();
 
             return $this->getRedirectResponseAfterSave($context, Action::EDIT);
         }

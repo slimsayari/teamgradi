@@ -356,4 +356,10 @@ class Billet
 
         return $this;
     }
+
+    public function getLocalizedDate(): string
+    {
+        setlocale(LC_ALL, 'fr_FR.utf8');
+        return strftime('%A %d %B %Y', ($this->dateAchat) ? $this->dateAchat->getTimestamp() : time());
+    }
 }

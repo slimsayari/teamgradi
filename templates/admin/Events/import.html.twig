@@ -1,0 +1,29 @@
+{# templates/admin/import.html.twig #}
+
+{% extends '@EasyAdmin/layout.html.twig' %}
+
+{% block main %}
+    <div class="card mb-3">
+        <div class="card-header">Importation</div>
+
+        {{ form_start(form) }}
+        <div class="card-body">
+            <div class="mb-3">
+                <h2 class="h2">Importer les acheteurs d'un événement vers un autre</h2>
+                {{ form_row(form.sourceBuyerEvent) }}
+                {{ form_row(form.destinationBuyerEvent) }}
+            </div>
+        </div>
+
+        <div class="card-body">
+            <div class="mb-3">
+                <h2 class="h2">Importer les clients d'un événement vers un autre</h2>
+                {{ form_row(form.sourceClientEvent) }}
+                {{ form_row(form.destinationClientEvent) }}
+            </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Importer</button>
+        {{ form_end(form) }}
+    </div>
+{% endblock %}

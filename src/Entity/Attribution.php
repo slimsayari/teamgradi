@@ -14,7 +14,7 @@ class Attribution
     private ?int $id = null;
 
     #[ORM\OneToOne(inversedBy: "attribution", targetEntity: Billet::class)]
-    #[ORM\JoinColumn(nullable: false)]
+    #[ORM\JoinColumn(nullable: true)]
     private ?Billet $billet = null;
 
     #[ORM\OneToOne(inversedBy: "attribution", targetEntity: Spectateur::class)]
@@ -30,7 +30,7 @@ class Attribution
 
     public function __construct()
     {
-        $this->statut = 'Attribué';
+        $this->statut = Commande::COMMANDE_STATUS_NOT_DEFINED;
     }
 
     public function getId(): ?int

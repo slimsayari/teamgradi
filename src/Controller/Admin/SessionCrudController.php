@@ -3,6 +3,8 @@
 namespace App\Controller\Admin;
 
 use App\Entity\Session;
+use App\Form\ImportExcelType;
+use App\Services\SessionImportService;
 use Doctrine\ORM\QueryBuilder;
 use EasyCorp\Bundle\EasyAdminBundle\Collection\FieldCollection;
 use EasyCorp\Bundle\EasyAdminBundle\Collection\FilterCollection;
@@ -21,6 +23,8 @@ use EasyCorp\Bundle\EasyAdminBundle\Config\Actions;
 use EasyCorp\Bundle\EasyAdminBundle\Filter\DateTimeFilter;
 use EasyCorp\Bundle\EasyAdminBundle\Filter\EntityFilter;
 use EasyCorp\Bundle\EasyAdminBundle\Filter\TextFilter;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Response;
 
 class SessionCrudController extends AbstractCrudController
 {
@@ -50,16 +54,42 @@ class SessionCrudController extends AbstractCrudController
 
     public function configureActions(Actions $actions): Actions
     {
+        $importAction = Action::new('import', 'Import')
+            ->linkToCrudAction('import') // pointe vers la méthode import() dans ce controller
+            ->addCssClass('btn btn-success')
+            ->createAsGlobalAction(); // ceci rendra l'action visible pour toutes les pages du CRUD
+
         return $actions
             // ...
             ->update(Crud::PAGE_INDEX, Action::NEW, function (Action $action) {
                 return $action->setIcon('fa fa-file-new')->setLabel("Add Match");
-            })
+            })->add(Crud::PAGE_INDEX, $importAction);
+    }
 
-            // in PHP 7.4 and newer you can use arrow functions
-            // ->update(Crud::PAGE_INDEX, Action::NEW,
-            //     fn (Action $action) => $action->setIcon('fa fa-file-alt')->setLabel(false))
-            ;
+    // cette méthode sera invoquée lorsque vous cliquez sur le bouton 'Import'
+    public function import(Request $request, SessionImportService $sessionImportService): Response
+    {
+        $form = $this->createForm(ImportExcelType::class);
+
+        $form->handleRequest($request);
+        if ($form->isSubmitted() && $form->isValid()) {
+            // Handle form submission, call the service to do the importing.
+            $file = $form->get('file')->getData();
+            $filePath = $this->getParameter('kernel.project_dir').'/public/uploads/'.$file->getClientOriginalName();
+            $file->move(
+                $this->getParameter('kernel.project_dir').'/public/uploads',
+                $file->getClientOriginalName()
+            );
+
+            $request = $this->get('request_stack')->getCurrentRequest();
+            $eventId = $request->cookies->get('current_event_id');
+
+            $sessionImportService->importFromFile($filePath, $eventId);
+        }
+
+        return $this->render('admin/Session/import.html.twig', [
+            'form' => $form->createView(),
+        ]);
     }
 
     public function configureFilters(Filters $filters): Filters
@@ -68,8 +98,7 @@ class SessionCrudController extends AbstractCrudController
             ->add(EntityFilter::new('design', 'Sport'))
             ->add(EntityFilter::new('cour', 'Cour'))
             ->add(DateTimeFilter::new('date', 'Date'))
-            ->add(TextFilter::new('codeSession', 'Code liste'))
-            ;
+            ->add(TextFilter::new('codeSession', 'Code liste'));
     }
 
     public static function getEntityFqcn(): string

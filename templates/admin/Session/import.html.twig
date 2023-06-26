@@ -1,0 +1,20 @@
+{# templates/admin/import.html.twig #}
+
+{% extends '@EasyAdmin/layout.html.twig' %}
+
+{% block main %}
+    <div class="card mb-3">
+        <div class="card-header">Importation</div>
+
+        {{ form_start(form) }}
+        <div class="card-body">
+            <div class="mb-3">
+                <h2 class="h2">Importer les sessions</h2>
+                {{ form_row(form.file) }}
+            </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Importer</button>
+        {{ form_end(form) }}
+    </div>
+{% endblock %}

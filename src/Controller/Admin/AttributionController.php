@@ -187,9 +187,10 @@ class AttributionController extends AbstractCrudController
         /** @var Attribution $attribution */
         foreach ($attributions as $attribution) {
             if(isNull($commande)) $commande = $attribution->getCommande();
-            $attribution->getSpectateur()->setIsActive(false);
-            $em->remove($attribution);
+            $attribution->setStatut(Commande::COMMANDE_STATUS_NOT_DEFINED);
         }
+
+        $commande->setStatut(Commande::COMMANDE_STATUS_NOT_DEFINED);
 
         $action = new CommandeActions();
         $action->setCommande($commande)

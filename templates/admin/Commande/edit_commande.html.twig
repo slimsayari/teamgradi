@@ -67,11 +67,11 @@
                             <div class="alert alert-info">Spectateur(s)</div>
                             <div class="clearfix">&nbsp;</div>
                             <div class="row">
-                                <div class="col-3">
-                                    <button type="button" id="valider-spectateur" data-commande-id="{{ commande.id }}">Valider le / les spectateurs</button>
+                                <div class="col-4" style="width: 30% !important;">
+                                    <button type="button" class="btn btn-success" id="valider-spectateur" data-commande-id="{{ commande.id }}">Valider le / les spectateurs</button>
                                 </div>
-                                <div class="col-3">
-                                    <button type="button" id="desactiver-commande" data-commande-id="{{ commande.id }}">Désactiver la commande</button>
+                                <div class="col-4" style="width: 30% !important;">
+                                    <button type="button" style="margin-top: 30px !important;" class="btn btn-danger" id="desactiver-commande" data-commande-id="{{ commande.id }}">Désactiver la commande</button>
                                 </div>
                             </div>
                             <div class="clearfix">&nbsp;</div>
@@ -81,7 +81,11 @@
                                 {% set billet = attribution.billet %}
                                 {% if spectateur.isIsActive() %}
                                 <div class="mb-3">
+                                    {% if billet is not null %}
                                     <label for="spectateur_{{ spectateur.id }}" class="form-label"><a href="{{ path('admin') ~ '?crudAction=editBillet&crudControllerFqcn=' ~ 'App\\Controller\\Admin\\BilletCrudController'|url_encode~'&entityId='~billet.id }}">Place ({{ billet.place }})</a></label>
+                                    {% else %}
+                                    <label for="spectateur_{{ spectateur.id }}" class="form-label"><a href="#">Place </a></label>
+                                    {% endif %}
                                     <input type="text" id="spectateur_{{ spectateur.id }}" name="spectateurs[{{ spectateur.id }}]" class="form-control spectateur_list" value="{{ spectateur.nom }}" data-spectateur-id="{{ spectateur.id }}">
                                 </div>
                                 {% endif %}

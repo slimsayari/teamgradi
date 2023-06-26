@@ -55,7 +55,9 @@
                         </td>
                         <td>
                             {% if billet.attribution is not null %}
-                                {{ billet.attribution.commande.client.getFullName() }}
+                                {% for spectateur in billet.attribution.commande.spectateurs %}
+                                {{ spectateur.getNom() }}
+                                {% endfor %}
                             {% endif %}
                         </td>
                         <td>

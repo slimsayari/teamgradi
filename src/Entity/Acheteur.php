@@ -110,7 +110,7 @@ class Acheteur
     #[ORM\Column(type: Types::TEXT, nullable: true)]
     private ?string $note_login = null;
 
-    #[OneToMany(mappedBy: 'acheteur', targetEntity: SerieBillet::class, cascade: ['remove'])]
+    #[OneToMany(mappedBy: 'acheteur', targetEntity: SerieBillet::class, cascade: ['persist', 'remove'])]
     private Collection $serieBillets;
 
     #[ORM\Column(type: Types::TEXT, nullable: true)]
@@ -985,5 +985,14 @@ class Acheteur
     public function getFullName(): string
     {
         return $this->getNom().' '.$this->getPrenom();
+    }
+
+    public function __clone(): void
+    {
+        if ($this->id) {
+            $this->id = null;
+            $this->event = null;
+            $this->serieBillets = new ArrayCollection();
+        }
     }
 }

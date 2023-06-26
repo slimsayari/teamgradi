@@ -3,6 +3,8 @@
 namespace App\Controller\Admin;
 
 use App\Entity\Events;
+use App\Form\ImportType;
+use App\Services\EventImportService;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Action;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Actions;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Crud;
@@ -71,19 +73,22 @@ class EventsCrudController extends AbstractCrudController
     }
 
     // cette méthode sera invoquée lorsque vous cliquez sur le bouton 'Import'
-    public function import(Request $request): Response
+    public function import(Request $request, EventImportService $eventImportService): Response
     {
         $form = $this->createForm(ImportType::class);
 
         $form->handleRequest($request);
         if ($form->isSubmitted() && $form->isValid()) {
-            // Handle form submission, do the importing.
+            // Handle form submission, call the service to do the importing.
+            $data = $form->getData();
+            $eventImportService->importData($data);
         }
 
-        return $this->render('admin/import.html.twig', [
+        return $this->render('admin/Events/import.html.twig', [
             'form' => $form->createView(),
         ]);
     }
+
 
     public function configureFields(string $pageName): iterable
     {

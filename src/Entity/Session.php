@@ -311,7 +311,7 @@ class Session
     public function getLocalizedDate(): string
     {
         setlocale(LC_ALL, 'fr_FR.utf8');
-        return strftime('%A %d %B %Y', $this->date->getTimestamp());
+        return strftime('%A %d %B %Y', ($this->date) ? $this->date->getTimestamp() : time());
     }
 
     public function __toString() 
