@@ -68,41 +68,14 @@ class CommandeRepository extends ServiceEntityRepository
                 ->setParameter('statut', $filters['Statut']);
         }
 
-        if(isset($filters['Qualite']) || isset($filters['Acheteur']) || isset($filters['Paiement']) || isset($filters['User'])) {
-            $qb->join('e.attributions', 'a')  // 'a' est un alias pour 'attribution'
-            ->join('a.billet', 'b')        // 'b' est un alias pour 'billet'
-            ->join('b.acheteur', 'ac');
+        if (isset($filters['statutBillet']) && $filters['statutBillet'] == 'Activer') {
+            $qb->andWhere('e.statut != :statut')
+                ->setParameter('statut', Commande::COMMANDE_STATUS_DESACTIVER);
+        }
 
-            if (isset($filters['Qualite'])) {
-                $qb->andWhere('ac.qualite = :qualite')
-                    ->setParameter('qualite', $filters['Qualite']);
-            }
-
-            if (isset($filters['Acheteur'])) {
-                $qb->andWhere('ac.id = :acheteur')
-                    ->setParameter('acheteur', $filters['Acheteur']);
-            }
-
-            if (isset($filters['Paiement'])) {
-                $qb->andWhere('ac.paiement = :paiement')
-                    ->setParameter('paiement', $filters['Paiement']);
-            }
-
-            if (isset($filters['User'])) {
-                $qb->andWhere('LOWER(ac.gererPar) LIKE :nom OR LOWER(ac.gererPar) LIKE :prenom')
-                    ->setParameter('nom', '%' . strtolower($filters['User']->getNom()) . '%')
-                    ->setParameter('prenom', '%' . strtolower($filters['User']->getPrenom()) . '%');
-            }
-
-            if (isset($filters['statutBillet']) && $filters['statutBillet'] == 'Activer') {
-                $qb->andWhere('a.statut = :statut')
-                    ->setParameter('statut', Commande::COMMANDE_STATUS_DESACTIVER);
-            }
-
-            if (isset($filters['statutBillet']) && $filters['statutBillet'] == 'Desactiver') {
-                $qb->andWhere('a.statut != :statut')
-                    ->setParameter('statut', Commande::COMMANDE_STATUS_DESACTIVER);
-            }
+        if (isset($filters['statutBillet']) && $filters['statutBillet'] == 'Desactiver') {
+            $qb->andWhere('e.statut = :statut')
+                ->setParameter('statut', Commande::COMMANDE_STATUS_DESACTIVER);
         }
 
         return $qb->getQuery()->getResult();

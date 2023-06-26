@@ -109,7 +109,7 @@ $(function (){
     $(document).on('click', '#desactiver-commande', function() {
         var id = $(this).data('commande-id');
 
-        if (confirm("Êtes-vous sûr de vouloir désactiver l'historique ?")) {
+        if (confirm("Êtes-vous sûr de vouloir désactiver la commande ?")) {
             $.ajax({
                 url: Routing.generate('desactiver_commande', {id: id}),
                 type: 'POST',
