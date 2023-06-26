@@ -450,4 +450,17 @@ class Commande
 
         return $result;
     }
+
+    public function getGroupedSpectateur(): array
+    {
+        $resultat = [];
+        $nbrs = explode(',', $this->groupement);
+        $attributions = $this->getAttributions()->toArray();
+        foreach ($nbrs as $index => $nbr) {
+            for ($i = 0; $i < $nbr; $i++) {
+                $resultat['groupe_'.$index][] = $attributions[$i];
+            }
+        }
+        return $resultat;
+    }
 }

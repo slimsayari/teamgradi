@@ -40,12 +40,14 @@
 
                         <div class="row">
                             <div class="">
-                                <div class=" form-group"><label class="form-control-label" for="idcommande">Commande</label>
+                                <div class=" form-group"><label class="form-control-label"
+                                                                for="idcommande">Commande</label>
                                     <div class="form-widget">{{ commande.id }}</div>
                                 </div>
                             </div>
                             <div class="">
-                                <div class=" form-group"><label class="form-control-label" for="isPapier">Réception pdf</label>
+                                <div class=" form-group"><label class="form-control-label" for="isPapier">Réception
+                                        pdf</label>
                                     <div class="form-widget">{% if commande.isPapier %}oui{% else %}non{% endif %}</div>
                                 </div>
                             </div>
@@ -62,36 +64,54 @@
                         </div>
                         <div class="clearfix">&nbsp;</div>
                         {% if commande.getSpectateurs()|length > 0 %}
-                        <div class="row">
-                            <div class="clearfix">&nbsp;</div>
-                            <div class="alert alert-info">Spectateur(s)</div>
-                            <div class="clearfix">&nbsp;</div>
                             <div class="row">
-                                <div class="col-4" style="width: 30% !important;">
-                                    <button type="button" class="btn btn-success" id="valider-spectateur" data-commande-id="{{ commande.id }}">Valider le / les spectateurs</button>
+                                <div class="clearfix">&nbsp;</div>
+                                <div class="alert alert-info">Spectateur(s)</div>
+                                <div class="clearfix">&nbsp;</div>
+                                <div class="row">
+                                    <div class="col-4" style="width: 30% !important;">
+                                        <button type="button" class="btn btn-success" id="valider-spectateur"
+                                                data-commande-id="{{ commande.id }}">Valider le / les spectateurs
+                                        </button>
+                                    </div>
+                                    <div class="col-4" style="width: 30% !important;">
+                                        <button type="button" style="margin-top: 30px !important;"
+                                                class="btn btn-danger" id="desactiver-commande"
+                                                data-commande-id="{{ commande.id }}">Désactiver la commande
+                                        </button>
+                                    </div>
                                 </div>
-                                <div class="col-4" style="width: 30% !important;">
-                                    <button type="button" style="margin-top: 30px !important;" class="btn btn-danger" id="desactiver-commande" data-commande-id="{{ commande.id }}">Désactiver la commande</button>
+                                <div class="clearfix">&nbsp;</div>
+
+                                <div class="row">
+                                {% for key, groupe in commande.getGroupedSpectateur() %}
+                                    <div class="groupe_spectateur {{ key }}" style="display: flex;">
+                                        {% for attribution in groupe %}
+                                            {% set spectateur = attribution.spectateur %}
+                                            {% set billet = attribution.billet %}
+                                            {% if spectateur.isIsActive() %}
+                                                <div class="spectateur col-md" style=" margin-left: 10px;">
+                                                    {% if billet is not null %}
+                                                        <label for="spectateur_{{ spectateur.id }}"
+                                                               class="form-label"><a
+                                                                    href="{{ path('admin') ~ '?crudAction=editBillet&crudControllerFqcn=' ~ 'App\\Controller\\Admin\\BilletCrudController'|url_encode~'&entityId='~billet.id }}">Place
+                                                                ({{ billet.place }})</a></label>
+                                                    {% else %}
+                                                        <label for="spectateur_{{ spectateur.id }}"
+                                                               class="form-label"><a href="#">Place </a></label>
+                                                    {% endif %}
+                                                    <input type="text" id="spectateur_{{ spectateur.id }}"
+                                                           name="spectateurs[{{ spectateur.id }}]"
+                                                           class="form-control spectateur_list"
+                                                           value="{{ spectateur.nom }}"
+                                                           data-spectateur-id="{{ spectateur.id }}">
+                                                </div>
+                                            {% endif %}
+                                        {% endfor %}
+                                    </div>
+                                {% endfor %}
                                 </div>
                             </div>
-                            <div class="clearfix">&nbsp;</div>
-
-                            {% for attribution in commande.getAttributions() %}
-                                {% set spectateur = attribution.spectateur %}
-                                {% set billet = attribution.billet %}
-                                {% if spectateur.isIsActive() %}
-                                <div class="mb-3">
-                                    {% if billet is not null %}
-                                    <label for="spectateur_{{ spectateur.id }}" class="form-label"><a href="{{ path('admin') ~ '?crudAction=editBillet&crudControllerFqcn=' ~ 'App\\Controller\\Admin\\BilletCrudController'|url_encode~'&entityId='~billet.id }}">Place ({{ billet.place }})</a></label>
-                                    {% else %}
-                                    <label for="spectateur_{{ spectateur.id }}" class="form-label"><a href="#">Place </a></label>
-                                    {% endif %}
-                                    <input type="text" id="spectateur_{{ spectateur.id }}" name="spectateurs[{{ spectateur.id }}]" class="form-control spectateur_list" value="{{ spectateur.nom }}" data-spectateur-id="{{ spectateur.id }}">
-                                </div>
-                                {% endif %}
-                            {% endfor %}
-
-                        </div>
                         {% endif %}
                     </div>
                     <div id="ea_form_tab_01H03JJHQWNBY2GD5P3452Y63J" class="tab-pane  " role="tabpanel"
@@ -110,14 +130,19 @@
                                         <td>{{ spectateur.id }}</td>
                                         <td>{{ spectateur.date }}</td>
                                         <td>{{ spectateur.nom }}</td>
-                                        <td><a href="#" class="delete-spectateur" data-id="{{ spectateur.id }}"><i class="fa fa-trash">&nbsp;</i></a></td>
+                                        <td><a href="#" class="delete-spectateur" data-id="{{ spectateur.id }}"><i
+                                                        class="fa fa-trash">&nbsp;</i></a></td>
                                     </tr>
                                 {% endfor %}
                                 </tbody>
                                 <tfoot>
                                 <tr>
                                     <td colspan="4">
-                                        Supprimer l'historique : <button type="button" id="delete-history-spectateur" data-commande-id="{{ commande.id }}" class="btn btn-primary">Supprimer l'historique</button>
+                                        Supprimer l'historique :
+                                        <button type="button" id="delete-history-spectateur"
+                                                data-commande-id="{{ commande.id }}" class="btn btn-primary">Supprimer
+                                            l'historique
+                                        </button>
                                     </td>
                                 </tr>
                                 </tfoot>
@@ -155,7 +180,9 @@
                         </div>
                         <div class="row">
                             <div class="col-4"></div>
-                            <div class="col-4"><button type="submit" class="btn btn-primary">Mettre à jour les notes</button></div>
+                            <div class="col-4">
+                                <button type="submit" class="btn btn-primary">Mettre à jour les notes</button>
+                            </div>
                             <div class="col-4"></div>
                         </div>
                     </div>
@@ -166,7 +193,9 @@
                         </div>
                         <div class="row">
                             <div class="col-4"></div>
-                            <div class="col-4"><button type="submit" class="btn btn-primary">Mettre à jour les informations</button></div>
+                            <div class="col-4">
+                                <button type="submit" class="btn btn-primary">Mettre à jour les informations</button>
+                            </div>
                             <div class="col-4"></div>
                         </div>
                     </div>
@@ -179,16 +208,20 @@
             <div class="table-responsive">
                 <table class="table">
                     <tr>
-                        <td>Prénom :</td><td>{{ commande.client.prenom }}</td>
+                        <td>Prénom :</td>
+                        <td>{{ commande.client.prenom }}</td>
                     </tr>
                     <tr>
-                        <td>Nom :</td><td>{{ commande.client.nom }}</td>
+                        <td>Nom :</td>
+                        <td>{{ commande.client.nom }}</td>
                     </tr>
                     <tr>
-                        <td>Mail :</td><td>{{ commande.client.mail }}</td>
+                        <td>Mail :</td>
+                        <td>{{ commande.client.mail }}</td>
                     </tr>
                     <tr>
-                        <td>Téléphone :</td><td>{{ commande.client.tel }}</td>
+                        <td>Téléphone :</td>
+                        <td>{{ commande.client.tel }}</td>
                     </tr>
                 </table>
             </div>
@@ -198,7 +231,8 @@
             <div class="table-responsive">
                 <table class="table">
                     <tr>
-                        <td>Destinataire :</td><td>
+                        <td>Destinataire :</td>
+                        <td>
                             <select name="destinataire" id="destinataire">
                                 <option value="{{ commande.contactEmail }}">{{ commande.contactEmail }}</option>
                                 <option value="{{ commande.client.mail }}">{{ commande.client.mail }}</option>
@@ -206,10 +240,12 @@
                         </td>
                     </tr>
                     <tr>
-                        <td>En copie :</td><td><input type="text" name="en_copie" id="en_copie"></td>
+                        <td>En copie :</td>
+                        <td><input type="text" name="en_copie" id="en_copie"></td>
                     </tr>
                     <tr>
-                        <td>Langue :</td><td>
+                        <td>Langue :</td>
+                        <td>
                             <select name="langue" id="langue">
                                 <option value="mailFr">Français</option>
                                 <option value="MailUk">Anglais</option>
@@ -228,7 +264,8 @@
                         </td>
                     </tr>
                     <tr>
-                        <td colspan="2"><a href="#" class="btn btn-primary" id="send_pdf" data-commande-id="{{ commande.id }}">Envoyer PDF</a></td>
+                        <td colspan="2"><a href="#" class="btn btn-primary" id="send_pdf"
+                                           data-commande-id="{{ commande.id }}">Envoyer PDF</a></td>
                     </tr>
                 </table>
             </div>

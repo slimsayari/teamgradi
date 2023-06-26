@@ -121,7 +121,7 @@
                             </tr>
                             </thead>
                             {% for commande in entity.instance.commandes %}
-                                {% if commande.getEvent().getId() == eventId %}
+                                {% if commande.getEvent().getId() == eventId and commande.statut != 'desactiver' %}
                                     <tr>
                                         <td style="width: 100px;">{{ commande.session.date|date('d/m-Y') }}</td>
                                         <td>{{ commande.cour.nom }}</td>

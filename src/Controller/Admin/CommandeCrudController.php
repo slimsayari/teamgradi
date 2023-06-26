@@ -106,6 +106,8 @@ class CommandeCrudController extends AbstractCrudController
             $qb->innerJoin('entity.session', 's')
                 ->andWhere('s.event = :eventId')
                 ->setParameter('eventId', $eventId);
+            $qb->andWhere('entity.statut != :statut')
+                ->setParameter('statut', Commande::COMMANDE_STATUS_DESACTIVER);
         }
 
         return $qb;
