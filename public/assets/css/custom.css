@@ -201,14 +201,16 @@ li.m1 a:hover .icone {
     border: 2px solid #fff !important;
     font-size: 16px !important;
     color: #000 !important;
-    padding-top: 15px !important;
-    padding-bottom: 15px !important;
+    padding-top: 5px !important;
+    padding-bottom: 5px !important;
+    height: 10mm;
 }
 
 .datagrid thead th {
     font-size: 16px;
     font-weight: bold !important;
     font-family: 'Montserrat';
+    height: 12mm;
 }
 
 .datagrid thead th i {
@@ -758,4 +760,32 @@ section.content-header {
 .datagrid tbody td {
     border-top: 0 !important;
 }
-.plugin-clear_button.ts-wrapper .clear-button, .plugin-clear_button.ts-wrapper.multi .clear-button {background: transparent !important;color: #000 !important;width: fit-content !important;}
+.plugin-clear_button.ts-wrapper .clear-button,
+ .plugin-clear_button.ts-wrapper.multi .clear-button {background: transparent !important;color: #000 !important;width: fit-content !important;}
+
+ .banner {
+    min-width: 240px;
+    padding: 0 !important;
+    height: 105px;
+    margin: 0 20px;    margin-bottom: 0 !important;
+}
+
+.menu_2 ul {
+    margin-left: 80px;
+}
+section.main-content article .row:nth-child(1) {
+    position: sticky;
+    top: 140px;
+    z-index: 99;
+}
+
+section#main {
+    position: relative;
+}
+table.table.datagrid thead {
+    position: sticky;
+    top: 140px;
+}
+#modal-filters .modal-dialog {
+    margin-top: 12% !important;
+}
