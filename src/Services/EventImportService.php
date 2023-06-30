@@ -72,4 +72,21 @@ class EventImportService
 
         $this->em->flush();
     }
+
+    private function copyBrokers(Events $source, Events $destination)
+    {
+        // Fetch all clients from source event
+        $clients = $this->clientRepo->findBy(['event' => $source]);
+
+        // Copy clients to destination event
+        foreach ($clients as $client) {
+            // Here you would need to clone the client and associate it with the destination event.
+            // Exact implementation would depend on your Client entity and relations.
+            $destinationClient = clone $client;
+            $destinationClient->setEvent($destination);
+            $this->em->persist($destinationClient);
+        }
+
+        $this->em->flush();
+    }
 }

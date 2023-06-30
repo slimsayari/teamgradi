@@ -44,7 +44,7 @@ class BilletService
                 $processedData[$sessionId] = [];
             }
             if (!isset($processedData[$sessionId][$courId])) {
-                $processedData[$sessionId][$courId] = ['cat_a' => 0, 'cat_b' => 0, 'cat_c' => 0, 'cat_d' => 0, 'total' => 0];
+                $processedData[$sessionId][$courId] = ['cat_a' => 0, 'cat_b' => 0, 'cat_c' => 0, 'cat_d' => 0, 'total' => 0, 'first' => 0];
             }
             $processedData[$sessionId][$courId][$categorie] += $row['nbr'];
             $processedData[$sessionId][$courId]['total'] += $row['nbr'];

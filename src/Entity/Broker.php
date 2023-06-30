@@ -13,6 +13,9 @@ class Broker
     #[ORM\Column]
     private ?int $id = null;
 
+    #[ORM\ManyToOne]
+    private ?Events $event = null;
+
     #[ORM\Column(length: 50)]
     private ?string $nom = null;
 
@@ -38,12 +41,24 @@ class Broker
     private ?string $prenomBroker = null;
 
     #[ORM\OneToOne(cascade: ['persist', 'remove'])]
-    #[ORM\JoinColumn(nullable: false)]
+    #[ORM\JoinColumn(nullable: true)]
     private ?Billet $billet = null;
 
     public function getId(): ?int
     {
         return $this->id;
+    }
+
+    public function getEvent(): ?Events
+    {
+        return $this->event;
+    }
+
+    public function setEvent(?Events $event): self
+    {
+        $this->event = $event;
+
+        return $this;
     }
 
     public function getNom(): ?string
