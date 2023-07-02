@@ -94,4 +94,13 @@ class Tribune
     {
         return $this->getNom();
     }
+
+    public function __clone(): void
+    {
+        if ($this->id) {
+            $this->id = null;
+            $this->event = null;
+            $this->serieBillets = new ArrayCollection();
+        }
+    }
 }

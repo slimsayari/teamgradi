@@ -3,6 +3,7 @@
 namespace App\Entity;
 
 use App\Repository\BrokerRepository;
+use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: BrokerRepository::class)]
@@ -167,5 +168,20 @@ class Broker
         $this->billet = $billet;
 
         return $this;
+    }
+
+    public function __clone(): void
+    {
+        if ($this->id) {
+            $this->id = null;
+            $this->event = null;
+            $this->billet = null;
+        }
+    }
+
+    public function __toString(): string
+    {
+        // TODO: Implement __toString() method.
+        return $this->getNom().' '.$this->getPrenom();
     }
 }

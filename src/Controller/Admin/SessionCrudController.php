@@ -2,7 +2,14 @@
 
 namespace App\Controller\Admin;
 
+use App\Entity\Acheteur;
+use App\Entity\Category;
+use App\Entity\Cour;
 use App\Entity\Session;
+use App\Entity\Sport;
+use App\Filter\Event\EventFilteredEntityFilter;
+use App\Filter\SerieBillet\Session\SessionDateFilter;
+use App\Filter\SerieBillet\Session\SportFilter;
 use App\Form\ImportExcelType;
 use App\Services\SessionImportService;
 use Doctrine\ORM\QueryBuilder;
@@ -94,9 +101,11 @@ class SessionCrudController extends AbstractCrudController
 
     public function configureFilters(Filters $filters): Filters
     {
+        $request = $this->get('request_stack')->getCurrentRequest();
+        $eventId = $request->cookies->get('current_event_id');
         return $filters
-            ->add(EntityFilter::new('design', 'Sport'))
-            ->add(EntityFilter::new('cour', 'Cour'))
+            ->add(EventFilteredEntityFilter::new('design', Sport::class, $eventId, 'Sport'))
+            ->add(EventFilteredEntityFilter::new('cour', Cour::class, $eventId, 'Stade'))
             ->add(DateTimeFilter::new('date', 'Date'))
             ->add(TextFilter::new('codeSession', 'Code liste'));
     }

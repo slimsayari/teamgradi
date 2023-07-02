@@ -41,81 +41,56 @@
             <table class="table">
                 <thead>
                 <tr>
-                    <th scope="col">Session</th>
-                    {% for courName in courSerieBilletNames %}
-                        <th scope="col">
-                            {{ courName.nom }}
-                            <table class="table">
-                                <thead>
-                                <tr>
-                                    <th scope="col">cat_a</th>
-                                    <th scope="col">cat_b</th>
-                                    <th scope="col">cat_c</th>
-                                    <th scope="col">cat_d</th>
-                                    <th scope="col">Total</th>
-                                </tr>
-                                </thead>
-                            </table>
-                        </th>
-                    {% endfor %}
+                    <th scope="col">Code Session</th>
+                    <th scope="col">Designation</th>
+                    <th scope="col">Date</th>
+                    <th scope="col">Heure</th>
+                    <th scope="col">Ville</th>
+                    <th scope="col">First</th>
+                    <th scope="col">Cat A</th>
+                    <th scope="col">Cat B</th>
+                    <th scope="col">Cat C</th>
+                    <th scope="col">Cat D</th>
+                    <th scope="col">Total</th>
                 </tr>
                 </thead>
                 <tbody>
+                {% set firstTotal = 0 %}
+                {% set catATotal = 0 %}
+                {% set catBTotal = 0 %}
+                {% set catCTotal = 0 %}
+                {% set catDTotal = 0 %}
                 {% for sessionId, sessionData in processedDataSerieBillet %}
                     <tr>
-                        <td>{{ sessionId }}</td>
-                        {% for courName in courSerieBilletNames %}
-                            <td>
-                                {% if courName.id in sessionData|keys %}
-                                    <table class="table">
-                                        <tbody>
-                                        <tr>
-                                            <td style="font-weight: bold;">{{ sessionData[courName.id]['cat_a'] }}</td>
-                                            <td style="font-weight: bold;">{{ sessionData[courName.id]['cat_b'] }}</td>
-                                            <td style="font-weight: bold;">{{ sessionData[courName.id]['cat_c'] }}</td>
-                                            <td style="font-weight: bold;">{{ sessionData[courName.id]['cat_d'] }}</td>
-                                            <td style="font-weight: bold;">{{ sessionData[courName.id]['total'] }}</td>
-                                        </tr>
-                                        </tbody>
-                                    </table>
-                                {% else %}
-                                    <table class="table">
-                                        <tbody>
-                                        <tr>
-                                            <td>0</td>
-                                            <td>0</td>
-                                            <td>0</td>
-                                            <td>0</td>
-                                            <td>0</td>
-                                        </tr>
-                                        </tbody>
-                                    </table>
-                                {% endif %}
-                            </td>
-                        {% endfor %}
+                        <td scope="col">{{ sessionData.data.codeSession }}</td>
+                        <td scope="col">{{ sessionData.data.designationSession }}</td>
+                        <td scope="col">{{ sessionData.data.date|date('d/m/Y') }}</td>
+                        <td scope="col">{{ sessionData.data.heure_start|date('H:i') ~ ' - ' ~ sessionData.data.heure_end|date('H:i') }}</td>
+                        <td scope="col">{{ sessionData.data.courName }}</td>
+                        <td style="font-weight: bold;">{{ sessionData['first'] }}</td>
+                        <td style="font-weight: bold;">{{ sessionData['cat_a'] }}</td>
+                        <td style="font-weight: bold;">{{ sessionData['cat_b'] }}</td>
+                        <td style="font-weight: bold;">{{ sessionData['cat_c'] }}</td>
+                        <td style="font-weight: bold;">{{ sessionData['cat_d'] }}</td>
+                        <td style="font-weight: bold;">{{ sessionData['total'] }}</td>
                     </tr>
+                    {% set firstTotal = firstTotal + sessionData['first'] %}
+                    {% set catATotal = catATotal + sessionData['cat_a'] %}
+                    {% set catBTotal = catBTotal + sessionData['cat_b'] %}
+                    {% set catCTotal = catCTotal + sessionData['cat_c'] %}
+                    {% set catDTotal = catDTotal + sessionData['cat_d'] %}
                 {% endfor %}
                 </tbody>
                 <tfoot>
-                {% set grandTotal = 0 %}
                 <tr>
                     <td>Totaux</td>
-                    {% for courName in courSerieBilletNames %}
-                        <td>
-                            {% set courTotal = 0 %}
-                            {% for sessionData in processedDataSerieBillet %}
-                                {% if courName.id in sessionData|keys %}
-                                    {% set courTotal = courTotal + sessionData[courName.id]['total'] %}
-                                {% endif %}
-                            {% endfor %}
-                            {% set grandTotal = grandTotal + courTotal %}
-                            {{ courTotal }}
-                        </td>
-                    {% endfor %}
-                </tr>
-                <tr>
-                    <td>Sommes</td>
-                    <td colspan="{{ courSerieBilletNames|length }}">{{ grandTotal }}</td>
+                    <td colspan="4"></td>
+                    <td>{{ firstTotal }}</td>
+                    <td>{{ catATotal }}</td>
+                    <td>{{ catBTotal }}</td>
+                    <td>{{ catCTotal }}</td>
+                    <td>{{ catDTotal }}</td>
+                    <td>{{ firstTotal+catATotal+catBTotal+catCTotal+catDTotal }}</td>
                 </tr>
                 </tfoot>
             </table>
@@ -130,81 +105,56 @@
             <table class="table">
                 <thead>
                 <tr>
-                    <th scope="col">Session</th>
-                    {% for courName in courCommandeNames %}
-                        <th scope="col">
-                            {{ courName.nom }}
-                            <table class="table">
-                                <thead>
-                                <tr>
-                                    <th scope="col">cat_a</th>
-                                    <th scope="col">cat_b</th>
-                                    <th scope="col">cat_c</th>
-                                    <th scope="col">cat_d</th>
-                                    <th scope="col">Total</th>
-                                </tr>
-                                </thead>
-                            </table>
-                        </th>
-                    {% endfor %}
+                    <th scope="col">Code Session</th>
+                    <th scope="col">Designation</th>
+                    <th scope="col">Date</th>
+                    <th scope="col">Heure</th>
+                    <th scope="col">Ville</th>
+                    <th scope="col">First</th>
+                    <th scope="col">Cat A</th>
+                    <th scope="col">Cat B</th>
+                    <th scope="col">Cat C</th>
+                    <th scope="col">Cat D</th>
+                    <th scope="col">Total</th>
                 </tr>
                 </thead>
                 <tbody>
+                {% set firstTotal = 0 %}
+                {% set catATotal = 0 %}
+                {% set catBTotal = 0 %}
+                {% set catCTotal = 0 %}
+                {% set catDTotal = 0 %}
                 {% for sessionId, sessionData in processedDataSerieCommande %}
                     <tr>
-                        <td>{{ sessionId }}</td>
-                        {% for courName in courCommandeNames %}
-                            <td>
-                                {% if courName.id in sessionData|keys %}
-                                    <table class="table">
-                                        <tbody>
-                                        <tr>
-                                            <td style="font-weight: bold;">{{ sessionData[courName.id]['cat_a'] }}</td>
-                                            <td style="font-weight: bold;">{{ sessionData[courName.id]['cat_b'] }}</td>
-                                            <td style="font-weight: bold;">{{ sessionData[courName.id]['cat_c'] }}</td>
-                                            <td style="font-weight: bold;">{{ sessionData[courName.id]['cat_d'] }}</td>
-                                            <td style="font-weight: bold;">{{ sessionData[courName.id]['total'] }}</td>
-                                        </tr>
-                                        </tbody>
-                                    </table>
-                                {% else %}
-                                    <table class="table">
-                                        <tbody>
-                                        <tr>
-                                            <td>0</td>
-                                            <td>0</td>
-                                            <td>0</td>
-                                            <td>0</td>
-                                            <td>0</td>
-                                        </tr>
-                                        </tbody>
-                                    </table>
-                                {% endif %}
-                            </td>
-                        {% endfor %}
+                        <td scope="col">{{ sessionData.data.codeSession }}</td>
+                        <td scope="col">{{ sessionData.data.designationSession }}</td>
+                        <td scope="col">{{ sessionData.data.date|date('d/m/Y') }}</td>
+                        <td scope="col">{{ sessionData.data.heure_start|date('HH:MM') ~ ' - ' ~ sessionData.data.heure_end|date('HH:MM') }}</td>
+                        <td scope="col">{{ sessionData.data.courName }}</td>
+                        <td style="font-weight: bold;">{{ sessionData['first'] }}</td>
+                        <td style="font-weight: bold;">{{ sessionData['cat_a'] }}</td>
+                        <td style="font-weight: bold;">{{ sessionData['cat_b'] }}</td>
+                        <td style="font-weight: bold;">{{ sessionData['cat_c'] }}</td>
+                        <td style="font-weight: bold;">{{ sessionData['cat_d'] }}</td>
+                        <td style="font-weight: bold;">{{ sessionData['total'] }}</td>
                     </tr>
+                    {% set firstTotal = firstTotal + sessionData['first'] %}
+                    {% set catATotal = catATotal + sessionData['cat_a'] %}
+                    {% set catBTotal = catBTotal + sessionData['cat_b'] %}
+                    {% set catCTotal = catCTotal + sessionData['cat_c'] %}
+                    {% set catDTotal = catDTotal + sessionData['cat_d'] %}
                 {% endfor %}
                 </tbody>
                 <tfoot>
-                {% set grandTotal = 0 %}
                 <tr>
                     <td>Totaux</td>
-                    {% for courName in courCommandeNames %}
-                        <td>
-                            {% set courTotal = 0 %}
-                            {% for sessionData in processedDataSerieCommande %}
-                                {% if courName.id in sessionData|keys %}
-                                    {% set courTotal = courTotal + sessionData[courName.id]['total'] %}
-                                {% endif %}
-                            {% endfor %}
-                            {% set grandTotal = grandTotal + courTotal %}
-                            {{ courTotal }}
-                        </td>
-                    {% endfor %}
-                </tr>
-                <tr>
-                    <td>Sommes</td>
-                    <td colspan="{{ courCommandeNames|length }}">{{ grandTotal }}</td>
+                    <td colspan="4"></td>
+                    <td>{{ firstTotal }}</td>
+                    <td>{{ catATotal }}</td>
+                    <td>{{ catBTotal }}</td>
+                    <td>{{ catCTotal }}</td>
+                    <td>{{ catDTotal }}</td>
+                    <td>{{ firstTotal+catATotal+catBTotal+catCTotal+catDTotal }}</td>
                 </tr>
                 </tfoot>
             </table>
@@ -219,81 +169,56 @@
             <table class="table">
                 <thead>
                 <tr>
-                    <th scope="col">Session</th>
-                    {% for courName in courSerieBilletNames %}
-                        <th scope="col">
-                            {{ courName.nom }}
-                            <table class="table">
-                                <thead>
-                                <tr>
-                                    <th scope="col">cat_a</th>
-                                    <th scope="col">cat_b</th>
-                                    <th scope="col">cat_c</th>
-                                    <th scope="col">cat_d</th>
-                                    <th scope="col">Total</th>
-                                </tr>
-                                </thead>
-                            </table>
-                        </th>
-                    {% endfor %}
+                    <th scope="col">Code Session</th>
+                    <th scope="col">Designation</th>
+                    <th scope="col">Date</th>
+                    <th scope="col">Heure</th>
+                    <th scope="col">Ville</th>
+                    <th scope="col">First</th>
+                    <th scope="col">Cat A</th>
+                    <th scope="col">Cat B</th>
+                    <th scope="col">Cat C</th>
+                    <th scope="col">Cat D</th>
+                    <th scope="col">Total</th>
                 </tr>
                 </thead>
                 <tbody>
+                {% set firstTotal = 0 %}
+                {% set catATotal = 0 %}
+                {% set catBTotal = 0 %}
+                {% set catCTotal = 0 %}
+                {% set catDTotal = 0 %}
                 {% for sessionId, sessionData in soldes %}
                     <tr>
-                        <td>{{ sessionId }}</td>
-                        {% for courName in courSerieBilletNames %}
-                            <td>
-                                {% if courName.id in sessionData|keys %}
-                                    <table class="table">
-                                        <tbody>
-                                        <tr>
-                                            <td style="font-weight: bold;">{{ sessionData[courName.id]['cat_a'] }}</td>
-                                            <td style="font-weight: bold;">{{ sessionData[courName.id]['cat_b'] }}</td>
-                                            <td style="font-weight: bold;">{{ sessionData[courName.id]['cat_c'] }}</td>
-                                            <td style="font-weight: bold;">{{ sessionData[courName.id]['cat_d'] }}</td>
-                                            <td style="font-weight: bold;">{{ sessionData[courName.id]['total'] }}</td>
-                                        </tr>
-                                        </tbody>
-                                    </table>
-                                {% else %}
-                                    <table class="table">
-                                        <tbody>
-                                        <tr>
-                                            <td>0</td>
-                                            <td>0</td>
-                                            <td>0</td>
-                                            <td>0</td>
-                                            <td>0</td>
-                                        </tr>
-                                        </tbody>
-                                    </table>
-                                {% endif %}
-                            </td>
-                        {% endfor %}
+                        <td scope="col">{{ sessionData.data.codeSession }}</td>
+                        <td scope="col">{{ sessionData.data.designationSession }}</td>
+                        <td scope="col">{{ sessionData.data.date|date('d/m/Y') }}</td>
+                        <td scope="col">{{ sessionData.data.heure_start|date('HH:MM') ~ ' - ' ~ sessionData.data.heure_end|date('HH:MM') }}</td>
+                        <td scope="col">{{ sessionData.data.courName }}</td>
+                        <td style="font-weight: bold;">{{ sessionData['first'] }}</td>
+                        <td style="font-weight: bold;">{{ sessionData['cat_a'] }}</td>
+                        <td style="font-weight: bold;">{{ sessionData['cat_b'] }}</td>
+                        <td style="font-weight: bold;">{{ sessionData['cat_c'] }}</td>
+                        <td style="font-weight: bold;">{{ sessionData['cat_d'] }}</td>
+                        <td style="font-weight: bold;">{{ sessionData['total'] }}</td>
                     </tr>
+                    {% set firstTotal = firstTotal + sessionData['first'] %}
+                    {% set catATotal = catATotal + sessionData['cat_a'] %}
+                    {% set catBTotal = catBTotal + sessionData['cat_b'] %}
+                    {% set catCTotal = catCTotal + sessionData['cat_c'] %}
+                    {% set catDTotal = catDTotal + sessionData['cat_d'] %}
                 {% endfor %}
                 </tbody>
                 <tfoot>
-                {% set grandTotal = 0 %}
                 <tr>
                     <td>Totaux</td>
-                    {% for courName in courSerieBilletNames %}
-                        <td>
-                            {% set courTotal = 0 %}
-                            {% for sessionData in soldes %}
-                                {% if courName.id in sessionData|keys %}
-                                    {% set courTotal = courTotal + sessionData[courName.id]['total'] %}
-                                {% endif %}
-                            {% endfor %}
-                            {% set grandTotal = grandTotal + courTotal %}
-                            {{ courTotal }}
-                        </td>
-                    {% endfor %}
-                </tr>
-                <tr>
-                    <td>Sommes</td>
-                    <td colspan="{{ courSerieBilletNames|length }}">{{ grandTotal }}</td>
+                    <td colspan="4"></td>
+                    <td>{{ firstTotal }}</td>
+                    <td>{{ catATotal }}</td>
+                    <td>{{ catBTotal }}</td>
+                    <td>{{ catCTotal }}</td>
+                    <td>{{ catDTotal }}</td>
+                    <td>{{ firstTotal+catATotal+catBTotal+catCTotal+catDTotal }}</td>
                 </tr>
                 </tfoot>
             </table>

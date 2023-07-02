@@ -94,16 +94,6 @@ class DashboardController extends AbstractDashboardController
                 $cours[] = $cour_id;
             }
         }
-        $courSerieBilletNames = $this->getDoctrine()->getRepository(Cour::class)->findAllNames($cours);
-
-        $cours = [];
-        foreach ($processedDataCommandes as $sessions) {
-            foreach ($sessions as $cour_id => $session) {
-                $cours[] = $cour_id;
-            }
-        }
-        $courCommandeNames = $this->getDoctrine()->getRepository(Cour::class)->findAllNames($cours);
-
         $soldes = $billetService->getSolde($processedDataSerieBillet, $processedDataCommandes);
 
         return $this->render('admin/dashboard.html.twig', [
@@ -111,8 +101,6 @@ class DashboardController extends AbstractDashboardController
             'processedDataSerieBillet' => $processedDataSerieBillet,
             'processedDataSerieCommande' => $processedDataCommandes,
             'soldes' => $soldes,
-            'courSerieBilletNames' => $courSerieBilletNames,
-            'courCommandeNames' => $courCommandeNames,
         ]);
     }
 

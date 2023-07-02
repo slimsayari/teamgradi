@@ -130,4 +130,13 @@ class Spectateur
 
         return $this;
     }
+
+    public function __clone(): void
+    {
+        if ($this->id) {
+            $this->id = null;
+            $this->event = null;
+            $this->attribution = null;
+        }
+    }
 }

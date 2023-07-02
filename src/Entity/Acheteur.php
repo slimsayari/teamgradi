@@ -42,6 +42,9 @@ class Acheteur
     private ?Qualite $qualite = null;
 
     #[ORM\ManyToOne]
+    private ?Broker $broker = null;
+
+    #[ORM\ManyToOne]
     private ?Paiement $paiement = null;
 
     #[ORM\ManyToOne]
@@ -296,6 +299,18 @@ class Acheteur
     public function setQualite(?Qualite $qualite): self
     {
         $this->qualite = $qualite;
+
+        return $this;
+    }
+
+    public function getBroker(): ?Broker
+    {
+        return $this->broker;
+    }
+
+    public function setBroker(?Broker $broker): self
+    {
+        $this->broker = $broker;
 
         return $this;
     }

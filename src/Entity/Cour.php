@@ -68,7 +68,7 @@ class Cour
     {
         if (!$this->serieBillets->contains($serieBillet)) {
             $this->serieBillets->add($serieBillet);
-            $serieBillet->setSession($this);
+            $serieBillet->setCour($this);
         }
 
         return $this;
@@ -78,12 +78,21 @@ class Cour
     {
         if ($this->serieBillets->removeElement($serieBillet)) {
             // set the owning side to null (unless already changed)
-            if ($serieBillet->getSession() === $this) {
-                $serieBillet->setSession(null);
+            if ($serieBillet->getCour() === $this) {
+                $serieBillet->setCour(null);
             }
         }
 
         return $this;
+    }
+
+    public function __clone(): void
+    {
+        if ($this->id) {
+            $this->id = null;
+            $this->event = null;
+            $this->serieBillets = new ArrayCollection();
+        }
     }
 
 }
