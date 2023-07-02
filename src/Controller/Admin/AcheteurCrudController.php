@@ -5,16 +5,19 @@ namespace App\Controller\Admin;
 use App\Entity\Acheteur;
 use App\Entity\Billet;
 use App\Entity\Category;
+use App\Entity\Couleur;
 use App\Entity\Cour;
 use App\Entity\Paiement;
 use App\Entity\Qualite;
 use App\Entity\SerieBillet;
 use App\Entity\Session;
 use App\Entity\User;
+use App\Filter\Event\EventFilteredEntityFilter;
 use App\Form\SerieBilletFormType;
-use App\Repository\AcheteurRepository;
-use App\Repository\AttributionRepository;
+use App\Repository\SerieBilletRepository;
+use App\Services\FilterFactory;
 use Doctrine\ORM\EntityManagerInterface;
+use Doctrine\ORM\EntityRepository;
 use Doctrine\ORM\QueryBuilder;
 use EasyCorp\Bundle\EasyAdminBundle\Collection\FieldCollection;
 use EasyCorp\Bundle\EasyAdminBundle\Collection\FilterCollection;
@@ -55,7 +58,14 @@ use Symfony\Component\Security\Core\Exception\InvalidCsrfTokenException;
 
 class AcheteurCrudController extends AbstractCrudController
 {
-    public function acheteurSaisie(Request $request, AttributionRepository $attributionRepository): Response
+    private $filterFactory;
+
+    public function __construct(FilterFactory $filterFactory)
+    {
+        $this->filterFactory = $filterFactory;
+    }
+
+    public function acheteurSaisie(Request $request, SerieBilletRepository $serieBilletRepository): Response
     {
         $request = $this->get('request_stack')->getCurrentRequest();
         $eventId = $request->cookies->get('current_event_id');
@@ -63,27 +73,51 @@ class AcheteurCrudController extends AbstractCrudController
         $form = $this->createFormBuilder()
             ->add('Match', EntityType::class, [
                 'class' => Session::class,
+                'query_builder' => function (EntityRepository $er) use ($eventId) {
+                    return $er->createQueryBuilder('a')
+                        ->where('a.event = :currentEventId')
+                        ->setParameter('currentEventId', $eventId)
+                        ->orderBy('a.codeSession', 'ASC');
+                },
                 'choice_label' => 'codeSession',
                 'required' => false
             ])
             ->add('Cour', EntityType::class, [
                 'class' => Cour::class,
+                'query_builder' => function (EntityRepository $er) use ($eventId) {
+                    return $er->createQueryBuilder('a')
+                        ->where('a.event = :currentEventId')
+                        ->setParameter('currentEventId', $eventId)
+                        ->orderBy('a.nom', 'ASC');
+                },
                 'choice_label' => 'nom',
                 'required' => false
             ])
             ->add('Categorie', EntityType::class, [
                 'class' => Category::class,
+                'query_builder' => function (EntityRepository $er) use ($eventId) {
+                    return $er->createQueryBuilder('a')
+                        ->where('a.event = :currentEventId')
+                        ->setParameter('currentEventId', $eventId)
+                        ->orderBy('a.nom', 'ASC');
+                },
                 'choice_label' => 'nom',
                 'required' => false,
             ])
             ->add('Qualite', EntityType::class, [
                 'class' => Qualite::class,
+                'query_builder' => function (EntityRepository $er) use ($eventId) {
+                    return $er->createQueryBuilder('a')
+                        ->where('a.event = :currentEventId')
+                        ->setParameter('currentEventId', $eventId)
+                        ->orderBy('a.nom', 'ASC');
+                },
                 'choice_label' => 'nom',
                 'required' => false
             ])
             ->add('Acheteur', EntityType::class, [
                 'class' => Acheteur::class,
-                'query_builder' => function (AcheteurRepository $er) use ($eventId) {
+                'query_builder' => function (EntityRepository $er) use ($eventId) {
                     return $er->createQueryBuilder('a')
                         ->where('a.event = :currentEventId')
                         ->setParameter('currentEventId', $eventId)
@@ -93,6 +127,12 @@ class AcheteurCrudController extends AbstractCrudController
             ])
             ->add('Paiement', EntityType::class, [
                 'class' => Paiement::class,
+                'query_builder' => function (EntityRepository $er) use ($eventId) {
+                    return $er->createQueryBuilder('a')
+                        ->where('a.event = :currentEventId')
+                        ->setParameter('currentEventId', $eventId)
+                        ->orderBy('a.nom', 'ASC');
+                },
                 'required' => false
             ])
             ->add('User', EntityType::class, [
@@ -120,11 +160,11 @@ class AcheteurCrudController extends AbstractCrudController
 
         }
 
-        $attributions = $attributionRepository->findFiltered($data);
+        $series = $serieBilletRepository->findFiltered($data);
 
-        return $this->render('admin/acheteur/saisie.html.twig', [
+        return $this->render('admin/Acheteur/saisie.html.twig', [
             'filterForm' => $form->createView(),
-            'attributions' => $attributions,
+            'series' => $series,
         ]);
     }
 
@@ -298,16 +338,21 @@ class AcheteurCrudController extends AbstractCrudController
 
     public function configureFilters(Filters $filters): Filters
     {
+        $request = $this->get('request_stack')->getCurrentRequest();
+        $eventId = $request->cookies->get('current_event_id');
         return $filters
             ->add(TextFilter::new('prenom', 'Prénom'))
             ->add(TextFilter::new('nom', 'Nom'))
-            ->add(EntityFilter::new('couleur', 'Couleur'))
-            ->add(EntityFilter::new('qualite', 'Qualité'))
-            ->add(EntityFilter::new('paiement', 'Mode de paiement'));
+            ->add(EventFilteredEntityFilter::new('couleur', Couleur::class, $eventId, 'Couleur'))
+            ->add(EventFilteredEntityFilter::new('qualite', Qualite::class, $eventId, 'Qualité'))
+            ->add(EventFilteredEntityFilter::new('paiement', Paiement::class, $eventId, 'Mode de paiement'));
     }
 
     public function configureFields(string $pageName): iterable
     {
+        $request = $this->get('request_stack')->getCurrentRequest();
+        $eventId = $request->cookies->get('current_event_id');
+
         if ($pageName == Crud::PAGE_INDEX) {
             yield FormField::addTab('Information acheteur');
             yield TextField::new('prenom', 'Prénom')->setTemplatePath('admin/field/edit_link.html.twig');
@@ -320,13 +365,44 @@ class AcheteurCrudController extends AbstractCrudController
             yield TextareaField::new('note', 'Note');
         } else {
             yield FormField::addTab('Information acheteur');
-            yield AssociationField::new('qualite', 'Qualité');
+            yield AssociationField::new('qualite', 'Qualité')->setFormTypeOptions([
+                'query_builder' => function (EntityRepository $er) use ($eventId) {
+                    return $er->createQueryBuilder('a')
+                        ->where('a.event = :currentEventId')
+                        ->setParameter('currentEventId', $eventId);
+                },
+            ]);
+            yield AssociationField::new('broker', 'Broker')->setFormTypeOptions([
+                'query_builder' => function (EntityRepository $er) use ($eventId) {
+                    return $er->createQueryBuilder('a')
+                        ->where('a.event = :currentEventId')
+                        ->setParameter('currentEventId', $eventId);
+                },
+            ]);
             yield TextField::new('prenom', 'Prénom');
             yield TextField::new('nom', 'Nom');
             yield TextareaField::new('note', 'Note');
-            yield AssociationField::new('couleur');
-            yield AssociationField::new('modePaiement');
-            yield AssociationField::new('paiement');
+            yield AssociationField::new('couleur')->setFormTypeOptions([
+                'query_builder' => function (EntityRepository $er) use ($eventId) {
+                    return $er->createQueryBuilder('a')
+                        ->where('a.event = :currentEventId')
+                        ->setParameter('currentEventId', $eventId);
+                },
+            ]);
+            yield AssociationField::new('modePaiement')->setFormTypeOptions([
+                'query_builder' => function (EntityRepository $er) use ($eventId) {
+                    return $er->createQueryBuilder('a')
+                        ->where('a.event = :currentEventId')
+                        ->setParameter('currentEventId', $eventId);
+                },
+            ]);
+            yield AssociationField::new('paiement')->setFormTypeOptions([
+                'query_builder' => function (EntityRepository $er) use ($eventId) {
+                    return $er->createQueryBuilder('a')
+                        ->where('a.event = :currentEventId')
+                        ->setParameter('currentEventId', $eventId);
+                },
+            ]);
             yield TextField::new('noteCb', 'Note Carte Bancaire');
             yield TextField::new('gererPar');
             yield FormField::addTab('Identifiants');

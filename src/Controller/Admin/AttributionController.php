@@ -11,6 +11,7 @@ use App\Entity\Cour;
 use App\Entity\Session;
 use App\Entity\Spectateur;
 use App\Entity\Tribune;
+use Doctrine\ORM\EntityRepository;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Crud;
 use EasyCorp\Bundle\EasyAdminBundle\Controller\AbstractCrudController;
 use EasyCorp\Bundle\EasyAdminBundle\Context\AdminContext;
@@ -85,25 +86,52 @@ class AttributionController extends AbstractCrudController
 
     private function createFilterForm(): FormInterface
     {
+        $request = $this->get('request_stack')->getCurrentRequest();
+        $eventId = $request->cookies->get('current_event_id');
+
         $form = $this->createFormBuilder(null, ['csrf_protection' => false])
             ->setMethod('GET')
             ->add('Match', EntityType::class, [
                 'class' => Session::class,
+                'query_builder' => function (EntityRepository $er) use ($eventId) {
+                    return $er->createQueryBuilder('a')
+                        ->where('a.event = :currentEventId')
+                        ->setParameter('currentEventId', $eventId)
+                        ->orderBy('a.codeSession', 'ASC');
+                },
                 'choice_label' => 'codeSession',
                 'required' => false,
             ])
             ->add('Cour', EntityType::class, [
                 'class' => Cour::class,
+                'query_builder' => function (EntityRepository $er) use ($eventId) {
+                    return $er->createQueryBuilder('a')
+                        ->where('a.event = :currentEventId')
+                        ->setParameter('currentEventId', $eventId)
+                        ->orderBy('a.nom', 'ASC');
+                },
                 'choice_label' => 'nom',
                 'required' => false,
             ])
             ->add('Tribune', EntityType::class, [
                 'class' => Tribune::class,
+                'query_builder' => function (EntityRepository $er) use ($eventId) {
+                    return $er->createQueryBuilder('a')
+                        ->where('a.event = :currentEventId')
+                        ->setParameter('currentEventId', $eventId)
+                        ->orderBy('a.nom', 'ASC');
+                },
                 'choice_label' => 'nom',
                 'required' => false,
             ])
             ->add('Categorie', EntityType::class, [
                 'class' => Category::class,
+                'query_builder' => function (EntityRepository $er) use ($eventId) {
+                    return $er->createQueryBuilder('a')
+                        ->where('a.event = :currentEventId')
+                        ->setParameter('currentEventId', $eventId)
+                        ->orderBy('a.nom', 'ASC');
+                },
                 'choice_label' => 'nom',
                 'required' => false,
             ])

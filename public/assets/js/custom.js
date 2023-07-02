@@ -1,4 +1,18 @@
 $(function (){
+    if($('#Acheteur_qualite option:selected').text() == 'Brokers') {
+        $('#brocker_acheteur').show();
+    } else {
+        $('#brocker_acheteur').hide();
+    }
+
+    $('#Acheteur_qualite').on('change', function(){
+        if($('#Acheteur_qualite option:selected').text() == 'Brokers') {
+            $('#brocker_acheteur').show();
+        } else {
+            $('#brocker_acheteur').hide();
+        }
+    });
+
     $( "a#dropdownMenuLink" ).click(function() {
         $( "header.header-top .dropdown-menu" ).slideToggle();
     });

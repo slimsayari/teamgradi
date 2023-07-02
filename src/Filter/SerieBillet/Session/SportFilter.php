@@ -2,9 +2,11 @@
 
 namespace App\Filter\SerieBillet\Session;
 
+use App\Entity\Sport;
 use App\Form\SportType;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\DBAL\Types\Type;
+use Doctrine\ORM\EntityRepository;
 use Doctrine\ORM\Mapping\MappingException;
 use Doctrine\ORM\QueryBuilder;
 use EasyCorp\Bundle\EasyAdminBundle\Contracts\Filter\FilterInterface;
@@ -12,6 +14,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Dto\EntityDto;
 use EasyCorp\Bundle\EasyAdminBundle\Dto\FieldDto;
 use EasyCorp\Bundle\EasyAdminBundle\Dto\FilterDataDto;
 use EasyCorp\Bundle\EasyAdminBundle\Filter\FilterTrait;
+use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Uid\Ulid;
 use Symfony\Component\Uid\Uuid;
 
@@ -19,15 +22,20 @@ class SportFilter implements FilterInterface
 {
     use FilterTrait;
 
-    public static function new(string $propertyName, $label = null): self
+    public static function new(string $propertyName, int $eventId, $label = null): self
     {
-        return (new self())
-            ->setFilterFqcn(__CLASS__)
+        $filter = (new self())
             ->setProperty($propertyName)
             ->setLabel($label)
-            ->setFormType(SportType::class)
-            ->setFormTypeOption('translation_domain', 'EasyAdminBundle')
-            ;
+            ->setFormType(EntityType::class)
+            ->setFormTypeOption('class', Sport::class)
+            ->setFormTypeOption('query_builder', function (EntityRepository $er) use($eventId) {
+                return $er->createQueryBuilder('a')
+                    ->where('a.event = :currentEventId')
+                    ->setParameter('currentEventId', $eventId);
+            });
+
+        return $filter;
     }
 
     public function canSelectMultiple(bool $selectMultiple = true): self
@@ -44,9 +52,9 @@ class SportFilter implements FilterInterface
 
         if ('sportFilter' === $filterDataDto->getProperty()) {
             $queryBuilder
-                ->join(sprintf('%s.session', $alias), 's')
-                ->join('s.design', 'd')
-                ->andWhere('d.id = :value')
+                ->join(sprintf('%s.session', $alias), 'ss')
+                ->join('ss.design', 'dd')
+                ->andWhere('dd.id = :value')
                 ->setParameter('value', $value);
         }
     }

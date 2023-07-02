@@ -85,7 +85,7 @@ class CommandeRepository extends ServiceEntityRepository
     {
         $qb = $this->createQueryBuilder('sb');
 
-        $qb->select('s.codeSession', 'sb.nbr', 'cat.nom as categorie', 's.id as session_id', 'c.id as cour_id')
+        $qb->select('s.codeSession', 's.designationSession', 's.date', 's.heure_start', 's.heure_end', 'sb.nbr', 'cat.nom as categorie', 's.id as session_id', 'c.id as cour_id', 'c.nom AS courName')
             ->join('sb.session', 's')
             ->join('s.cour', 'c')
             ->join('sb.category', 'cat');

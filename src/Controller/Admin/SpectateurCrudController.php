@@ -46,8 +46,7 @@ class SpectateurCrudController extends AbstractCrudController
         $eventId = $request->cookies->get('current_event_id');
 
         if ($eventId) {
-            $qb->join('entity.commande', 'c');
-            $qb->andWhere('c.event = :eventId')
+            $qb->andWhere('entity.event = :eventId')
                 ->setParameter('eventId', $eventId);
         }
 

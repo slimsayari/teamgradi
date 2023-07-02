@@ -7,7 +7,12 @@ use App\Entity\Broker;
 use App\Entity\Commande;
 use App\Form\BrokerType;
 use App\Form\CommandeEditFormType;
+use Doctrine\ORM\QueryBuilder;
+use EasyCorp\Bundle\EasyAdminBundle\Collection\FieldCollection;
+use EasyCorp\Bundle\EasyAdminBundle\Collection\FilterCollection;
 use EasyCorp\Bundle\EasyAdminBundle\Controller\AbstractCrudController;
+use EasyCorp\Bundle\EasyAdminBundle\Dto\EntityDto;
+use EasyCorp\Bundle\EasyAdminBundle\Dto\SearchDto;
 use EasyCorp\Bundle\EasyAdminBundle\Field\TextField;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -35,6 +40,22 @@ class BrokerCrudController extends AbstractCrudController
             $entityManager->flush();
         }
         return $this->redirect($request->headers->get('referer'));
+    }
+
+    public function createIndexQueryBuilder(SearchDto $searchDto, EntityDto $entityDto, FieldCollection $fields, FilterCollection $filters): QueryBuilder
+    {
+        $qb = parent::createIndexQueryBuilder($searchDto, $entityDto, $fields, $filters);
+
+        // get the 'event_id' from cookies
+        $request = $this->get('request_stack')->getCurrentRequest();
+        $eventId = $request->cookies->get('current_event_id');
+
+        if ($eventId) {
+            $qb->andWhere('entity.event = :eventId')
+                ->setParameter('eventId', $eventId);
+        }
+
+        return $qb;
     }
 
     public static function getEntityFqcn(): string

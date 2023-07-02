@@ -5,7 +5,12 @@ namespace App\Controller\Admin;
 use App\Entity\Attribution;
 use App\Entity\Client;
 use App\Entity\Commande;
+use App\Entity\Couleur;
+use App\Entity\Cour;
+use App\Entity\ModePaiement;
 use App\Entity\Spectateur;
+use App\Entity\Statut;
+use App\Filter\Event\EventFilteredEntityFilter;
 use App\Form\CommandeFormType;
 use EasyCorp\Bundle\EasyAdminBundle\Collection\FieldCollection;
 use EasyCorp\Bundle\EasyAdminBundle\Collection\FilterCollection;
@@ -183,12 +188,14 @@ class ClientCrudController extends AbstractCrudController
 
     public function configureFilters(Filters $filters): Filters
     {
+        $request = $this->get('request_stack')->getCurrentRequest();
+        $eventId = $request->cookies->get('current_event_id');
         return $filters
             ->add(TextFilter::new('prenom', 'Prénom'))
             ->add(TextFilter::new('nom', 'Nom'))
-            ->add(EntityFilter::new('couleur', 'Couleur'))
-            ->add(EntityFilter::new('statut', 'Statut'))
-            ->add(EntityFilter::new('modePaiement', 'Mode de paiement'));
+            ->add(EventFilteredEntityFilter::new('couleur', Couleur::class, $eventId, 'Couleur'))
+            ->add(EventFilteredEntityFilter::new('statut', Statut::class, $eventId, 'Statut'))
+            ->add(EventFilteredEntityFilter::new('modePaiement', ModePaiement::class, $eventId, 'Mode de paiement'));
     }
 
     public function configureFields(string $pageName): iterable
