@@ -15,14 +15,30 @@ class Cour
     #[ORM\Column]
     private ?int $id = null;
 
+    #[ORM\ManyToOne]
+    private ?Events $event = null;
+
     #[ORM\Column(length: 50)]
     private ?string $nom = null;
 
     #[ORM\OneToMany(mappedBy: 'session', targetEntity: SerieBillet::class, cascade: ['persist'])]
     private Collection $serieBillets;
+
     public function getId(): ?int
     {
         return $this->id;
+    }
+
+    public function getEvent(): ?Events
+    {
+        return $this->event;
+    }
+
+    public function setEvent(?Events $event): self
+    {
+        $this->event = $event;
+
+        return $this;
     }
 
     public function getNom(): ?string
@@ -52,7 +68,7 @@ class Cour
     {
         if (!$this->serieBillets->contains($serieBillet)) {
             $this->serieBillets->add($serieBillet);
-            $serieBillet->setSession($this);
+            $serieBillet->setCour($this);
         }
 
         return $this;
@@ -62,12 +78,21 @@ class Cour
     {
         if ($this->serieBillets->removeElement($serieBillet)) {
             // set the owning side to null (unless already changed)
-            if ($serieBillet->getSession() === $this) {
-                $serieBillet->setSession(null);
+            if ($serieBillet->getCour() === $this) {
+                $serieBillet->setCour(null);
             }
         }
 
         return $this;
+    }
+
+    public function __clone(): void
+    {
+        if ($this->id) {
+            $this->id = null;
+            $this->event = null;
+            $this->serieBillets = new ArrayCollection();
+        }
     }
 
 }

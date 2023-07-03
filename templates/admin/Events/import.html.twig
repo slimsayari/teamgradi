@@ -23,6 +23,110 @@
             </div>
         </div>
 
+        <div class="card-body">
+            <div class="mb-3">
+                <h2 class="h2">Importer les broker d'un événement vers un autre</h2>
+                {{ form_row(form.sourceBrokerEvent) }}
+                {{ form_row(form.destinationBrokerEvent) }}
+            </div>
+        </div>
+
+        <div class="card-body">
+            <div class="mb-3">
+                <h2 class="h2">Importer les catégories d'un événement vers un autre</h2>
+                {{ form_row(form.sourceCategoryEvent) }}
+                {{ form_row(form.destinationCategoryEvent) }}
+            </div>
+        </div>
+
+        <div class="card-body">
+            <div class="mb-3">
+                <h2 class="h2">Importer les couleurs d'un événement vers un autre</h2>
+                {{ form_row(form.sourceCouleurEvent) }}
+                {{ form_row(form.destinationCouleurEvent) }}
+            </div>
+        </div>
+
+        <div class="card-body">
+            <div class="mb-3">
+                <h2 class="h2">Importer les courts d'un événement vers un autre</h2>
+                {{ form_row(form.sourceCourEvent) }}
+                {{ form_row(form.destinationCourEvent) }}
+            </div>
+        </div>
+
+        <div class="card-body">
+            <div class="mb-3">
+                <h2 class="h2">Importer les modes de paiements d'un événement vers un autre</h2>
+                {{ form_row(form.sourceModePaiementEvent) }}
+                {{ form_row(form.destinationModePaiementEvent) }}
+            </div>
+        </div>
+
+        <div class="card-body">
+            <div class="mb-3">
+                <h2 class="h2">Importer les paiements d'un événement vers un autre</h2>
+                {{ form_row(form.sourcePaiementEvent) }}
+                {{ form_row(form.destinationPaiementEvent) }}
+            </div>
+        </div>
+
+        <div class="card-body">
+            <div class="mb-3">
+                <h2 class="h2">Importer les qualités d'un événement vers un autre</h2>
+                {{ form_row(form.sourceQualiteEvent) }}
+                {{ form_row(form.destinationQualiteEvent) }}
+            </div>
+        </div>
+
+        <div class="card-body">
+            <div class="mb-3">
+                <h2 class="h2">Importer les regions d'un événement vers un autre</h2>
+                {{ form_row(form.sourceRegionEvent) }}
+                {{ form_row(form.destinationRegionEvent) }}
+            </div>
+        </div>
+
+        <div class="card-body">
+            <div class="mb-3">
+                <h2 class="h2">Importer les spectateurs d'un événement vers un autre</h2>
+                {{ form_row(form.sourceSpectateurEvent) }}
+                {{ form_row(form.destinationSpectateurEvent) }}
+            </div>
+        </div>
+
+        <div class="card-body">
+            <div class="mb-3">
+                <h2 class="h2">Importer les sports d'un événement vers un autre</h2>
+                {{ form_row(form.sourceSportEvent) }}
+                {{ form_row(form.destinationSportEvent) }}
+            </div>
+        </div>
+
+        <div class="card-body">
+            <div class="mb-3">
+                <h2 class="h2">Importer les statuts d'un événement vers un autre</h2>
+                {{ form_row(form.sourceStatutEvent) }}
+                {{ form_row(form.destinationStatutEvent) }}
+            </div>
+        </div>
+
+        <div class="card-body">
+            <div class="mb-3">
+                <h2 class="h2">Importer les tribunes d'un événement vers un autre</h2>
+                {{ form_row(form.sourceTribuneEvent) }}
+                {{ form_row(form.destinationTribuneEvent) }}
+            </div>
+        </div>
+
+        <div class="card-body">
+            <div class="mb-3">
+                <h2 class="h2">Importer les types prepayes d'un événement vers un autre</h2>
+                {{ form_row(form.sourceTypePrepayeEvent) }}
+                {{ form_row(form.destinationTypePrepayeEvent) }}
+            </div>
+        </div>
+
         <button type="submit" class="btn btn-primary">Importer</button>
         {{ form_end(form) }}
     </div>

@@ -2,10 +2,16 @@
 
 namespace App\Controller\Admin;
 
+use App\Entity\Acheteur;
 use App\Entity\Attribution;
+use App\Entity\Category;
+use App\Entity\Client;
 use App\Entity\Commande;
+use App\Entity\Cour;
 use App\Entity\Events;
+use App\Entity\Session;
 use App\Entity\Spectateur;
+use App\Filter\Event\EventFilteredEntityFilter;
 use App\Filter\SerieBillet\Session\SessionDateFilter;
 use App\Filter\SerieBillet\Session\SportFilter;
 use App\Form\CommandeEditFormType;
@@ -115,13 +121,15 @@ class CommandeCrudController extends AbstractCrudController
 
     public function configureFilters(Filters $filters): Filters
     {
+        $request = $this->get('request_stack')->getCurrentRequest();
+        $eventId = $request->cookies->get('current_event_id');
         return $filters
-            ->add(EntityFilter::new('client', 'Client'))
+            ->add(EventFilteredEntityFilter::new('client', Client::class, $eventId, 'Client'))
             ->add(SessionDateFilter::new('sessionDateFilter', 'Date'))
-            ->add(SportFilter::new('sportFilter', 'Sport'))
-            ->add(EntityFilter::new('cour', 'Stade'))
-            ->add(EntityFilter::new('category', 'Catégorie'))
-            ->add(EntityFilter::new('session', 'Code liste'))
+            ->add(SportFilter::new('sportFilter', $eventId, 'Sport'))
+            ->add(EventFilteredEntityFilter::new('cour', Cour::class, $eventId, 'Stade'))
+            ->add(EventFilteredEntityFilter::new('category', Category::class, $eventId, 'Catégorie'))
+            ->add(EventFilteredEntityFilter::new('session', Session::class, $eventId, 'Code liste'))
             ;
     }
 

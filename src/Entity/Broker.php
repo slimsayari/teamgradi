@@ -3,6 +3,7 @@
 namespace App\Entity;
 
 use App\Repository\BrokerRepository;
+use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: BrokerRepository::class)]
@@ -12,6 +13,9 @@ class Broker
     #[ORM\GeneratedValue]
     #[ORM\Column]
     private ?int $id = null;
+
+    #[ORM\ManyToOne]
+    private ?Events $event = null;
 
     #[ORM\Column(length: 50)]
     private ?string $nom = null;
@@ -38,12 +42,24 @@ class Broker
     private ?string $prenomBroker = null;
 
     #[ORM\OneToOne(cascade: ['persist', 'remove'])]
-    #[ORM\JoinColumn(nullable: false)]
+    #[ORM\JoinColumn(nullable: true)]
     private ?Billet $billet = null;
 
     public function getId(): ?int
     {
         return $this->id;
+    }
+
+    public function getEvent(): ?Events
+    {
+        return $this->event;
+    }
+
+    public function setEvent(?Events $event): self
+    {
+        $this->event = $event;
+
+        return $this;
     }
 
     public function getNom(): ?string
@@ -152,5 +168,20 @@ class Broker
         $this->billet = $billet;
 
         return $this;
+    }
+
+    public function __clone(): void
+    {
+        if ($this->id) {
+            $this->id = null;
+            $this->event = null;
+            $this->billet = null;
+        }
+    }
+
+    public function __toString(): string
+    {
+        // TODO: Implement __toString() method.
+        return $this->getNom().' '.$this->getPrenom();
     }
 }

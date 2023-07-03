@@ -2,6 +2,7 @@
 
 namespace App\Repository;
 
+use App\Entity\Commande;
 use App\Entity\SerieBillet;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
@@ -46,20 +47,20 @@ class SerieBilletRepository extends ServiceEntityRepository
         // Ajouter les conditions de filtrage si les filtres sont définis
         if (isset($filters['acheteur'])) {
             $queryBuilder->innerJoin('b.acheteur', 'a')
-                ->andWhere('a.id ' . $filters['acheteur']['comparison'] . ' :value')
-                ->setParameter('value', $filters['acheteur']['value']);
+                ->andWhere('a.id = :value')
+                ->setParameter('value', $filters['acheteur']);
         }
 
         if (isset($filters['session'])) {
             $queryBuilder->innerJoin('b.session', 's');
             $queryBuilder->andWhere('s.id = :value')
-                ->setParameter('value', $filters['session']['value']);
+                ->setParameter('value', $filters['session']);
         }
 
         if (isset($filters['cour'])) {
             $queryBuilder->innerJoin('b.cour', 'c');
-            $queryBuilder->andWhere('c.id ' . $filters['cour']['comparison'] . ' :cour')
-                ->setParameter('cour', $filters['cour']['value']);
+            $queryBuilder->andWhere('c.id = :cour')
+                ->setParameter('cour', $filters['cour']);
         }
 
         if (isset($filters['sportFilter'])) {
@@ -68,21 +69,21 @@ class SerieBilletRepository extends ServiceEntityRepository
             }
             $queryBuilder->innerJoin('s.design', 'd')
                 ->andWhere('d.id = :value')
-                ->setParameter('value', $filters['sportFilter']['sport']);
+                ->setParameter('value', $filters['sportFilter']);
         }
 
         if (isset($filters['sessionDateFilter'])) {
             if (!isset($filters['session'])) {
                 $queryBuilder->innerJoin('b.session', 's');
             }
-            $queryBuilder->andWhere('s.date ' . $filters['sessionDateFilter']['comparison'] . ' :value')
-                ->setParameter('value', $filters['sessionDateFilter']['value']);
+            $queryBuilder->andWhere('s.date = :value')
+                ->setParameter('value', $filters['sessionDateFilter']);
         }
 
         if (isset($filters['category'])) {
             $queryBuilder->innerJoin('b.category', 'cat');
-            $queryBuilder->andWhere('cat.id ' . $filters['category']['comparison'] . ' :category')
-                ->setParameter('category', $filters['category']['value']);
+            $queryBuilder->andWhere('cat.id = :category')
+                ->setParameter('category', $filters['category']);
         }
 
         $queryBuilder->select('SUM((b.tarif )+b.commision) as total');
@@ -98,20 +99,20 @@ class SerieBilletRepository extends ServiceEntityRepository
         // Ajouter les conditions de filtrage si les filtres sont définis
         if (isset($filters['acheteur'])) {
             $queryBuilder->innerJoin('b.acheteur', 'a')
-                ->andWhere('a.id ' . $filters['acheteur']['comparison'] . ' :value')
-                ->setParameter('value', $filters['acheteur']['value']);
+                ->andWhere('a.id = :value')
+                ->setParameter('value', $filters['acheteur']);
         }
 
         if (isset($filters['session'])) {
             $queryBuilder->innerJoin('b.session', 's');
             $queryBuilder->andWhere('s.id = :value')
-                ->setParameter('value', $filters['session']['value']);
+                ->setParameter('value', $filters['session']);
         }
 
         if (isset($filters['cour'])) {
             $queryBuilder->innerJoin('b.cour', 'c');
-            $queryBuilder->andWhere('c.id ' . $filters['cour']['comparison'] . ' :cour')
-                ->setParameter('cour', $filters['cour']['value']);
+            $queryBuilder->andWhere('c.id =:cour')
+                ->setParameter('cour', $filters['cour']);
         }
 
         if (isset($filters['sportFilter'])) {
@@ -120,21 +121,21 @@ class SerieBilletRepository extends ServiceEntityRepository
             }
             $queryBuilder->innerJoin('s.design', 'd')
                 ->andWhere('d.id = :value')
-                ->setParameter('value', $filters['sportFilter']['sport']);
+                ->setParameter('value', $filters['sportFilter']);
         }
 
         if (isset($filters['sessionDateFilter'])) {
             if (!isset($filters['session'])) {
                 $queryBuilder->innerJoin('b.session', 's');
             }
-            $queryBuilder->andWhere('s.date ' . $filters['sessionDateFilter']['comparison'] . ' :value')
-                ->setParameter('value', $filters['sessionDateFilter']['value']);
+            $queryBuilder->andWhere('s.date = :value')
+                ->setParameter('value', $filters['sessionDateFilter']);
         }
 
         if (isset($filters['category'])) {
             $queryBuilder->innerJoin('b.category', 'cat');
-            $queryBuilder->andWhere('cat.id ' . $filters['category']['comparison'] . ' :category')
-                ->setParameter('category', $filters['category']['value']);
+            $queryBuilder->andWhere('cat.id = :category')
+                ->setParameter('category', $filters['category']);
         }
 
         $queryBuilder->select('SUM(b.nbr) as total');
@@ -146,7 +147,7 @@ class SerieBilletRepository extends ServiceEntityRepository
     {
         $qb = $this->createQueryBuilder('sb');
 
-        $qb->select('s.codeSession', 'sb.nbr', 'cat.nom as categorie', 's.id as session_id', 'c.id as cour_id')
+        $qb->select('s.codeSession', 's.designationSession', 's.date', 's.heure_start', 's.heure_end', 'sb.nbr', 'cat.nom as categorie', 's.id as session_id', 'c.id as cour_id', 'c.nom AS courName')
             ->join('sb.session', 's')
             ->join('s.cour', 'c')
             ->join('sb.category', 'cat');
@@ -190,6 +191,62 @@ class SerieBilletRepository extends ServiceEntityRepository
 
         return $qb->getQuery()
             ->getResult();
+    }
+
+    public function findFiltered(array $filters): array
+    {
+        $qb = $this->createQueryBuilder('sb');
+        $qb->innerJoin('sb.session', 's')->addSelect('s');
+        $qb->innerJoin('sb.acheteur', 'a')->addSelect('a');
+        $qb->where('s.event = :eventId')->setParameter('eventId', $filters['event']);
+
+        if (isset($filters['Match'])) {
+            $qb->andWhere('s.id = :match')
+                ->setParameter('match', $filters['Match']);
+        }
+
+        if (isset($filters['Cour'])) {
+            $qb->andWhere('s.cour = :cour')
+                ->setParameter('cour', $filters['Cour']);
+        }
+
+        if (isset($filters['Categorie'])) {
+            $qb->andWhere('sb.category = :categorie')
+                ->setParameter('categorie', $filters['Categorie']);
+        }
+
+        if (isset($filters['Qualite'])) {
+            $qb->andWhere('a.qualite = :qualite')
+                ->setParameter('qualite', $filters['Qualite']);
+        }
+
+        if (isset($filters['Acheteur'])) {
+            $qb->andWhere('a.id = :acheteur')
+                ->setParameter('acheteur', $filters['Acheteur']->getId());
+        }
+
+        if (isset($filters['Paiement'])) {
+            $qb->andWhere('a.paiement = :paiement')
+                ->setParameter('paiement', $filters['Paiement']);
+        }
+
+        if (isset($filters['User'])) {
+            $qb->andWhere('LOWER(a.gererPar) LIKE :nom OR LOWER(a.gererPar) LIKE :prenom')
+                ->setParameter('nom', '%' . strtolower($filters['User']->getNom()) . '%')
+                ->setParameter('prenom', '%' . strtolower($filters['User']->getPrenom()) . '%');
+        }
+
+        /*if (isset($filters['statutBillet']) && $filters['statutBillet'] == 'Activer') {
+            $qb->andWhere('c.statut != :statut')
+                ->setParameter('statut', Commande::COMMANDE_STATUS_DESACTIVER);
+        }
+
+        if (isset($filters['statutBillet']) && $filters['statutBillet'] == 'Desactiver') {
+            $qb->andWhere('c.statut = :statut')
+                ->setParameter('statut', Commande::COMMANDE_STATUS_DESACTIVER);
+        }*/
+
+        return $qb->getQuery()->getResult();
     }
 
     public function getDashboard()

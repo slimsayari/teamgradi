@@ -61,7 +61,9 @@ class SessionImportService
                     }
                     $start = $end = null;
                     $hours = explode("\n", trim($timeString, '"""'));
-                    if (count($hours) === 2) {
+                    if (count($hours) === 1 && $hours[0] != "") {
+                        $start = \DateTime::createFromFormat('H\hi', $hours[0]);
+                    } elseif (count($hours) === 2) {
                         $start = \DateTime::createFromFormat('H\hi', $hours[0]);
                         $end = \DateTime::createFromFormat('H\hi', $hours[1]);
                     } elseif(strpos($timeString, '   ') !== false) {
