@@ -20,7 +20,7 @@ class CourCrudController extends AbstractCrudController
     public function configureCrud(Crud $crud): Crud
     {
         return $crud
-    
+            ->setPaginatorPageSize(10000)
             ->setPageTitle('index', 'Lieu')
             ->setPageTitle('new', 'Create Lieu')
             ->setEntityLabelInSingular('Lieu');

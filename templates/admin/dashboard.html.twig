@@ -46,20 +46,17 @@
                     <th scope="col">Date</th>
                     <th scope="col">Heure</th>
                     <th scope="col">Ville</th>
-                    <th scope="col">First</th>
-                    <th scope="col">Cat A</th>
-                    <th scope="col">Cat B</th>
-                    <th scope="col">Cat C</th>
-                    <th scope="col">Cat D</th>
+                    {% for key, category in categories %}
+                        <td style="font-weight: bold;">{{ category }}</td>
+                    {% endfor %}
                     <th scope="col">Total</th>
                 </tr>
                 </thead>
                 <tbody>
-                {% set firstTotal = 0 %}
-                {% set catATotal = 0 %}
-                {% set catBTotal = 0 %}
-                {% set catCTotal = 0 %}
-                {% set catDTotal = 0 %}
+                {% set cats = [] %}
+                {% for key, category in categories %}
+                    {% set cats = cats|merge({ (key): 0 }) %}
+                {% endfor %}
                 {% for sessionId, sessionData in processedDataSerieBillet %}
                     <tr>
                         <td scope="col">{{ sessionData.data.codeSession }}</td>
@@ -67,30 +64,26 @@
                         <td scope="col">{{ sessionData.data.date|date('d/m/Y') }}</td>
                         <td scope="col">{{ sessionData.data.heure_start|date('H:i') ~ ' - ' ~ sessionData.data.heure_end|date('H:i') }}</td>
                         <td scope="col">{{ sessionData.data.courName }}</td>
-                        <td style="font-weight: bold;">{{ sessionData['first'] }}</td>
-                        <td style="font-weight: bold;">{{ sessionData['cat_a'] }}</td>
-                        <td style="font-weight: bold;">{{ sessionData['cat_b'] }}</td>
-                        <td style="font-weight: bold;">{{ sessionData['cat_c'] }}</td>
-                        <td style="font-weight: bold;">{{ sessionData['cat_d'] }}</td>
+                        {% for key, category in categories %}
+                        <td style="font-weight: bold;">{{ sessionData[key] }}</td>
+                        {% endfor %}
                         <td style="font-weight: bold;">{{ sessionData['total'] }}</td>
                     </tr>
-                    {% set firstTotal = firstTotal + sessionData['first'] %}
-                    {% set catATotal = catATotal + sessionData['cat_a'] %}
-                    {% set catBTotal = catBTotal + sessionData['cat_b'] %}
-                    {% set catCTotal = catCTotal + sessionData['cat_c'] %}
-                    {% set catDTotal = catDTotal + sessionData['cat_d'] %}
+                    {% for key, category in categories %}
+                        {% set cats = cats|merge({ (key): (cats[key] + sessionData[key]) }) %}
+                    {% endfor %}
                 {% endfor %}
                 </tbody>
                 <tfoot>
                 <tr>
                     <td>Totaux</td>
                     <td colspan="4"></td>
-                    <td>{{ firstTotal }}</td>
-                    <td>{{ catATotal }}</td>
-                    <td>{{ catBTotal }}</td>
-                    <td>{{ catCTotal }}</td>
-                    <td>{{ catDTotal }}</td>
-                    <td>{{ firstTotal+catATotal+catBTotal+catCTotal+catDTotal }}</td>
+                    {% set somme = 0 %}
+                    {% for key, category in categories %}
+                        <td>{{ cats[key] }}</td>
+                        {% set somme = somme + cats[key] %}
+                    {% endfor %}
+                    <td>{{ somme }}</td>
                 </tr>
                 </tfoot>
             </table>
@@ -110,20 +103,17 @@
                     <th scope="col">Date</th>
                     <th scope="col">Heure</th>
                     <th scope="col">Ville</th>
-                    <th scope="col">First</th>
-                    <th scope="col">Cat A</th>
-                    <th scope="col">Cat B</th>
-                    <th scope="col">Cat C</th>
-                    <th scope="col">Cat D</th>
+                    {% for key, category in categories %}
+                        <td style="font-weight: bold;">{{ category }}</td>
+                    {% endfor %}
                     <th scope="col">Total</th>
                 </tr>
                 </thead>
                 <tbody>
-                {% set firstTotal = 0 %}
-                {% set catATotal = 0 %}
-                {% set catBTotal = 0 %}
-                {% set catCTotal = 0 %}
-                {% set catDTotal = 0 %}
+                {% set cats = [] %}
+                {% for key, category in categories %}
+                    {% set cats = cats|merge({ (key): 0 }) %}
+                {% endfor %}
                 {% for sessionId, sessionData in processedDataSerieCommande %}
                     <tr>
                         <td scope="col">{{ sessionData.data.codeSession }}</td>
@@ -131,30 +121,26 @@
                         <td scope="col">{{ sessionData.data.date|date('d/m/Y') }}</td>
                         <td scope="col">{{ sessionData.data.heure_start|date('HH:MM') ~ ' - ' ~ sessionData.data.heure_end|date('HH:MM') }}</td>
                         <td scope="col">{{ sessionData.data.courName }}</td>
-                        <td style="font-weight: bold;">{{ sessionData['first'] }}</td>
-                        <td style="font-weight: bold;">{{ sessionData['cat_a'] }}</td>
-                        <td style="font-weight: bold;">{{ sessionData['cat_b'] }}</td>
-                        <td style="font-weight: bold;">{{ sessionData['cat_c'] }}</td>
-                        <td style="font-weight: bold;">{{ sessionData['cat_d'] }}</td>
+                        {% for key, category in categories %}
+                            <td style="font-weight: bold;">{{ sessionData[key] }}</td>
+                        {% endfor %}
                         <td style="font-weight: bold;">{{ sessionData['total'] }}</td>
                     </tr>
-                    {% set firstTotal = firstTotal + sessionData['first'] %}
-                    {% set catATotal = catATotal + sessionData['cat_a'] %}
-                    {% set catBTotal = catBTotal + sessionData['cat_b'] %}
-                    {% set catCTotal = catCTotal + sessionData['cat_c'] %}
-                    {% set catDTotal = catDTotal + sessionData['cat_d'] %}
+                    {% for key, category in categories %}
+                        {% set cats = cats|merge({ (key): (cats[key] + sessionData[key]) }) %}
+                    {% endfor %}
                 {% endfor %}
                 </tbody>
                 <tfoot>
                 <tr>
                     <td>Totaux</td>
                     <td colspan="4"></td>
-                    <td>{{ firstTotal }}</td>
-                    <td>{{ catATotal }}</td>
-                    <td>{{ catBTotal }}</td>
-                    <td>{{ catCTotal }}</td>
-                    <td>{{ catDTotal }}</td>
-                    <td>{{ firstTotal+catATotal+catBTotal+catCTotal+catDTotal }}</td>
+                    {% set somme = 0 %}
+                    {% for key, category in categories %}
+                        <td>{{ cats[key] }}</td>
+                        {% set somme = somme + cats[key] %}
+                    {% endfor %}
+                    <td>{{ somme }}</td>
                 </tr>
                 </tfoot>
             </table>
@@ -174,20 +160,17 @@
                     <th scope="col">Date</th>
                     <th scope="col">Heure</th>
                     <th scope="col">Ville</th>
-                    <th scope="col">First</th>
-                    <th scope="col">Cat A</th>
-                    <th scope="col">Cat B</th>
-                    <th scope="col">Cat C</th>
-                    <th scope="col">Cat D</th>
+                    {% for key, category in categories %}
+                        <td style="font-weight: bold;">{{ category }}</td>
+                    {% endfor %}
                     <th scope="col">Total</th>
                 </tr>
                 </thead>
                 <tbody>
-                {% set firstTotal = 0 %}
-                {% set catATotal = 0 %}
-                {% set catBTotal = 0 %}
-                {% set catCTotal = 0 %}
-                {% set catDTotal = 0 %}
+                {% set cats = [] %}
+                {% for key, category in categories %}
+                    {% set cats = cats|merge({ (key): 0 }) %}
+                {% endfor %}
                 {% for sessionId, sessionData in soldes %}
                     <tr>
                         <td scope="col">{{ sessionData.data.codeSession }}</td>
@@ -195,30 +178,26 @@
                         <td scope="col">{{ sessionData.data.date|date('d/m/Y') }}</td>
                         <td scope="col">{{ sessionData.data.heure_start|date('HH:MM') ~ ' - ' ~ sessionData.data.heure_end|date('HH:MM') }}</td>
                         <td scope="col">{{ sessionData.data.courName }}</td>
-                        <td style="font-weight: bold;">{{ sessionData['first'] }}</td>
-                        <td style="font-weight: bold;">{{ sessionData['cat_a'] }}</td>
-                        <td style="font-weight: bold;">{{ sessionData['cat_b'] }}</td>
-                        <td style="font-weight: bold;">{{ sessionData['cat_c'] }}</td>
-                        <td style="font-weight: bold;">{{ sessionData['cat_d'] }}</td>
+                        {% for key, category in categories %}
+                            <td style="font-weight: bold;">{{ sessionData[key] }}</td>
+                        {% endfor %}
                         <td style="font-weight: bold;">{{ sessionData['total'] }}</td>
                     </tr>
-                    {% set firstTotal = firstTotal + sessionData['first'] %}
-                    {% set catATotal = catATotal + sessionData['cat_a'] %}
-                    {% set catBTotal = catBTotal + sessionData['cat_b'] %}
-                    {% set catCTotal = catCTotal + sessionData['cat_c'] %}
-                    {% set catDTotal = catDTotal + sessionData['cat_d'] %}
+                    {% for key, category in categories %}
+                        {% set cats = cats|merge({ (key): (cats[key] + sessionData[key]) }) %}
+                    {% endfor %}
                 {% endfor %}
                 </tbody>
                 <tfoot>
                 <tr>
                     <td>Totaux</td>
                     <td colspan="4"></td>
-                    <td>{{ firstTotal }}</td>
-                    <td>{{ catATotal }}</td>
-                    <td>{{ catBTotal }}</td>
-                    <td>{{ catCTotal }}</td>
-                    <td>{{ catDTotal }}</td>
-                    <td>{{ firstTotal+catATotal+catBTotal+catCTotal+catDTotal }}</td>
+                    {% set somme = 0 %}
+                    {% for key, category in categories %}
+                        <td>{{ cats[key] }}</td>
+                        {% set somme = somme + cats[key] %}
+                    {% endfor %}
+                    <td>{{ somme }}</td>
                 </tr>
                 </tfoot>
             </table>

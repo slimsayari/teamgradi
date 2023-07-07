@@ -43,12 +43,12 @@ class Attribution
         return $this->billet;
     }
 
-    public function setBillet(Billet $billet): self
+    public function setBillet(?Billet $billet): self
     {
         $this->billet = $billet;
 
         // set the owning side of the relation if necessary
-        if ($billet->getAttribution() !== $this) {
+        if (!is_null($billet) && $billet->getAttribution() !== $this) {
             $billet->setAttribution($this);
         }
 

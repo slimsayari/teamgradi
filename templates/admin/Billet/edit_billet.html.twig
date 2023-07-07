@@ -25,13 +25,13 @@
                                     <div class="form-widget">{% if billet.isPapier %}Billet Papier{% else %}Billet Electronique{% endif %}</div>
                                 </div>
                             </div>
-                            {{ form_row(edit_form.session, {'attr': {'readonly': true, 'class': 'form-control dispabled'}}) }}
-                            {{ form_row(edit_form.cour, {'attr': {'readonly': true, 'class': 'form-control dispabled'}}) }}
-                            {{ form_row(edit_form.category, {'attr': {'readonly': true, 'class': 'form-control dispabled'}}) }}
-                            {{ form_row(edit_form.tribune, {'attr': {'readonly': true, 'class': 'form-control dispabled'}}) }}
-                            {{ form_row(edit_form.escalier, {'attr': {'readonly': true, 'class': 'form-control dispabled'}}) }}
-                            {{ form_row(edit_form.rang, {'attr': {'readonly': true, 'class': 'form-control dispabled'}}) }}
-                            {{ form_row(edit_form.place, {'attr': {'readonly': true, 'class': 'form-control dispabled'}}) }}
+                            {{ form_row(edit_form.session, {'attr': {'class': 'form-control '}}) }}
+                            {{ form_row(edit_form.cour, {'attr': {'class': 'form-control '}}) }}
+                            {{ form_row(edit_form.category, {'attr': {'class': 'form-control '}}) }}
+                            {{ form_row(edit_form.tribune, {'attr': {'class': 'form-control '}}) }}
+                            {{ form_row(edit_form.escalier, {'attr': {'class': 'form-control '}}) }}
+                            {{ form_row(edit_form.rang, {'attr': {'class': 'form-control '}}) }}
+                            {{ form_row(edit_form.place, {'attr': {'class': 'form-control '}}) }}
                             <div class="">
                                 <div class=" form-group"><label class="form-control-label" for="idcommande">Statut du
                                         billet</label>
@@ -80,14 +80,12 @@
                                         <thead>
                                         <th>Client</th>
                                         <th>Macth</th>
-                                        <th>Cour</th>
+                                        <th>Stade</th>
                                         <th>Catégorie</th>
                                         <th>Quantité</th>
                                         <th>Groupement</th>
-                                        <th>Noms</th>
                                         <th>Prix</th>
                                         <th>Statut</th>
-                                        <th>Stock</th>
                                         <th>Note</th>
                                         <th></th>
                                         </thead>
@@ -99,10 +97,8 @@
                                             <td>{{ commande.category.nom }}</td>
                                             <td>{{ commande.nbr }}</td>
                                             <td>{{ commande.groupement }}</td>
-                                            <td></td>
                                             <td>{{ commande.getPrixUnitaire() }}</td>
                                             <td>{{ commande.statut }}</td>
-                                            <td></td>
                                             <td>{{ commande.note }}</td>
                                             <td>
                                                 <a href="{{ path('admin') ~ '?crudAction=editCommande&crudControllerFqcn=' ~ 'App\\Controller\\Admin\\CommandeCrudController'|url_encode~'&entityId='~commande.id }}"><i

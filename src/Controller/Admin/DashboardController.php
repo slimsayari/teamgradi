@@ -4,12 +4,14 @@ namespace App\Controller\Admin;
 
 use App\Entity\Acheteur;
 use App\Entity\Broker;
+use App\Entity\Category;
 use App\Entity\Client;
 use App\Entity\Cour;
 use App\Entity\Events;
 use App\Entity\Gestionnaire;
 use App\Entity\SerieBillet;
 use App\Entity\Session;
+use App\Repository\CategoryRepository;
 use App\Repository\SessionRepository;
 use App\Services\BilletService;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Dashboard;
@@ -48,13 +50,15 @@ class DashboardController extends AbstractDashboardController
                 'choice_label' => 'nom',
                 'required' => false
             ])
-            ->add('categorie', ChoiceType::class, [
-                'choices' => [
-                    'Cat-A' => 'Cat-A',
-                    'Cat-B' => 'Cat-B',
-                    'Cat-C' => 'Cat-C',
-                    'Cat-D' => 'Cat-D'
-                ],
+            ->add('categorie', EntityType::class, [
+                'class' => Category::class,
+                'query_builder' => function (CategoryRepository $er) use ($eventId) {
+                    return $er->createQueryBuilder('a')
+                        ->where('a.event = :currentEventId')
+                        ->setParameter('currentEventId', $eventId)
+                        ->orderBy('a.nom', 'ASC');
+                },
+                'choice_label' => 'nom',
                 'required' => false
             ])
             ->add('dateFrom', DateType::class, [
@@ -80,12 +84,12 @@ class DashboardController extends AbstractDashboardController
         if ($form->isSubmitted() && $form->isValid()) {
             $data = $form->getData();
             $data['event'] = $eventId;
-            $processedDataSerieBillet = $billetService->getProcessedData('serieBillet', $data);
-            $processedDataCommandes = $billetService->getProcessedData('commande', $data);
+            $processedDataSerieBillet = $billetService->getProcessedData('serieBillet', $data, $eventId);
+            $processedDataCommandes = $billetService->getProcessedData('commande', $data, $eventId);
         } else {
             $data['event'] = $eventId;
-            $processedDataSerieBillet = $billetService->getProcessedData('serieBillet', $data);
-            $processedDataCommandes = $billetService->getProcessedData('commande', $data);
+            $processedDataSerieBillet = $billetService->getProcessedData('serieBillet', $data, $eventId);
+            $processedDataCommandes = $billetService->getProcessedData('commande', $data, $eventId);
         }
 
         $cours = [];
@@ -94,13 +98,14 @@ class DashboardController extends AbstractDashboardController
                 $cours[] = $cour_id;
             }
         }
-        $soldes = $billetService->getSolde($processedDataSerieBillet, $processedDataCommandes);
+        $soldes = $billetService->getSolde($processedDataSerieBillet, $processedDataCommandes, $eventId);
 
         return $this->render('admin/dashboard.html.twig', [
             'form' => $form->createView(),
             'processedDataSerieBillet' => $processedDataSerieBillet,
             'processedDataSerieCommande' => $processedDataCommandes,
             'soldes' => $soldes,
+            'categories' => $billetService->getCategories($eventId)
         ]);
     }
 

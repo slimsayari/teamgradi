@@ -12,6 +12,7 @@ use App\Filter\SerieBillet\Session\SessionDateFilter;
 use App\Filter\SerieBillet\Session\SportFilter;
 use App\Form\ImportExcelType;
 use App\Services\SessionImportService;
+use Doctrine\ORM\EntityRepository;
 use Doctrine\ORM\QueryBuilder;
 use EasyCorp\Bundle\EasyAdminBundle\Collection\FieldCollection;
 use EasyCorp\Bundle\EasyAdminBundle\Collection\FilterCollection;
@@ -20,6 +21,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Controller\AbstractCrudController;
 use EasyCorp\Bundle\EasyAdminBundle\Dto\EntityDto;
 use EasyCorp\Bundle\EasyAdminBundle\Dto\SearchDto;
 use EasyCorp\Bundle\EasyAdminBundle\Field\AssociationField;
+use EasyCorp\Bundle\EasyAdminBundle\Field\DateField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\TextField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\NumberField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\TextareaField;
@@ -38,6 +40,7 @@ class SessionCrudController extends AbstractCrudController
     public function configureCrud(Crud $crud): Crud
     {
         return $crud
+            ->setPaginatorPageSize(10000)
             ->setPageTitle('index', 'Matchs')
             ->setPageTitle('new', 'Create Match')
             ->setEntityLabelInSingular('Match');
@@ -103,6 +106,7 @@ class SessionCrudController extends AbstractCrudController
     {
         $request = $this->get('request_stack')->getCurrentRequest();
         $eventId = $request->cookies->get('current_event_id');
+
         return $filters
             ->add(EventFilteredEntityFilter::new('design', Sport::class, $eventId, 'Sport'))
             ->add(EventFilteredEntityFilter::new('cour', Cour::class, $eventId, 'Stade'))
@@ -118,8 +122,27 @@ class SessionCrudController extends AbstractCrudController
 
     public function configureFields(string $pageName): iterable
     {
-        yield AssociationField::new('design', 'Sport');
-        yield TextField::new('localizedDate', 'Date');
+        $request = $this->get('request_stack')->getCurrentRequest();
+        $eventId = $request->cookies->get('current_event_id');
+        yield AssociationField::new('design', 'Sport')->setFormTypeOptions([
+            'query_builder' => function (EntityRepository $er) use ($eventId) {
+                return $er->createQueryBuilder('a')
+                    ->where('a.event = :currentEventId')
+                    ->setParameter('currentEventId', $eventId);
+            },
+        ]);
+        if ($pageName == Crud::PAGE_INDEX) {
+            yield TextField::new('localizedDate', 'Date');
+        } else {
+            yield AssociationField::new('cour', 'Stade')->setFormTypeOptions([
+                'query_builder' => function (EntityRepository $er) use ($eventId) {
+                    return $er->createQueryBuilder('a')
+                        ->where('a.event = :currentEventId')
+                        ->setParameter('currentEventId', $eventId);
+                },
+            ]);
+            yield DateField::new('date', 'Date');
+        }
         yield TimeField::new('heure_start')->setColumns('col-md-3');
         yield TimeField::new('heure_end')->setColumns('col-md-3');
         yield TextareaField::new('description')->setColumns('col-md-12');

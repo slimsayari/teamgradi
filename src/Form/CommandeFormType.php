@@ -2,9 +2,11 @@
 
 namespace App\Form;
 
+use App\Entity\Category;
 use App\Entity\Commande;
 use App\Entity\Cour;
 use App\Entity\Session;
+use App\Repository\CategoryRepository;
 use App\Repository\CourRepository;
 use App\Repository\SessionRepository;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
@@ -52,14 +54,40 @@ class CommandeFormType extends AbstractType
                 'class' => Cour::class,
                 'choice_label' => 'nom',
                 'query_builder' => function (CourRepository $er) {
+                    // accéder au service request_stack et obtenir les cookies
+                    $request = $this->requestStack->getCurrentRequest();
+                    $cookies = $request->cookies;
+
+                    // obtenir l'id de l'événement actuel des cookies
+                    $currentEventId = $cookies->get('current_event_id');
+
                     return $er->createQueryBuilder('p')
+                        ->join('p.event', 'e')
+                        ->where('e.id = :currentEventId')
+                        ->setParameter('currentEventId', $currentEventId)
                         ->orderBy('p.nom', 'ASC');
                 },
                 'attr' => [
                     'class' => 'select2',
                 ]
             ])
-            ->add('category', null, [
+            ->add('category', EntityType::class, [
+                'class' => Category::class,
+                'choice_label' => 'nom',
+                'query_builder' => function (CategoryRepository $er) {
+                    // accéder au service request_stack et obtenir les cookies
+                    $request = $this->requestStack->getCurrentRequest();
+                    $cookies = $request->cookies;
+
+                    // obtenir l'id de l'événement actuel des cookies
+                    $currentEventId = $cookies->get('current_event_id');
+
+                    return $er->createQueryBuilder('p')
+                        ->join('p.event', 'e')
+                        ->where('e.id = :currentEventId')
+                        ->setParameter('currentEventId', $currentEventId)
+                        ->orderBy('p.nom', 'ASC');
+                },
                 'label' => 'Catégorie',
                 'attr' => [
                     'class' => 'select2',
