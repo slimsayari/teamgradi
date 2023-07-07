@@ -30,11 +30,12 @@ class SessionImportService
             $sportName = $worksheet->getTitle();
 
             // Recherche du sport, si non trouvé, on le crée
-            $sport = $this->entityManager->getRepository(Sport::class)->findOneBy(['name' => $sportName]);
+            $sport = $this->entityManager->getRepository(Sport::class)->findOneBy(['name' => $sportName, 'event' => $eventId]);
             if (!$sport) {
                 $sport = new Sport();
                 $sport->setName($sportName);
                 $this->entityManager->persist($sport);
+                $this->entityManager->flush();
             }
 
             // Pour chaque ligne de la feuille, crée une session
@@ -53,7 +54,6 @@ class SessionImportService
                     $session->setCodeSession($cells->current()->getValue()); $cells->next();
                     $excelDate = $cells->current()->getFormattedValue();
                     $date = \DateTime::createFromFormat('d/m/y', $excelDate);
-                    $date->modify('+1 day');
                     $session->setDate($date); $cells->next();
                     $timeString = $cells->current()->getValue();
                     if ($timeString instanceof \PhpOffice\PhpSpreadsheet\RichText\RichText) {
@@ -81,11 +81,12 @@ class SessionImportService
                     $session->setCatC($cells->current()->getValue()); $cells->next();
                     $session->setCatD($cells->current()->getValue()); $cells->next();
                     $courName = $cells->current()->getValue();
-                    $cour = $this->entityManager->getRepository(Cour::class)->findOneBy(['nom' => $courName]);
+                    $cour = $this->entityManager->getRepository(Cour::class)->findOneBy(['nom' => $courName, 'event' => $eventId]);
                     if (!$cour) {
                         $cour = new Cour();
                         $cour->setNom($courName);
                         $this->entityManager->persist($cour);
+                        $this->entityManager->flush();
                     }
                     $session->setCour($cour);
 

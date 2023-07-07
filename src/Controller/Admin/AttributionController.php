@@ -174,19 +174,12 @@ class AttributionController extends AbstractCrudController
 
         // Create a new Attribution for each selected Billet
         foreach ($billets as $billet) {
-
-            $spectateur = new Spectateur();
-            $spectateur->setCommande($commande)
-                ->setNom(' ')
-                ->setIsActive(true)
-                ->setDate(new \DateTime());
-            $em->persist($spectateur);
-
-            $attribution = new Attribution();
-            $attribution->setBillet($billet);
-            $attribution->setCommande($commande);
-            $attribution->setSpectateur($spectateur);
-            $em->persist($attribution);
+            /** @var Attribution $attribution */
+            $attribution = $commande->getToAttribute();
+            if(!is_null($attribution)) {
+                $attribution->setBillet($billet);
+                $attribution->setStatut(Commande::COMMANDE_STATUS_ATTRIBUER);
+            }
         }
 
         $action = new CommandeActions();
@@ -218,6 +211,7 @@ class AttributionController extends AbstractCrudController
         foreach ($attributions as $attribution) {
             if(isNull($commande)) $commande = $attribution->getCommande();
             $attribution->setStatut(Commande::COMMANDE_STATUS_NOT_DEFINED);
+            $attribution->setBillet(null);
         }
 
         $commande->setStatut(Commande::COMMANDE_STATUS_NOT_DEFINED);

@@ -3,6 +3,7 @@
 namespace App\Controller\Admin;
 
 use App\Entity\Setting;
+use EasyCorp\Bundle\EasyAdminBundle\Config\Crud;
 use EasyCorp\Bundle\EasyAdminBundle\Controller\AbstractCrudController;
 use EasyCorp\Bundle\EasyAdminBundle\Field\FormField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\TextField;
@@ -14,6 +15,12 @@ class SettingCrudController extends AbstractCrudController
     public static function getEntityFqcn(): string
     {
         return Setting::class;
+    }
+
+    public function configureCrud(Crud $crud): Crud
+    {
+        return $crud
+            ->setPaginatorPageSize(10000); // Set default page size here
     }
 
     public function configureFields(string $pageName): iterable

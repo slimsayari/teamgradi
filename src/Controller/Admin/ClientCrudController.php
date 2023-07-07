@@ -182,6 +182,7 @@ class ClientCrudController extends AbstractCrudController
     public function configureCrud(Crud $crud): Crud
     {
         return $crud
+            ->setPaginatorPageSize(10000)
             ->overrideTemplate('crud/edit', 'admin/Client/edit.html.twig')
             ->setDefaultSort(['nom' => 'ASC']);
     }
@@ -208,7 +209,7 @@ class ClientCrudController extends AbstractCrudController
                 ->formatValue(function ($value) {
                     return sprintf('<span style="display:inline-block; width:100px; height:20px; background-color:%s;"></span>', $value);
                 });
-            yield TextEditorField::new('note');
+            yield TextEditorField::new('note')->setTemplatePath('admin/Client/fields/note.html.twig');
         } else {
             yield FormField::addTab('Information client');
             yield TextField::new('prenom', 'Prénom');

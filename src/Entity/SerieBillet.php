@@ -66,7 +66,7 @@ class SerieBillet
     #[ORM\ManyToOne(targetEntity: Session::class, inversedBy: 'serieBillets')]
     private $session;
 
-    #[OneToMany(mappedBy: 'serieBillet', targetEntity: Billet::class)]
+    #[OneToMany(mappedBy: 'serieBillet', targetEntity: Billet::class, cascade: ['persist', 'remove'], orphanRemoval: true)]
     private Collection $billets;
 
     public function __construct()
@@ -302,5 +302,20 @@ class SerieBillet
     {
         setlocale(LC_ALL, 'fr_FR.utf8');
         return strftime('%A %d %B %Y', ($this->dateAchat) ? $this->dateAchat->getTimestamp() : time());
+    }
+
+    public function getEscalierNumber(): ?int
+    {
+        return (is_null($this->getEscalier())) ? null : intval(substr($this->getEscalier(), 2, 3));
+    }
+
+    public function getRangNumber(): ?int
+    {
+        return (is_null($this->getRang())) ? null : intval(substr($this->getRang(), 2, 3));
+    }
+
+    public function getPlaceNumber(): ?int
+    {
+        return (is_null($this->getPlace())) ? null : intval(substr($this->getPlace(), 2, 3));
     }
 }

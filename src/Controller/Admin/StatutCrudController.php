@@ -3,6 +3,7 @@
 namespace App\Controller\Admin;
 
 use App\Entity\Statut;
+use EasyCorp\Bundle\EasyAdminBundle\Config\Crud;
 use EasyCorp\Bundle\EasyAdminBundle\Controller\AbstractCrudController;
 use EasyCorp\Bundle\EasyAdminBundle\Field\TextField;
 use Doctrine\ORM\QueryBuilder;
@@ -32,6 +33,12 @@ class StatutCrudController extends AbstractCrudController
         }
 
         return $qb;
+    }
+
+    public function configureCrud(Crud $crud): Crud
+    {
+        return $crud
+            ->setPaginatorPageSize(10000); // Set default page size here
     }
 
     public function configureFields(string $pageName): iterable

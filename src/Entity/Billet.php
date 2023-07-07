@@ -23,7 +23,7 @@ class Billet
     #[ORM\OrderBy(["nom" => "ASC"])]
     private ?Cour $cour = null;
 
-    #[ORM\ManyToOne(targetEntity: SerieBillet::class, inversedBy: 'billets')]
+    #[ORM\ManyToOne(targetEntity: SerieBillet::class, cascade: ['persist', 'remove'], inversedBy: 'billets')]
     private ?SerieBillet $serieBillet = null;
 
     #[ORM\ManyToOne]

@@ -2,6 +2,8 @@
 
 namespace App\Services;
 
+use App\Entity\Category;
+use App\Repository\CategoryRepository;
 use App\Repository\CommandeRepository;
 use App\Repository\SerieBilletRepository;
 
@@ -9,11 +11,13 @@ class BilletService
 {
     private $serieBilletRepository;
     private $commandeRepository;
+    private $categoryRepository;
 
-    public function __construct(SerieBilletRepository $serieBilletRepository, CommandeRepository $commandeRepository)
+    public function __construct(SerieBilletRepository $serieBilletRepository, CommandeRepository $commandeRepository, CategoryRepository $categoryRepository)
     {
         $this->serieBilletRepository = $serieBilletRepository;
         $this->commandeRepository = $commandeRepository;
+        $this->categoryRepository = $categoryRepository;
     }
 
     public function getData(string $type = 'serieBillet', ?array $data = []): array
@@ -31,16 +35,20 @@ class BilletService
         return $data;
     }
 
-    public function getProcessedData(string $type = 'serieBillet', ?array $data = []): array
+    public function getProcessedData(string $type = 'serieBillet', ?array $data = [], int $eventId): array
     {
         $data = $this->getData($type, $data);
 
         $processedData = [];
         foreach ($data as $row) {
             $sessionId = $row['codeSession'];
-            $categorie = strtolower(str_replace('-', '_', $row['categorie']));
+            $categorie = $this->slugify($row['categorie']);
             if (!isset($processedData[$sessionId])) {
-                $processedData[$sessionId] = ['cat_a' => 0, 'cat_b' => 0, 'cat_c' => 0, 'cat_d' => 0, 'total' => 0, 'first' => 0];
+                /** @var Category $category */
+                foreach ($this->getCategories($eventId) as $key => $category) {
+                    $processedData[$sessionId][$key] = 0;
+                }
+                $processedData[$sessionId]['total'] = 0;
             }
             $processedData[$sessionId][$categorie] += $row['nbr'];
             $processedData[$sessionId]['total'] += $row['nbr'];
@@ -50,16 +58,16 @@ class BilletService
         return $processedData;
     }
 
-    public function getSolde(array $serieBilletData, array $commandeData): array
+    public function getSolde(array $serieBilletData, array $commandeData, int $eventId): array
     {
         $result = [];
         foreach ($serieBilletData as $sessionId => $billet) {
-            if (array_key_exists($sessionId, $commandeData)) {
-                $result[$sessionId]['first'] = $billet['first'] - $commandeData[$sessionId]['first'];
-                $result[$sessionId]['cat_a'] = $billet['cat_a'] - $commandeData[$sessionId]['cat_a'];
-                $result[$sessionId]['cat_b'] = $billet['cat_b'] - $commandeData[$sessionId]['cat_b'];
-                $result[$sessionId]['cat_c'] = $billet['cat_c'] - $commandeData[$sessionId]['cat_c'];
-                $result[$sessionId]['cat_d'] = $billet['cat_d'] - $commandeData[$sessionId]['cat_d'];
+            if (array_key_exists($sessionId, $commandeData))
+            {
+                /** @var Category $category */
+                foreach ($this->getCategories($eventId) as $key => $category) {
+                    $result[$sessionId][$key] = $billet[$key] - $commandeData[$sessionId][$key];
+                }
                 $result[$sessionId]['total'] = $billet['total'] - $commandeData[$sessionId]['total'];
                 $result[$sessionId]['data'] = $billet['data'];
             } else {
@@ -68,6 +76,42 @@ class BilletService
         }
 
         return $result;
+    }
+
+    public function getCategories($eventId): array
+    {
+        $categories = [];
+        foreach ($this->categoryRepository->findBy(['event' => $eventId]) as $category) {
+            $categories[$this->slugify($category->getNom())] = $category->getNom();
+        }
+        return $categories;
+    }
+
+    public function slugify($text, string $divider = '_')
+    {
+        // replace non letter or digits by divider
+        $text = preg_replace('~[^\pL\d]+~u', $divider, $text);
+
+        // transliterate
+        $text = iconv('utf-8', 'us-ascii//TRANSLIT', $text);
+
+        // remove unwanted characters
+        $text = preg_replace('~[^-\w]+~', '', $text);
+
+        // trim
+        $text = trim($text, $divider);
+
+        // remove duplicate divider
+        $text = preg_replace('~-+~', $divider, $text);
+
+        // lowercase
+        $text = strtolower($text);
+
+        if (empty($text)) {
+            return 'n-a';
+        }
+
+        return $text;
     }
 
 }

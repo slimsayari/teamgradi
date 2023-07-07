@@ -42,6 +42,12 @@ class TribuneCrudController extends AbstractCrudController
 
         return $qb;
     }
+
+    public function configureCrud(Crud $crud): Crud
+    {
+        return $crud
+            ->setPaginatorPageSize(10000); // Set default page size here
+    }
     
     public function configureFields(string $pageName): iterable
     {

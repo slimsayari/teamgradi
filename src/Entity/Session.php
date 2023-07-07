@@ -65,7 +65,7 @@ class Session
     #[ORM\Column(nullable: true)]
     private ?float $catD = null;
 
-    #[ORM\OneToMany(mappedBy: 'session', targetEntity: SerieBillet::class, cascade: ['persist'])]
+    #[ORM\OneToMany(mappedBy: 'session', targetEntity: SerieBillet::class, cascade: ['persist'], orphanRemoval: true)]
     private Collection $serieBillets;
 
     public function __construct()

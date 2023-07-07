@@ -8,8 +8,8 @@ use App\Entity\Broker;
 use App\Entity\Category;
 use App\Entity\Commande;
 use App\Entity\CommandeActions;
-use App\Entity\Couleur;
 use App\Entity\Cour;
+use App\Entity\SerieBillet;
 use App\Entity\Session;
 use App\Filter\Event\EventFilteredEntityFilter;
 use App\Filter\SerieBillet\Session\SessionDateFilter;
@@ -17,7 +17,8 @@ use App\Filter\SerieBillet\Session\SportFilter;
 use App\Form\BilletEditFormType;
 use App\Form\BilletEditNoteFormType;
 use App\Form\BrokerType;
-use App\Form\CommandeEditFormType;
+use Doctrine\ORM\EntityManagerInterface;
+use Doctrine\ORM\EntityRepository;
 use Doctrine\ORM\QueryBuilder;
 use EasyCorp\Bundle\EasyAdminBundle\Collection\FieldCollection;
 use EasyCorp\Bundle\EasyAdminBundle\Collection\FilterCollection;
@@ -31,10 +32,8 @@ use EasyCorp\Bundle\EasyAdminBundle\Field\TextareaField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\TextField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\NumberField;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Filters;
-use EasyCorp\Bundle\EasyAdminBundle\Filter\EntityFilter;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Crud;
 use Symfony\Component\HttpFoundation\File\Exception\FileException;
-use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\KernelInterface;
@@ -74,6 +73,7 @@ class BilletCrudController extends AbstractCrudController
                     );
                     $billet->setFile($newFilename);
                     $billet->getAttribution()->getCommande()->setStatut(Commande::COMMANDE_STATUS_EDITER);
+                    $billet->getAttribution()->setStatut(Commande::COMMANDE_STATUS_EDITER);
 
                     $action = new CommandeActions();
                     $action->setCommande($billet->getAttribution()->getCommande())
@@ -99,6 +99,30 @@ class BilletCrudController extends AbstractCrudController
             'brokerForm' => $brokerForm->createView(),
             'billetNoteForm' => $noteUpdateForm->createView(),
         ]);
+    }
+
+    public function persistEntity(EntityManagerInterface $entityManager, $entityInstance): void
+    {
+        // placed to service for custom specifiq random conditions
+        /** @var Billet $entityInstance */
+        $qty = 1;
+        $nbmax = 999 - $qty;
+        $randomEscalierNumber = random_int(100, $nbmax);
+        $randomEscalier = 'X-' . $randomEscalierNumber;
+        $randomRangNumber = random_int(100, $nbmax);
+        $randomRang = 'Y-' . $randomRangNumber;
+        $randomPlaceNumber = random_int(100, $nbmax);
+        $randomPlace = 'Z-' . $randomPlaceNumber;
+
+        $entityInstance->setSession($entityInstance->getSerieBillet()->getSession());
+
+        $entityInstance->setNbr(1);
+        $entityInstance->setEscalier($randomEscalier);
+        $entityInstance->setRang($randomRang);
+        $entityInstance->setPlace($randomPlace);
+
+        $entityManager->persist($entityInstance);
+        $entityManager->flush();
     }
 
     #[Route(path: '/admin/billet-note-update', name: 'billet_note_update', options: ['expose' => true])]
@@ -160,8 +184,17 @@ class BilletCrudController extends AbstractCrudController
         return $serie;
     }
 
+    public function configureCrud(Crud $crud): Crud
+    {
+        return $crud
+            ->setPaginatorPageSize(10000); // Set default page size here
+    }
+
     public function configureFields(string $pageName): iterable
     {
+        $request = $this->get('request_stack')->getCurrentRequest();
+        $eventId = $request->cookies->get('current_event_id');
+
         if ($pageName === Crud::PAGE_INDEX) {
             yield AssociationField::new('acheteur');
             yield DateField::new('session.date', 'Date')->setFormat('dd/MM/Y');
@@ -170,7 +203,6 @@ class BilletCrudController extends AbstractCrudController
             yield TextField::new('session.codeSession', 'Code');
             yield TextField::new('session.description', 'Match');
             yield TextField::new('category.nom', 'Catégorie');
-            yield NumberField::new('nbr', 'Quantité');
             yield TextField::new('tribune.nom', 'Tribune');
             yield TextField::new('escalier');
             yield TextField::new('rang');
@@ -178,13 +210,43 @@ class BilletCrudController extends AbstractCrudController
             yield NumberField::new('tarif');
         } else {
             yield AssociationField::new('acheteur');
-            yield AssociationField::new('serieBillet');
+            yield AssociationField::new('serieBillet')->setFormTypeOptions([
+                'query_builder' => function (EntityRepository $er) use ($eventId) {
+                    return $er->createQueryBuilder('a')
+                        ->join('a.session', 's')
+                        ->where('s.event = :currentEventId')
+                        ->setParameter('currentEventId', $eventId);
+                },
+            ]);
             yield BooleanField::new('papier', 'Billets papiers');
-            yield AssociationField::new('session', 'Match');
-            yield AssociationField::new('cour', 'Stade');
-            yield AssociationField::new('tribune');
-            yield AssociationField::new('category');
-            yield NumberField::new('nbr', 'Quantité');
+            yield AssociationField::new('session', 'Match')->setFormTypeOptions([
+                'query_builder' => function (EntityRepository $er) use ($eventId) {
+                    return $er->createQueryBuilder('a')
+                        ->where('a.event = :currentEventId')
+                        ->setParameter('currentEventId', $eventId);
+                },
+            ]);
+            yield AssociationField::new('cour', 'Stade')->setFormTypeOptions([
+                'query_builder' => function (EntityRepository $er) use ($eventId) {
+                    return $er->createQueryBuilder('a')
+                        ->where('a.event = :currentEventId')
+                        ->setParameter('currentEventId', $eventId);
+                },
+            ]);
+            yield AssociationField::new('tribune')->setFormTypeOptions([
+                'query_builder' => function (EntityRepository $er) use ($eventId) {
+                    return $er->createQueryBuilder('a')
+                        ->where('a.event = :currentEventId')
+                        ->setParameter('currentEventId', $eventId);
+                },
+            ]);
+            yield AssociationField::new('category')->setFormTypeOptions([
+                'query_builder' => function (EntityRepository $er) use ($eventId) {
+                    return $er->createQueryBuilder('a')
+                        ->where('a.event = :currentEventId')
+                        ->setParameter('currentEventId', $eventId);
+                },
+            ]);
             yield TextField::new('escalier');
             yield TextField::new('rang');
             yield TextField::new('place');

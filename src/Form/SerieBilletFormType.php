@@ -2,11 +2,15 @@
 
 namespace App\Form;
 
+use App\Entity\Category;
 use App\Entity\Cour;
 use App\Entity\SerieBillet;
 use App\Entity\Session;
+use App\Entity\Tribune;
+use App\Repository\CategoryRepository;
 use App\Repository\CourRepository;
 use App\Repository\SessionRepository;
+use App\Repository\TribuneRepository;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\DateType;
@@ -53,19 +57,64 @@ class SerieBilletFormType extends AbstractType
                 'class' => Cour::class,
                 'choice_label' => 'nom',
                 'query_builder' => function (CourRepository $er) {
-                    return $er->createQueryBuilder('p')
-                        ->orderBy('p.nom', 'ASC');
+                    // accéder au service request_stack et obtenir les cookies
+                    $request = $this->requestStack->getCurrentRequest();
+                    $cookies = $request->cookies;
+
+                    // obtenir l'id de l'événement actuel des cookies
+                    $currentEventId = $cookies->get('current_event_id');
+
+                    // construire la requête pour obtenir seulement les sessions pour l'événement actuel
+                    return $er->createQueryBuilder('s')
+                        ->join('s.event', 'e')
+                        ->where('e.id = :currentEventId')
+                        ->setParameter('currentEventId', $currentEventId)
+                        ->orderBy('s.nom', 'ASC');
                 },
                 'attr' => [
                     'class' => 'select2',
                 ]
             ])
-            ->add('tribune', null, [
+            ->add('tribune', EntityType::class, [
+                'class' => Tribune::class,
+                'choice_label' => 'nom',
+                'query_builder' => function (TribuneRepository $er) {
+                    // accéder au service request_stack et obtenir les cookies
+                    $request = $this->requestStack->getCurrentRequest();
+                    $cookies = $request->cookies;
+
+                    // obtenir l'id de l'événement actuel des cookies
+                    $currentEventId = $cookies->get('current_event_id');
+
+                    // construire la requête pour obtenir seulement les sessions pour l'événement actuel
+                    return $er->createQueryBuilder('s')
+                        ->join('s.event', 'e')
+                        ->where('e.id = :currentEventId')
+                        ->setParameter('currentEventId', $currentEventId)
+                        ->orderBy('s.nom', 'ASC');
+                },
                 'attr' => [
                     'class' => 'select2',
                 ]
             ])
-            ->add('category', null, [
+            ->add('category', EntityType::class, [
+                'class' => Category::class,
+                'choice_label' => 'nom',
+                'query_builder' => function (CategoryRepository $er) {
+                    // accéder au service request_stack et obtenir les cookies
+                    $request = $this->requestStack->getCurrentRequest();
+                    $cookies = $request->cookies;
+
+                    // obtenir l'id de l'événement actuel des cookies
+                    $currentEventId = $cookies->get('current_event_id');
+
+                    // construire la requête pour obtenir seulement les sessions pour l'événement actuel
+                    return $er->createQueryBuilder('s')
+                        ->join('s.event', 'e')
+                        ->where('e.id = :currentEventId')
+                        ->setParameter('currentEventId', $currentEventId)
+                        ->orderBy('s.nom', 'ASC');
+                },
                 'attr' => [
                     'class' => 'select2',
                 ]

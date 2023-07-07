@@ -21,7 +21,7 @@ class Cour
     #[ORM\Column(length: 50)]
     private ?string $nom = null;
 
-    #[ORM\OneToMany(mappedBy: 'session', targetEntity: SerieBillet::class, cascade: ['persist'])]
+    #[ORM\OneToMany(mappedBy: 'session', targetEntity: SerieBillet::class, cascade: ['persist', 'remove'])]
     private Collection $serieBillets;
 
     public function getId(): ?int

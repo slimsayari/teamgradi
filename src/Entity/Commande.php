@@ -58,13 +58,13 @@ class Commande
     #[ORM\JoinColumn(nullable: false)]
     private ?Client $client = null;
 
-    #[ORM\OneToMany(mappedBy: 'commande', targetEntity: Attribution::class)]
+    #[ORM\OneToMany(mappedBy: 'commande', targetEntity: Attribution::class, orphanRemoval: true)]
     private $attributions;
 
-    #[ORM\OneToMany(mappedBy: 'commande', targetEntity: Spectateur::class)]
+    #[ORM\OneToMany(mappedBy: 'commande', targetEntity: Spectateur::class, orphanRemoval: true)]
     private Collection $spectateurs;
 
-    #[ORM\OneToMany(mappedBy: 'commande', targetEntity: CommandeActions::class)]
+    #[ORM\OneToMany(mappedBy: 'commande', targetEntity: CommandeActions::class, orphanRemoval: true)]
     private Collection $commandeActions;
 
     #[ORM\Column(nullable: true)]
@@ -456,11 +456,24 @@ class Commande
         $resultat = [];
         $nbrs = explode(',', $this->groupement);
         $attributions = $this->getAttributions()->toArray();
+        $i = 0;
+        $limit = 0;
         foreach ($nbrs as $index => $nbr) {
-            for ($i = 0; $i < $nbr; $i++) {
+            $limit += $nbr;
+            while ($i < $limit) {
                 $resultat['groupe_'.$index][] = $attributions[$i];
+                $i++;
             }
         }
         return $resultat;
+    }
+
+    public function getToAttribute(): ?Attribution
+    {
+        foreach ($this->getAttributions() as $attribution) {
+            if(is_null($attribution->getBillet())) return $attribution;
+        }
+
+        return null;
     }
 }

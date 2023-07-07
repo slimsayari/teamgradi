@@ -29,7 +29,7 @@ class Spectateur
     #[ORM\ManyToOne(inversedBy: 'spectateurs')]
     private ?Commande $commande = null;
 
-    #[ORM\OneToOne(mappedBy: "spectateur", targetEntity: Attribution::class)]
+    #[ORM\OneToOne(mappedBy: "spectateur", targetEntity: Attribution::class, orphanRemoval: true)]
     private $attribution;
 
     public function __construct()

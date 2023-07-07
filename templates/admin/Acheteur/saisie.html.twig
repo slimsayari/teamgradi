@@ -8,7 +8,7 @@
     <input type="hidden" name="crudAction" value="index">
     <input type="hidden" name="crudControllerFqcn" value="{{ 'App\\Controller\\Admin\\AcheteurController' }}">
     {{ form_row(filterForm.Match, { 'label': 'Match', 'attr': { 'class': 'form-control mr-2' } }) }}
-    {{ form_row(filterForm.Cour, { 'label': 'Cour', 'attr': { 'class': 'form-control mr-2' } }) }}
+    {{ form_row(filterForm.Cour, { 'label': 'Stade', 'attr': { 'class': 'form-control mr-2' } }) }}
     {{ form_row(filterForm.Categorie, { 'label': 'Categorie', 'attr': { 'class': 'form-control mr-2' } }) }}
     {{ form_row(filterForm.Qualite, { 'label': 'Qualite', 'attr': { 'class': 'form-control mr-2' } }) }}
     {{ form_row(filterForm.Acheteur, { 'label': 'Acheteur', 'attr': { 'class': 'form-control mr-2' } }) }}
@@ -24,7 +24,7 @@
                 <thead>
                 <th>Acheteur</th>
                 <th>Match</th>
-                <th>Cour</th>
+                <th>Stade</th>
                 <th>Catégorie</th>
                 <th>Quantité</th>
                 <th>Prix Unitaire</th>

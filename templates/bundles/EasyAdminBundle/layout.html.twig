@@ -172,6 +172,12 @@
                         <span class="menu_item">Spectateur  </span>
                     </a>
                 </li>
+				<li class="m1" > 
+                    <a href="{{ path('app_logout') }}">
+                        <span class="icone menu_9"> </span>
+                        <span class="menu_item">Déconnexion  </span>
+                    </a>
+                </li>
 
             </ul>
             <div class="menu_1" style="display:none;">
@@ -196,8 +202,10 @@
             </a>
 
             <div class="dropdown-menu" aria-labelledby="dropdownMenuLink">
+			<div class="layout_menu">
                 <h5>Les Evenements</h5>
                 {{ render(controller('App\\Controller\\Admin\\EventsCrudController::getEvents')) }}
+			</div><div class="layout_menu">
                 <h5>Les Paramètres</h5>
                 <a class="dropdown-item" href="{{ path('admin') ~ '?crudAction=index&crudControllerFqcn=' ~ 'App\\Controller\\Admin\\SerieBilletCrudController'|url_encode }}">Serie de billets</a>
                 <a class="dropdown-item" href="{{ path('admin') ~ '?crudAction=index&crudControllerFqcn=' ~ 'App\\Controller\\Admin\\EventsCrudController'|url_encode }}">Evénements</a>
@@ -216,9 +224,9 @@
                 <a class="dropdown-item" href="{{ path('admin') ~ '?crudAction=index&crudControllerFqcn=' ~ 'App\\Controller\\Admin\\TypePrepayeCrudController'|url_encode }}">Type de paiements</a>
                 <a class="dropdown-item" href="{{ path('admin') ~ '?crudAction=index&crudControllerFqcn=' ~ 'App\\Controller\\Admin\\UserCrudController'|url_encode }}">Administrateurs</a>
                 <a class="dropdown-item" href="{{ path('admin') ~ '?crudAction=edit&crudControllerFqcn=' ~ 'App\\Controller\\Admin\\SettingCrudController'|url_encode~'&entityId=1' }}">Paramètres</a>
-                <h5> {{ app.user.getFullName() }} </h5>
-                <a href="{{ path('app_logout') }}">Déconnexion</a>
-            </div>
+                <!--<h5>{# {{ app.user.getFullName() }} #}</h5>-->
+                <!--<a href="{# {{ path('app_logout') }} #}">Déconnexion</a>-->
+            </div> </div>
         </div>
     </header>
 

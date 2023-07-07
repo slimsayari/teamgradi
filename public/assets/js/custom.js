@@ -5,6 +5,12 @@ $(function (){
         $('#brocker_acheteur').hide();
     }
 
+    $(function () {
+        $('[data-toggle="tooltip"]').tooltip({
+            html: true
+        });
+    });
+
     $('#Acheteur_qualite').on('change', function(){
         if($('#Acheteur_qualite option:selected').text() == 'Brokers') {
             $('#brocker_acheteur').show();
@@ -131,6 +137,28 @@ $(function (){
                 success: function(response) {
                     // Supprimer la ligne du tableau
                     alert("Commande désactiver avec succès.");
+                    location.reload();
+                },
+                error: function(xhr, status, error) {
+                    // Gérer les erreurs éventuelles
+                    console.error(error);
+                }
+            });
+        }
+    });
+
+    $(document).on('click', '#activer-commande', function() {
+        var id = $(this).data('commande-id');
+
+        if (confirm("Êtes-vous sûr de vouloir activer la commande ?")) {
+            $.ajax({
+                url: Routing.generate('activer_commande', {id: id}),
+                type: 'POST',
+                data: { id: id },
+                success: function(response) {
+                    // Supprimer la ligne du tableau
+                    alert("Commande activer avec succès.");
+                    location.reload();
                 },
                 error: function(xhr, status, error) {
                     // Gérer les erreurs éventuelles

@@ -113,7 +113,7 @@ class Acheteur
     #[ORM\Column(type: Types::TEXT, nullable: true)]
     private ?string $note_login = null;
 
-    #[OneToMany(mappedBy: 'acheteur', targetEntity: SerieBillet::class, cascade: ['persist', 'remove'])]
+    #[OneToMany(mappedBy: 'acheteur', targetEntity: SerieBillet::class, cascade: ['persist', 'remove'], orphanRemoval: true)]
     private Collection $serieBillets;
 
     #[ORM\Column(type: Types::TEXT, nullable: true)]

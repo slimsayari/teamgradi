@@ -44,7 +44,6 @@ use EasyCorp\Bundle\EasyAdminBundle\Field\TextareaField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\TextField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\DateField;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Crud;
-use EasyCorp\Bundle\EasyAdminBundle\Filter\EntityFilter;
 use EasyCorp\Bundle\EasyAdminBundle\Filter\TextFilter;
 use EasyCorp\Bundle\EasyAdminBundle\Security\Permission;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
@@ -202,11 +201,11 @@ class AcheteurCrudController extends AbstractCrudController
                         ->setCommision($serieBillet->getCommision())
                         ->setCour($serieBillet->getCour())
                         ->setDateAchat($serieBillet->getDateAchat())
-                        ->setEscalier('X-' . $randomEscalierNumber + $i)
                         ->setNbr(1)
                         ->setNote($serieBillet->getNote())
                         ->setPapier($serieBillet->isPapier())
-                        ->setPlace('Y-' . $randomPlaceNumber + $i)
+                        ->setEscalier('X-' . $randomEscalierNumber + $i)
+                        ->setPlace( 'Y-' . $randomPlaceNumber + $i)
                         ->setRang('Z-' . $randomRangNumber + $i)
                         ->setSession($serieBillet->getSession())
                         ->setTarif($serieBillet->getTarif())
@@ -311,6 +310,7 @@ class AcheteurCrudController extends AbstractCrudController
     public function configureCrud(Crud $crud): Crud
     {
         return $crud
+            ->setPaginatorPageSize(10000)
             ->overrideTemplate('crud/edit', 'admin/Acheteur/edit.html.twig')
             ->setDefaultSort(['nom' => 'ASC']);
     }

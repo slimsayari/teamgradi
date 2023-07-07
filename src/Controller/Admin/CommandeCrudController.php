@@ -52,6 +52,14 @@ class CommandeCrudController extends AbstractCrudController
         return new JsonResponse(['success' => true]);
     }
 
+    #[Route(path: '/admin/activer-command/{id}', name: 'activer_commande', options: ['expose' => true])]
+    public function activerCommande(Commande $commande): Response
+    {
+        $commande->setStatut(Commande::COMMANDE_STATUS_NOT_DEFINED);
+        $this->getDoctrine()->getManager()->flush();
+        return new JsonResponse(['success' => true]);
+    }
+
     #[Route(path: '/admin/send-pdf-email/{id}', name: 'send_pdf_email_commande', options: ['expose' => true])]
     public function sendEmailPdfCommande(Commande $commande, Request $request, CommandeService $service): Response
     {
@@ -136,6 +144,12 @@ class CommandeCrudController extends AbstractCrudController
     public static function getEntityFqcn(): string
     {
         return Commande::class;
+    }
+
+    public function configureCrud(Crud $crud): Crud
+    {
+        return $crud
+            ->setPaginatorPageSize(10000); // Set default page size here
     }
 
     public function configureFields(string $pageName): iterable
