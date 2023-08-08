@@ -35,7 +35,7 @@ class BilletService
         return $data;
     }
 
-    public function getProcessedData(string $type = 'serieBillet', ?array $data = [], int $eventId): array
+    public function getProcessedData(string $type = 'serieBillet', ?array $data = [], int $eventId = 1): array
     {
         $data = $this->getData($type, $data);
 

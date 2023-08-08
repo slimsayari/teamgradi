@@ -175,20 +175,24 @@ class AcheteurCrudController extends AbstractCrudController
             $qty = $serieBillet->getNbr();
             $nbmax = 999 - $qty;
 
-            if (is_null($serieBillet->getEscalier())) {
-                $randomEscalierNumber = random_int(100, $nbmax);
-                $randomEscalier = 'X-' . $randomEscalierNumber;
-                $serieBillet->setEscalier($randomEscalier);
-            }
-            if (is_null($serieBillet->getRang())) {
-                $randomRangNumber = random_int(100, $nbmax);
-                $randomRang = 'Y-' . $randomRangNumber;
-                $serieBillet->setRang($randomRang);
-            }
-            if (is_null($serieBillet->getPlace())) {
-                $randomPlaceNumber = random_int(100, $nbmax);
-                $randomPlace = 'Z-' . $randomPlaceNumber;
-                $serieBillet->setPlace($randomPlace);
+            if($serieBillet->getTribune()->getNom() === 'Aléatoire') {
+                if (is_null($serieBillet->getEscalier())) {
+                    $randomEscalierNumber = random_int(100, $nbmax);
+                    $randomEscalier = 'X-' . $randomEscalierNumber;
+                    $serieBillet->setEscalier($randomEscalier);
+                }
+                if (is_null($serieBillet->getRang())) {
+                    $randomRangNumber = random_int(100, $nbmax);
+                    $randomRang = 'Y-' . $randomRangNumber;
+                    $serieBillet->setRang($randomRang);
+                }
+                if (is_null($serieBillet->getPlace())) {
+                    $randomPlaceNumber = random_int(100, $nbmax);
+                    $randomPlace = 'Z-' . $randomPlaceNumber;
+                    $serieBillet->setPlace($randomPlace);
+                }
+            } else {
+                $places = explode(',', $serieBillet->getPlace());
             }
 
             if (is_null($serieBillet->getId()) || empty($serieBillet->getId())) {
@@ -204,12 +208,18 @@ class AcheteurCrudController extends AbstractCrudController
                         ->setNbr(1)
                         ->setNote($serieBillet->getNote())
                         ->setPapier($serieBillet->isPapier())
-                        ->setEscalier('X-' . $randomEscalierNumber + $i)
-                        ->setPlace( 'Y-' . $randomPlaceNumber + $i)
-                        ->setRang('Z-' . $randomRangNumber + $i)
                         ->setSession($serieBillet->getSession())
                         ->setTarif($serieBillet->getTarif())
                         ->setTribune($serieBillet->getTribune());
+                    if($serieBillet->getTribune()->getNom() === 'Aléatoire') {
+                        $billet->setEscalier('X-' . $randomEscalierNumber)
+                            ->setPlace('Y-' . $randomPlaceNumber + $i)
+                            ->setRang('Z-' . $randomRangNumber);
+                    } else {
+                        $billet->setEscalier($serieBillet->getEscalier())
+                            ->setRang($serieBillet->getRang())
+                            ->setPlace($serieBillet->getPlace());
+                    }
                     $entityManager->persist($billet);
                 }
             }
@@ -362,7 +372,7 @@ class AcheteurCrudController extends AbstractCrudController
                 ->formatValue(function ($value) {
                     return sprintf('<span style="display:inline-block; width:100px; height:20px; background-color:%s;"></span>', $value);
                 });
-            yield TextareaField::new('note', 'Note');
+            yield TextareaField::new('note', 'Note')->setTemplatePath('admin/Acheteur/fields/note.html.twig');
         } else {
             yield FormField::addTab('Information acheteur');
             yield AssociationField::new('qualite', 'Qualité')->setFormTypeOptions([

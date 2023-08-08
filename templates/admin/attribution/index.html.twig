@@ -11,8 +11,9 @@
     {{ form_row(filterForm.Cour, { 'label': 'Stade', 'attr': { 'class': 'form-control mr-2' } }) }}
     {{ form_row(filterForm.Tribune, { 'label': 'Tribune', 'attr': { 'class': 'form-control mr-2' } }) }}
     {{ form_row(filterForm.Categorie, { 'label': 'Categorie', 'attr': { 'class': 'form-control mr-2' } }) }}
-    {{ form_row(filterForm.Places, { 'label': 'Places', 'attr': { 'class': 'form-control mr-2' } }) }}
+    {# {{ form_row(filterForm.Places, { 'label': 'Places', 'attr': { 'class': 'form-control mr-2' } }) }} #}
     {{ form_row(filterForm.Statut, { 'label': 'Statut', 'attr': { 'class': 'form-control mr-2' } }) }}
+    {{ form_row(filterForm.Client, { 'label': 'Client', 'attr': { 'class': 'form-control mr-2' } }) }}
     {{ form_row(filterForm.filter, { 'attr': { 'class': 'btn btn-primary' } }) }}
 
     <button class="btn btn-secondary" id="attribuer-button" style="margin: 5px">ATTRIBUER</button>
@@ -110,10 +111,17 @@
                         <td>{{ commande.category.nom }}</td>
                         <td>{{ commande.nbr }}</td>
                         <td>{{ commande.groupement }}</td>
-                        <td></td>
+                        <td>{{ commande.getNbNoms() }}</td>
                         <td>{{ commande.getPrixUnitaire() }}</td>
-                        <td>{{ commande.statut }}</td>
-                        <td></td>
+                        <td>{{ commande.statut }} ({{ commande.getNbrBilletSameStatus() }} / {{ commande.getNbr() }})</td>
+                        <td>
+                            {% set stock = stock(commande.category.id, commande.session.id, commande.cour.id) %}
+                            {% if stock.dispo > 0 %}
+                            <span class="text-success">Disponible ({{ stock.dispo }} / {{ stock.total }})</span>
+                            {% else %}
+                            <span class="text-danger">Indisponible ({{ stock.dispo }} / {{ stock.total }})</span>
+                            {% endif %}
+                        </td>
                         <td>{{ commande.note }}</td>
                         <td><a href="{{ path('admin') ~ '?crudAction=editCommande&crudControllerFqcn=' ~ 'App\\Controller\\Admin\\CommandeCrudController'|url_encode~'&entityId='~commande.id }}"><i class="fa fa-pencil">&nbsp;</i></a></td>
                     </tr>

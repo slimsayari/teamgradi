@@ -42,8 +42,6 @@ class EventImportService
         $destinationBrokerEvent = $data['destinationBrokerEvent'];
         $sourceCategoryEvent = $data['sourceCategoryEvent'];
         $destinationCategoryEvent = $data['destinationCategoryEvent'];
-        $sourceCouleurEvent = $data['sourceCouleurEvent'];
-        $destinationCouleurEvent = $data['destinationCouleurEvent'];
         $sourceCourEvent = $data['sourceCourEvent'];
         $destinationCourEvent = $data['destinationCourEvent'];
         $sourceModePaiementEvent = $data['sourceModePaiementEvent'];
@@ -66,6 +64,7 @@ class EventImportService
         $destinationTypePrepayeEvent = $data['destinationTypePrepayeEvent'];
 
         if ($sourceBuyerEvent && $destinationBuyerEvent) {
+            $this->copyEntries($sourceBuyerEvent, $destinationBuyerEvent, Couleur::class);
             $this->copyEntries($sourceBuyerEvent, $destinationBuyerEvent, Acheteur::class);
         }
 
@@ -79,10 +78,6 @@ class EventImportService
 
         if ($sourceCategoryEvent && $destinationCategoryEvent) {
             $this->copyEntries($sourceCategoryEvent, $destinationCategoryEvent, Category::class);
-        }
-
-        if ($sourceCouleurEvent && $destinationCouleurEvent) {
-            $this->copyEntries($sourceCouleurEvent, $destinationCouleurEvent, Couleur::class);
         }
 
         if ($sourceCourEvent && $destinationCourEvent) {
@@ -137,6 +132,14 @@ class EventImportService
             // Here you would need to clone the client and associate it with the destination event.
             // Exact implementation would depend on your Client entity and relations.
             $destinationEntry = clone $entry;
+            if($className == Acheteur::class) {
+                $colorName = $entry->getCouleur()->getNom();
+                $color = $this->em->getRepository(Couleur::class)->findOneBy([
+                    'event' => $destination,
+                    'nom'   => $colorName
+                ]);
+                $destinationEntry->setCouleur($color);
+            }
             $destinationEntry->setEvent($destination);
             $this->em->persist($destinationEntry);
         }

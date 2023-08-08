@@ -34,6 +34,7 @@ class SerieBilletFormType extends AbstractType
             ->add('session', EntityType::class, [
                 'class' => Session::class,
                 'choice_label' => 'codeSession',
+                'required' => 'false',
                 'query_builder' => function (SessionRepository $er) {
                     // accéder au service request_stack et obtenir les cookies
                     $request = $this->requestStack->getCurrentRequest();

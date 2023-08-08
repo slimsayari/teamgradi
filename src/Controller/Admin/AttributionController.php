@@ -5,6 +5,7 @@ namespace App\Controller\Admin;
 use App\Entity\Attribution;
 use App\Entity\Billet;
 use App\Entity\Category;
+use App\Entity\Client;
 use App\Entity\Commande;
 use App\Entity\CommandeActions;
 use App\Entity\Cour;
@@ -59,11 +60,11 @@ class AttributionController extends AbstractCrudController
             $billets = $billetRepository->findFiltered($filters);
             $commandes = $commandeRepository->findFiltered($filters);
 
-            $billets = array_filter($billets, function($billet) use ($filters) {
-                /** @var Billet $billet */
+            /*$billets = array_filter($billets, function($billet) use ($filters) {
+                /** @var Billet $billet
                 $nbr = intval(str_replace('Y-', '', $billet->getPlace()));
                 return $filters['Places'] === 'Pair' ? $nbr % 2 === 0 : $nbr % 2 !== 0;
-            });
+            });*/
         } else {
             $filters['event'] = $eventId;
             $filters['statutBillet'] = 'Activer';
@@ -135,20 +136,30 @@ class AttributionController extends AbstractCrudController
                 'choice_label' => 'nom',
                 'required' => false,
             ])
-            ->add('Places', ChoiceType::class, [
+            /*->add('Places', ChoiceType::class, [
                 'choices' => [
                     'Pair' => 'Pair',
                     'Impair' => 'Impair'
                 ],
                 'required' => false,
-            ])
+            ])*/
             ->add('Statut', ChoiceType::class, [
                 'choices' => [
-                    'Saisie' => 'Saisie',
-                    'Attribué' => 'Attribué',
-                    'Edité' => 'Edité',
-                    'Livré' => 'Livré'
+                    'Saisie' => Commande::COMMANDE_STATUS_SAISIE,
+                    'Attribué' => Commande::COMMANDE_STATUS_ATTRIBUER,
+                    'Edité' => Commande::COMMANDE_STATUS_EDITER,
+                    'Livré' => Commande::COMMANDE_STATUS_LIVRER
                 ],
+                'required' => false,
+            ])
+            ->add('Client', EntityType::class, [
+                'class' => Client::class,
+                'query_builder' => function (EntityRepository $er) use ($eventId) {
+                    return $er->createQueryBuilder('a')
+                        ->where('a.event = :currentEventId')
+                        ->setParameter('currentEventId', $eventId)
+                        ->orderBy('a.nom', 'ASC');
+                },
                 'required' => false,
             ])
             ->add('filter', SubmitType::class, ['label' => 'Filtrer'])

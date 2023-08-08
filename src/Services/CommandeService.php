@@ -85,22 +85,9 @@ class CommandeService
             ->from($setting->getExpediteur())
             ->to($destinataire)
             ->subject('Envoie E-tickets : '.$commande->getSession()->getLocalizedDate())
-            ->text($contenuEmail);
+            ->html($contenuEmail);
 
         if (!is_null($enCopie) && $enCopie != "") $email->cc($enCopie);
-
-        // Ajouter la pièce jointe $pdf si nécessaire
-        $publicPath = $this->kernel->getProjectDir() . '/public';
-        $uploadDirectory = $publicPath . '/uploads/billets/';
-        foreach ($commande->getAttributions() as $attribution) {
-            $pdf = $attribution->getBillet()->getFile();
-            if(!is_null($pdf)) {
-                $attachment = $uploadDirectory.$pdf;
-                $email->attachFromPath($attachment, $pdf);
-            }
-        }
-
-        $this->mailer->send($email);
 
         $action = new CommandeActions();
         $action->setCommande($commande)
@@ -111,5 +98,20 @@ class CommandeService
         $commande->setStatut(Commande::COMMANDE_STATUS_LIVRER);
 
         $this->em->flush();
+
+        // Ajouter la pièce jointe $pdf si nécessaire
+        $publicPath = $this->kernel->getProjectDir() . '/public';
+        $uploadDirectory = $publicPath . '/uploads/billets/';
+        foreach ($commande->getAttributions() as $attribution) {
+            $pdf = null;
+            if(!is_null($attribution->getBillet())) $pdf = $attribution->getBillet()->getFile();
+            if(!is_null($pdf) && $pdf) {
+                $attachment = $uploadDirectory.$pdf;
+                $email->attachFromPath($attachment, $pdf);
+            }
+            $attribution->setStatut(Commande::COMMANDE_STATUS_LIVRER);
+        }
+        $this->mailer->send($email);
+        sleep(5);
     }
 }

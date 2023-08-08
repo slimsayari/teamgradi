@@ -3,6 +3,7 @@
 namespace App\Controller\Admin;
 
 use App\Entity\Acheteur;
+use App\Entity\Billet;
 use App\Entity\Broker;
 use App\Entity\Category;
 use App\Entity\Client;
@@ -53,7 +54,25 @@ class EventsCrudController extends AbstractCrudController
         $entityManager = $this->getDoctrine()->getManager();
 
         $acheteurs = $entityManager->getRepository(Acheteur::class)->findByEvent($entityInstance);
+        /** @var Acheteur $acheteur */
         foreach ($acheteurs as $acheteur) {
+            /** @var SerieBillet $serieBillet */
+            foreach ($acheteur->getSerieBillets() as $serieBillet) {
+                /** @var Billet $billet */
+                foreach ($serieBillet->getBillets() as $billet) {
+                    $attribution = $billet->getAttribution();
+                    $billet->setSerieBillet(null);
+                    if(!is_null($attribution))
+                        $entityManager->remove($attribution);
+                    $entityManager->remove($billet);
+                    $entityManager->flush();
+                }
+                $entityManager->remove($serieBillet);
+                $serieBillet->setAcheteur(null);
+                $entityManager->flush();
+            }
+            $acheteur->setBroker(null);
+            $entityManager->flush();
             $entityManager->remove($acheteur);
         }
         $brokers = $entityManager->getRepository(Broker::class)->findByEvent($entityInstance);

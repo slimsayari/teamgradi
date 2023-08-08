@@ -168,6 +168,12 @@ class ClientCrudController extends AbstractCrudController
             'totalCommandes' => $context->getEntity()->getInstance()->getTotalCommandes($eventId),
             'totalSerieBillet' => $context->getEntity()->getInstance()->getTotalSerieBillet($eventId),
             'totalBillet' => $context->getEntity()->getInstance()->getTotalBillet($eventId),
+            'totalCommandesLivrer' => $context->getEntity()->getInstance()->getTotalCommandes($eventId, Commande::COMMANDE_STATUS_LIVRER),
+            'totalSerieBilletLivrer' => $context->getEntity()->getInstance()->getTotalSerieBillet($eventId, Commande::COMMANDE_STATUS_LIVRER),
+            'totalBilletLivrer' => $context->getEntity()->getInstance()->getTotalBillet($eventId, Commande::COMMANDE_STATUS_LIVRER),
+            'totalCommandesAnnuler' => $context->getEntity()->getInstance()->getTotalCommandes($eventId, Commande::COMMANDE_STATUS_DESACTIVER),
+            'totalSerieBilletAnnuler' => $context->getEntity()->getInstance()->getTotalSerieBillet($eventId, Commande::COMMANDE_STATUS_DESACTIVER),
+            'totalBilletAnnuler' => $context->getEntity()->getInstance()->getTotalBillet($eventId, Commande::COMMANDE_STATUS_DESACTIVER),
         ]));
 
         $event = new AfterCrudActionEvent($context, $responseParameters);

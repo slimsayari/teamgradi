@@ -594,9 +594,19 @@ class Acheteur
     /**
      * @return Collection<int, SerieBillet>
      */
-    public function getSerieBillets(): Collection
+    public function getSerieBillets(): array
     {
-        return $this->serieBillets;
+        $currentEventId = null;
+        if (isset($_COOKIE['current_event_id'])) {
+            $currentEventId = $_COOKIE['current_event_id'];
+        }
+        $serieBillets = [];
+        foreach ($this->serieBillets as $serieBillet) {
+            if($serieBillet->getSession()->getEvent()->getId() == $currentEventId) {
+                $serieBillets[] = $serieBillet;
+            }
+        }
+        return $serieBillets;
     }
 
     public function addSerieBillet(SerieBillet $serieBillet): self
@@ -611,6 +621,11 @@ class Acheteur
 
     public function removeSerieBillet(SerieBillet $serieBillet): self
     {
+        /** @var Billet $billet */
+        foreach ($serieBillet->getBillets() as $billet) {
+            $billet->setSerieBillet(null);
+            $billet->setAcheteur(null);
+        }
         if ($this->serieBillets->removeElement($serieBillet)) {
             // set the owning side to null (unless already changed)
             if ($serieBillet->getAcheteur() === $this) {
