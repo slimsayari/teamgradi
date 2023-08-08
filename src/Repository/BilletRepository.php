@@ -74,7 +74,29 @@ class BilletRepository extends ServiceEntityRepository
                 ->setParameter('statut', $filters['Statut']);
         }
 
+        if (isset($filters['Client'])) {
+            $qb->join('e.attribution', 'att')
+                ->join('att.commande', 'o')
+                ->join('o.client', 'cl')
+                ->andWhere('cl.id = :client')
+                ->setParameter('client', $filters['Client']->getId());
+        }
+
         return $qb->getQuery()->getResult();
+    }
+
+
+    public function findByBilletField($category, $session, $cour)
+    {
+        return $this->createQueryBuilder('b')
+            ->andWhere('b.session = :session')
+            ->andWhere('b.cour = :cour')
+            ->andWhere('b.category = :category')
+            ->setParameter('session', $session)
+            ->setParameter('category', $category)
+            ->setParameter('cour', $cour)
+            ->getQuery()
+            ->getResult();
     }
 
 }

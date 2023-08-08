@@ -37,14 +37,14 @@ class SessionDateFilter implements FilterInterface
 
         if (ComparisonType::BETWEEN === $comparison) {
             $queryBuilder
-                ->join(sprintf('%s.session', $alias), 's');
-            $queryBuilder->andWhere(sprintf('%s.%s BETWEEN :%s and :%s', 's', $property, $parameterName, $parameter2Name))
+                ->join(sprintf('%s.session', $alias), 'x');
+            $queryBuilder->andWhere(sprintf('%s.%s BETWEEN :%s and :%s', 'x', $property, $parameterName, $parameter2Name))
                 ->setParameter($parameterName, $value)
                 ->setParameter($parameter2Name, $value2);
         } else {
             $queryBuilder
-                ->join(sprintf('%s.session', $alias), 's');
-            $queryBuilder->andWhere(sprintf('%s.%s %s :%s', 's', $property, $comparison, $parameterName))
+                ->join(sprintf('%s.session', $alias), 'x');
+            $queryBuilder->andWhere(sprintf('%s.%s %s :%s', 'x', $property, $comparison, $parameterName))
                 ->setParameter($parameterName, $value);
         }
     }

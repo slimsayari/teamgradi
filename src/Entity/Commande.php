@@ -443,7 +443,8 @@ class Commande
     {
         $result = '<ul>';
         /** @var Spectateur $spectateur */
-        foreach ($this->spectateurs as $spectateur) {
+        foreach ($this->getAttributions() as $attribution) {
+            $spectateur = $attribution->getSpectateur();
             $result .= '<li>' . $spectateur->getNom() . '</li>';
         }
         $result .= '</ul>';
@@ -461,7 +462,9 @@ class Commande
         foreach ($nbrs as $index => $nbr) {
             $limit += $nbr;
             while ($i < $limit) {
-                $resultat['groupe_'.$index][] = $attributions[$i];
+                if(isset($attributions[$i])) {
+                    $resultat['groupe_' . $index][] = $attributions[$i];
+                }
                 $i++;
             }
         }
@@ -475,5 +478,28 @@ class Commande
         }
 
         return null;
+    }
+
+    public function getNbNoms(): string
+    {
+        $saisie = 0;
+        $spectateurs = 0;
+        /** @var Spectateur $spectateur */
+        foreach ($this->getAttributions() as $attribution) {
+            $spectateur = $attribution->getSpectateur();
+            $spectateurs++;
+            if($spectateur->getNom() !== ' ' && $spectateur->getNom() !== '' && !is_null($spectateur->getNom())) $saisie ++;
+        }
+        return $saisie.' / '.$spectateurs;
+    }
+
+    public function getNbrBilletSameStatus(): int
+    {
+        $count = 0;
+        /** @var Attribution $attribution */
+        foreach ($this->attributions as $attribution) {
+            if($attribution->getStatut() == $this->statut) $count++;
+        }
+        return $count;
     }
 }

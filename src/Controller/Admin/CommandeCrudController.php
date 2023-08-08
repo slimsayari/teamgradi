@@ -19,6 +19,8 @@ use App\Services\CommandeService;
 use Doctrine\ORM\QueryBuilder;
 use EasyCorp\Bundle\EasyAdminBundle\Collection\FieldCollection;
 use EasyCorp\Bundle\EasyAdminBundle\Collection\FilterCollection;
+use EasyCorp\Bundle\EasyAdminBundle\Config\Action;
+use EasyCorp\Bundle\EasyAdminBundle\Config\Actions;
 use EasyCorp\Bundle\EasyAdminBundle\Controller\AbstractCrudController;
 use EasyCorp\Bundle\EasyAdminBundle\Dto\EntityDto;
 use EasyCorp\Bundle\EasyAdminBundle\Dto\SearchDto;
@@ -86,18 +88,20 @@ class CommandeCrudController extends AbstractCrudController
             $commande->setEvent($event);
             $entityManager->persist($commande);
 
-            for ($i=0; $i < $commande->getNbr(); $i++) {
-                $spectateur = new Spectateur();
-                $spectateur->setCommande($commande)
-                    ->setNom(' ')
-                    ->setIsActive(true)
-                    ->setDate(new \DateTime());
-                $entityManager->persist($spectateur);
+            if ($commande->getAttributions()->count() == 0) {
+                for ($i = 0; $i < $commande->getNbr(); $i++) {
+                    $spectateur = new Spectateur();
+                    $spectateur->setCommande($commande)
+                        ->setNom(' ')
+                        ->setIsActive(true)
+                        ->setDate(new \DateTime());
+                    $entityManager->persist($spectateur);
 
-                $attribution = new Attribution();
-                $attribution->setCommande($commande);
-                $attribution->setSpectateur($spectateur);
-                $entityManager->persist($attribution);
+                    $attribution = new Attribution();
+                    $attribution->setCommande($commande);
+                    $attribution->setSpectateur($spectateur);
+                    $entityManager->persist($attribution);
+                }
             }
             $entityManager->flush();
         }
@@ -137,8 +141,18 @@ class CommandeCrudController extends AbstractCrudController
             ->add(SportFilter::new('sportFilter', $eventId, 'Sport'))
             ->add(EventFilteredEntityFilter::new('cour', Cour::class, $eventId, 'Stade'))
             ->add(EventFilteredEntityFilter::new('category', Category::class, $eventId, 'Catégorie'))
-            ->add(EventFilteredEntityFilter::new('session', Session::class, $eventId, 'Code liste'))
-            ;
+            ->add(EventFilteredEntityFilter::new('session', Session::class, $eventId, 'Code liste'));
+    }
+
+    public function configureActions(Actions $actions): Actions
+    {
+        $editCommande = Action::new('editCommande', '')
+            ->linkToCrudAction('editCommande')->addCssClass('action-edit')
+            ->setIcon('fa fa-pencil');
+
+        return $actions
+            ->add(Crud::PAGE_INDEX, $editCommande)
+            ->remove(Crud::PAGE_INDEX, Action::EDIT);
     }
 
     public static function getEntityFqcn(): string

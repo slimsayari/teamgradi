@@ -31,16 +31,16 @@ class SerieBillet
     #[ORM\Column(type: "integer", nullable: true)]
     private ?int $nbr = null;
 
-    #[ORM\Column(length: 50, nullable: true)]
+    #[ORM\Column(length: 255, nullable: true)]
     private ?string $escalier = null;
 
-    #[ORM\Column(length: 30, nullable: true)]
+    #[ORM\Column(length: 255, nullable: true)]
     private ?string $rang = null;
 
-    #[ORM\Column(length: 20, nullable: true)]
+    #[ORM\Column(length: 255, nullable: true)]
     private ?string $place = null;
 
-    #[ORM\ManyToOne(targetEntity: Acheteur::class, cascade: ['persist'], inversedBy: 'serieBillets')]
+    #[ORM\ManyToOne(targetEntity: Acheteur::class, cascade: ['persist', 'remove'], inversedBy: 'serieBillets')]
     #[ORM\OrderBy(["prenom" => "ASC"])]
     private ?Acheteur $acheteur = null;
 

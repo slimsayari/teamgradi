@@ -293,7 +293,7 @@ class SerieBilletRepository extends ServiceEntityRepository
     public function findByBilletField($category, $session, $cour)
     {
         return $this->createQueryBuilder('b')
-            ->select('count(b.id) as total')
+            ->select('SUM(b.nbr) as total')
             ->andWhere('b.session = :session')
             ->andWhere('b.cour = :cour')
             ->andWhere('b.category = :category')

@@ -56,6 +56,12 @@ class CommandeRepository extends ServiceEntityRepository
                 ->setParameter('cour', $filters['Cour']->getId());
         }
 
+        if (isset($filters['Client'])) {
+            $qb->join('e.client', 'cl')
+                ->andWhere('cl.id = :client')
+                ->setParameter('client', $filters['Client']->getId());
+        }
+
         if (isset($filters['Categorie'])) {
             $qb->join('e.category', 'cat')
                 ->andWhere('cat.id = :categorie')
@@ -63,7 +69,7 @@ class CommandeRepository extends ServiceEntityRepository
         }
 
         if (isset($filters['Statut'])) {
-            $qb->join('e.attribution', 'a') // supposons que la relation vers Attribution s'appelle 'attribution' dans l'entité Billet
+            $qb->join('e.attributions', 'a') // supposons que la relation vers Attribution s'appelle 'attribution' dans l'entité Billet
             ->andWhere('a.statut = :statut')
                 ->setParameter('statut', $filters['Statut']);
         }

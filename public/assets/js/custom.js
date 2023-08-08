@@ -171,16 +171,6 @@ $(function (){
 });
 
 $(document).ready(function() {
-    $('.field-collection-item .session').each(function (i, e) {
-        var selectElement = $(this); // le select actuel
-
-        // Si le select actuel n'a pas d'options
-        if (selectElement.find('option').length === 0) {
-            // Ajoute la classe 'serieToHide' à l'élément parent '.field-collection-item'
-            selectElement.closest('.field-collection-item').addClass('serieToHide');
-        }
-    });
-
     $('.field-collection-item .eventtohide').each(function (i, e) {
         var selectElement = $(this); // le select actuel
         selectElement.closest('.form-group').hide();

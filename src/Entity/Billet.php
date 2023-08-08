@@ -23,7 +23,7 @@ class Billet
     #[ORM\OrderBy(["nom" => "ASC"])]
     private ?Cour $cour = null;
 
-    #[ORM\ManyToOne(targetEntity: SerieBillet::class, cascade: ['persist', 'remove'], inversedBy: 'billets')]
+    #[ORM\ManyToOne(targetEntity: SerieBillet::class, cascade: ['persist'], inversedBy: 'billets')]
     private ?SerieBillet $serieBillet = null;
 
     #[ORM\ManyToOne]
@@ -33,13 +33,13 @@ class Billet
     #[ORM\Column(type: "integer", nullable: true)]
     private ?int $nbr = null;
 
-    #[ORM\Column(length: 50, nullable: true)]
+    #[ORM\Column(length: 255, nullable: true)]
     private ?string $escalier = null;
 
-    #[ORM\Column(length: 30, nullable: true)]
+    #[ORM\Column(length: 255, nullable: true)]
     private ?string $rang = null;
 
-    #[ORM\Column(length: 20, nullable: true)]
+    #[ORM\Column(length: 255, nullable: true)]
     private ?string $place = null;
 
     #[ORM\ManyToOne(targetEntity: Acheteur::class)]
@@ -69,7 +69,7 @@ class Billet
     #[ORM\OrderBy(["codeSession" => "ASC"])]
     private ?Session $session = null;
 
-    #[ORM\OneToOne(mappedBy: "billet", targetEntity: Attribution::class)]
+    #[ORM\OneToOne(mappedBy: "billet", targetEntity: Attribution::class, cascade: ['remove'])]
     private $attribution;
 
     #[ORM\Column(type: Types::TEXT, nullable: true)]

@@ -223,35 +223,35 @@ class Client
         return $this->couleur->getCode();
     }
 
-    public function getTotalCommandes(?int $eventId = null): float
+    public function getTotalCommandes(?int $eventId = null, ?string $statut = 'all'): float
     {
         $total = 0;
-        /** @var SerieBillet $serieBillet */
-        /*foreach ($this->getSerieBillets() as $serieBillet) {
-            if(!is_null($eventId) && $serieBillet->getSession()->getEvent()->getId() == $eventId) {
-                $total += ($serieBillet->getTarif()) + $serieBillet->getCommision();
+        /** @var Commande $commande */
+        foreach ($this->getCommandes() as $commande) {
+            if(!is_null($eventId) && $commande->getSession()->getEvent()->getId() == $eventId && ($statut == "all" || ($statut == $commande->getStatut()))) {
+                $total += $commande->getTotal();
             }
-        }*/
+        }
 
         return $total;
     }
 
-    public function getTotalSerieBillet(?int $eventId = null): int
+    public function getTotalSerieBillet(?int $eventId = null, ?string $statut = 'all'): int
     {
         $count = 0;
-        /*foreach ($this->getSerieBillets() as $serieBillet) {
-            if (!is_null($eventId) && $serieBillet->getSession()->getEvent()->getId() == $eventId) $count++;
-        }*/
+        foreach ($this->getCommandes() as $commande) {
+            if (!is_null($eventId) && $commande->getSession()->getEvent()->getId() == $eventId && ($statut == "all" || ($statut == $commande->getStatut()))) $count++;
+        }
         return $count;
     }
 
-    public function getTotalBillet(?int $eventId = null): int
+    public function getTotalBillet(?int $eventId = null, ?string $statut = 'all'): int
     {
         $total = 0;
-        /** @var SerieBillet $serieBillet */
-        /*foreach ($this->getSerieBillets() as $serieBillet) {
-            if (!is_null($eventId) && $serieBillet->getSession()->getEvent()->getId() == $eventId) $total += $serieBillet->getNbr();
-        }*/
+        /** @var Commande $commande */
+        foreach ($this->getCommandes() as $commande) {
+            if (!is_null($eventId) && $commande->getSession()->getEvent()->getId() == $eventId && ($statut == "all" || ($statut == $commande->getStatut()))) $total += $commande->getNbr();
+        }
 
         return $total;
     }
@@ -259,9 +259,19 @@ class Client
     /**
      * @return Collection<int, Commande>
      */
-    public function getCommandes(): Collection
+    public function getCommandes(): array
     {
-        return $this->commandes;
+        $currentEventId = null;
+        if (isset($_COOKIE['current_event_id'])) {
+            $currentEventId = $_COOKIE['current_event_id'];
+        }
+        $commandes = [];
+        foreach ($this->commandes as $commande) {
+            if($commande->getEvent()->getId() == $currentEventId) {
+                $commandes[] = $commande;
+            }
+        }
+        return $commandes;
     }
 
     public function addCommande(Commande $commande): self

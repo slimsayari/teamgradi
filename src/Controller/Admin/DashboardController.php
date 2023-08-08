@@ -12,6 +12,7 @@ use App\Entity\Gestionnaire;
 use App\Entity\SerieBillet;
 use App\Entity\Session;
 use App\Repository\CategoryRepository;
+use App\Repository\CourRepository;
 use App\Repository\SessionRepository;
 use App\Services\BilletService;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Dashboard;
@@ -47,6 +48,12 @@ class DashboardController extends AbstractDashboardController
             ])
             ->add('cour', EntityType::class, [
                 'class' => Cour::class,
+                'query_builder' => function (CourRepository $er) use ($eventId) {
+                    return $er->createQueryBuilder('a')
+                        ->where('a.event = :currentEventId')
+                        ->setParameter('currentEventId', $eventId)
+                        ->orderBy('a.nom', 'ASC');
+                },
                 'choice_label' => 'nom',
                 'required' => false
             ])
