@@ -362,4 +362,27 @@ class Billet
         setlocale(LC_ALL, 'fr_FR.utf8');
         return strftime('%A %d %B %Y', ($this->dateAchat) ? $this->dateAchat->getTimestamp() : time());
     }
+
+    public function getClient(): ?string
+    {
+        if(!is_null($this->attribution)) return $this->attribution->getCommande()->getClient()->getFullName();
+        return '';
+    }
+
+    public function getSpectateur(): ?string
+    {
+        if(!is_null($this->attribution)) return $this->attribution->getSpectateur()->getNom();
+        return '';
+    }
+
+    public function getStatut(): ?string
+    {
+        if(!is_null($this->attribution)) return $this->attribution->getStatut();
+        return Commande::COMMANDE_STATUS_SAISIE;
+    }
+
+    public function getNoteSerie(): ?string
+    {
+        return $this->getSerieBillet()->getNote();
+    }
 }

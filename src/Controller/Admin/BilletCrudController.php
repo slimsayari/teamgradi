@@ -9,6 +9,7 @@ use App\Entity\Category;
 use App\Entity\Commande;
 use App\Entity\CommandeActions;
 use App\Entity\Cour;
+use App\Entity\Events;
 use App\Entity\SerieBillet;
 use App\Entity\Session;
 use App\Filter\Event\EventFilteredEntityFilter;
@@ -22,6 +23,10 @@ use Doctrine\ORM\EntityRepository;
 use Doctrine\ORM\QueryBuilder;
 use EasyCorp\Bundle\EasyAdminBundle\Collection\FieldCollection;
 use EasyCorp\Bundle\EasyAdminBundle\Collection\FilterCollection;
+use EasyCorp\Bundle\EasyAdminBundle\Config\Action;
+use EasyCorp\Bundle\EasyAdminBundle\Config\Actions;
+use EasyCorp\Bundle\EasyAdminBundle\Config\Option\EA;
+use EasyCorp\Bundle\EasyAdminBundle\Context\AdminContext;
 use EasyCorp\Bundle\EasyAdminBundle\Controller\AbstractCrudController;
 use EasyCorp\Bundle\EasyAdminBundle\Dto\EntityDto;
 use EasyCorp\Bundle\EasyAdminBundle\Dto\SearchDto;
@@ -33,6 +38,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Field\TextField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\NumberField;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Filters;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Crud;
+use EasyCorp\Bundle\EasyAdminBundle\Router\AdminUrlGenerator;
 use Symfony\Component\HttpFoundation\File\Exception\FileException;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -105,22 +111,16 @@ class BilletCrudController extends AbstractCrudController
     {
         // placed to service for custom specifiq random conditions
         /** @var Billet $entityInstance */
-        $qty = 1;
-        $nbmax = 999 - $qty;
-        $randomEscalierNumber = random_int(100, $nbmax);
-        $randomEscalier = 'X-' . $randomEscalierNumber;
-        $randomRangNumber = random_int(100, $nbmax);
-        $randomRang = 'Y-' . $randomRangNumber;
-        $randomPlaceNumber = random_int(100, $nbmax);
-        $randomPlace = 'Z-' . $randomPlaceNumber;
-
+        $newPlaces = explode(',', $entityInstance->getSerieBillet()->getPlace());
+        $newPlace = end($newPlaces);
+        $newPlace = $newPlace++;
         $entityInstance->setSession($entityInstance->getSerieBillet()->getSession());
-
         $entityInstance->setNbr(1);
-        $entityInstance->setEscalier($randomEscalier);
-        $entityInstance->setRang($randomRang);
-        $entityInstance->setPlace($randomPlace);
-
+        $entityInstance->setEscalier($entityInstance->getSerieBillet()->getEscalier());
+        $entityInstance->setRang($entityInstance->getSerieBillet()->getRang());
+        $entityInstance->setPlace($newPlace);
+        $entityInstance->getSerieBillet()->setPlace($entityInstance->getSerieBillet()->getPlace().', '.$newPlace);
+        $entityInstance->getSerieBillet()->setNbr($entityInstance->getSerieBillet()->getNbr()+1);
         $entityManager->persist($entityInstance);
         $entityManager->flush();
     }
@@ -157,7 +157,39 @@ class BilletCrudController extends AbstractCrudController
         return $qb;
     }
 
-    public function configureFilters(Filters $filters): Filters
+    public function configureActions(Actions $actions): Actions
+    {
+        return $actions
+            // remove the delete action for this CRUD controller
+            ->disable('delete');
+    }
+
+    public function delete(AdminContext $context)
+    {
+        /** @var Billet $entityInstance */
+        $entityInstance = $context->getEntity()->getInstance();
+        $entityManager = $this->getDoctrine()->getManager();
+        /** @var SerieBillet $serieBillet */
+        $serieBillet = $entityInstance->getSerieBillet();
+        $places = $serieBillet->getPlace();
+        $explodePlace = explode(',', $places);
+        $newPlaces = '';
+        $i = 0;
+        foreach ($explodePlace as $place) {
+            if(trim($place) != $entityInstance->getPlace()) {
+                if($newPlaces == '') $newPlaces .= $place;
+                else $newPlaces .= ', '.trim($place);
+                $i++;
+            }
+        }
+        $serieBillet->setPlace($newPlaces);
+        $serieBillet->setNbr($i);
+        $entityManager->remove($entityInstance);
+        $entityManager->flush();
+        return $this->redirect($this->container->get(AdminUrlGenerator::class)->setAction(Action::INDEX)->unset(EA::ENTITY_ID)->generateUrl());
+    }
+
+        public function configureFilters(Filters $filters): Filters
     {
         $request = $this->get('request_stack')->getCurrentRequest();
         $eventId = $request->cookies->get('current_event_id');
@@ -187,6 +219,7 @@ class BilletCrudController extends AbstractCrudController
     public function configureCrud(Crud $crud): Crud
     {
         return $crud
+            ->setDefaultSort(['session.codeSession' => 'ASC'])
             ->setPaginatorPageSize(10000); // Set default page size here
     }
 
@@ -196,18 +229,19 @@ class BilletCrudController extends AbstractCrudController
         $eventId = $request->cookies->get('current_event_id');
 
         if ($pageName === Crud::PAGE_INDEX) {
-            yield AssociationField::new('acheteur');
             yield DateField::new('session.date', 'Date')->setFormat('dd/MM/Y');
-            yield TextField::new('cour.nom', 'Stade');
-            yield TextField::new('session.design.name', 'Sport');
             yield TextField::new('session.codeSession', 'Code');
-            yield TextField::new('session.description', 'Match');
+            yield TextField::new('session.description', 'Match')->setTemplatePath('admin/SerieBillet/fields/match.html.twig');
             yield TextField::new('category.nom', 'Catégorie');
             yield TextField::new('tribune.nom', 'Tribune');
             yield TextField::new('escalier');
             yield TextField::new('rang');
             yield TextField::new('place');
-            yield NumberField::new('tarif');
+            yield AssociationField::new('acheteur');
+            yield TextField::new('client');
+            yield TextField::new('spectateur');
+            yield TextField::new('statut');
+            yield TextField::new('note', 'Note Série')->setTemplatePath('admin/Acheteur/fields/note.html.twig');
         } else {
             yield AssociationField::new('acheteur');
             yield AssociationField::new('serieBillet')->setFormTypeOptions([

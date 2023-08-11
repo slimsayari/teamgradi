@@ -163,6 +163,7 @@ class CommandeCrudController extends AbstractCrudController
     public function configureCrud(Crud $crud): Crud
     {
         return $crud
+            ->setDefaultSort(['session.codeSession' => 'DESC'])
             ->setPaginatorPageSize(10000); // Set default page size here
     }
 

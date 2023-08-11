@@ -20,6 +20,10 @@
             {{ form_widget(form.categorie) }}
         </div>
         <div class="form-group mx-sm-3 mb-2">
+            {{ form_label(form.sport) }}
+            {{ form_widget(form.sport) }}
+        </div>
+        <div class="form-group mx-sm-3 mb-2">
             {{ form_label(form.dateFrom) }}
             {{ form_widget(form.dateFrom, {'attr': {'type': 'date'}}) }}
         </div>
@@ -119,7 +123,7 @@
                         <td scope="col">{{ sessionData.data.codeSession }}</td>
                         <td scope="col">{{ sessionData.data.designationSession }}</td>
                         <td scope="col">{{ sessionData.data.date|date('d/m/Y') }}</td>
-                        <td scope="col">{{ sessionData.data.heure_start|date('HH:MM') ~ ' - ' ~ sessionData.data.heure_end|date('HH:MM') }}</td>
+                        <td scope="col">{{ sessionData.data.heure_start|date('H:i') ~ ' - ' ~ sessionData.data.heure_end|date('H:i') }}</td>
                         <td scope="col">{{ sessionData.data.courName }}</td>
                         {% for key, category in categories %}
                             <td style="font-weight: bold;">{{ sessionData[key] }}</td>
@@ -176,7 +180,7 @@
                         <td scope="col">{{ sessionData.data.codeSession }}</td>
                         <td scope="col">{{ sessionData.data.designationSession }}</td>
                         <td scope="col">{{ sessionData.data.date|date('d/m/Y') }}</td>
-                        <td scope="col">{{ sessionData.data.heure_start|date('HH:MM') ~ ' - ' ~ sessionData.data.heure_end|date('HH:MM') }}</td>
+                        <td scope="col">{{ sessionData.data.heure_start|date('H:i') ~ ' - ' ~ sessionData.data.heure_end|date('H:i') }}</td>
                         <td scope="col">{{ sessionData.data.courName }}</td>
                         {% for key, category in categories %}
                             <td style="font-weight: bold;">{{ sessionData[key] }}</td>

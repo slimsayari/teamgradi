@@ -15,7 +15,7 @@ use App\Entity\User;
 use App\Filter\Event\EventFilteredEntityFilter;
 use App\Form\SerieBilletFormType;
 use App\Repository\SerieBilletRepository;
-use App\Services\FilterFactory;
+use App\Services\SerieBilletManager;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\EntityRepository;
 use Doctrine\ORM\QueryBuilder;
@@ -57,11 +57,11 @@ use Symfony\Component\Security\Core\Exception\InvalidCsrfTokenException;
 
 class AcheteurCrudController extends AbstractCrudController
 {
-    private $filterFactory;
+    private $serieBilletManager;
 
-    public function __construct(FilterFactory $filterFactory)
+    public function __construct(SerieBilletManager $serieBilletManager)
     {
-        $this->filterFactory = $filterFactory;
+        $this->serieBilletManager = $serieBilletManager;
     }
 
     public function acheteurSaisie(Request $request, SerieBilletRepository $serieBilletRepository): Response
@@ -172,58 +172,9 @@ class AcheteurCrudController extends AbstractCrudController
         /** @var Acheteur $entityInstance */
         /** @var SerieBillet $serieBillet */
         foreach ($entityInstance->getSerieBillets() as $serieBillet) {
-            $qty = $serieBillet->getNbr();
-            $nbmax = 999 - $qty;
-
-            if($serieBillet->getTribune()->getNom() === 'Aléatoire') {
-                if (is_null($serieBillet->getEscalier())) {
-                    $randomEscalierNumber = random_int(100, $nbmax);
-                    $randomEscalier = 'X-' . $randomEscalierNumber;
-                    $serieBillet->setEscalier($randomEscalier);
-                }
-                if (is_null($serieBillet->getRang())) {
-                    $randomRangNumber = random_int(100, $nbmax);
-                    $randomRang = 'Y-' . $randomRangNumber;
-                    $serieBillet->setRang($randomRang);
-                }
-                if (is_null($serieBillet->getPlace())) {
-                    $randomPlaceNumber = random_int(100, $nbmax);
-                    $randomPlace = 'Z-' . $randomPlaceNumber;
-                    $serieBillet->setPlace($randomPlace);
-                }
-            } else {
-                $places = explode(',', $serieBillet->getPlace());
-            }
-
-            if (is_null($serieBillet->getId()) || empty($serieBillet->getId())) {
-                for ($i = 1; $i <= $qty; $i++) {
-                    $billet = new Billet();
-                    $billet->setSerieBillet($serieBillet)
-                        ->setAcheteur($serieBillet->getAcheteur())
-                        ->setActive($serieBillet->isActive())
-                        ->setCategory($serieBillet->getCategory())
-                        ->setCommision($serieBillet->getCommision())
-                        ->setCour($serieBillet->getCour())
-                        ->setDateAchat($serieBillet->getDateAchat())
-                        ->setNbr(1)
-                        ->setNote($serieBillet->getNote())
-                        ->setPapier($serieBillet->isPapier())
-                        ->setSession($serieBillet->getSession())
-                        ->setTarif($serieBillet->getTarif())
-                        ->setTribune($serieBillet->getTribune());
-                    if($serieBillet->getTribune()->getNom() === 'Aléatoire') {
-                        $billet->setEscalier('X-' . $randomEscalierNumber)
-                            ->setPlace('Y-' . $randomPlaceNumber + $i)
-                            ->setRang('Z-' . $randomRangNumber);
-                    } else {
-                        $billet->setEscalier($serieBillet->getEscalier())
-                            ->setRang($serieBillet->getRang())
-                            ->setPlace($serieBillet->getPlace());
-                    }
-                    $entityManager->persist($billet);
-                }
-            }
+            $this->serieBilletManager->updateSerieBillet($serieBillet);
         }
+
         $entityManager->persist($entityInstance);
         $entityManager->flush();
     }
@@ -303,9 +254,9 @@ class AcheteurCrudController extends AbstractCrudController
             'edit_form' => $editForm,
             'entity' => $context->getEntity(),
             'eventId' => $eventId,
-            'totalCommandes' => $context->getEntity()->getInstance()->getTotalCommandes($eventId),
-            'totalSerieBillet' => $context->getEntity()->getInstance()->getTotalSerieBillet($eventId),
-            'totalBillet' => $context->getEntity()->getInstance()->getTotalBillet($eventId),
+            'totalCommandes' => $context->getEntity()->getInstance()->getTotalCommandes(),
+            'totalSerieBillet' => $context->getEntity()->getInstance()->getTotalSerieBillet(),
+            'totalBillet' => $context->getEntity()->getInstance()->getTotalBillet(),
         ]));
 
         $event = new AfterCrudActionEvent($context, $responseParameters);

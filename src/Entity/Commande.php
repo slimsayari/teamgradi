@@ -84,7 +84,7 @@ class Commande
 
     public function __construct()
     {
-        $this->statut = self::COMMANDE_STATUS_NOT_DEFINED;
+        $this->statut = self::COMMANDE_STATUS_SAISIE;
         $this->attributions = new ArrayCollection();
         $this->spectateurs = new ArrayCollection();
         $this->commandeActions = new ArrayCollection();

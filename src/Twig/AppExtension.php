@@ -3,6 +3,7 @@
 namespace App\Twig;
 
 use App\Entity\Billet;
+use App\Entity\Commande;
 use Twig\Extension\AbstractExtension;
 use Twig\TwigFunction;
 use Doctrine\ORM\EntityManagerInterface;
@@ -22,9 +23,10 @@ class AppExtension extends AbstractExtension
         ];
     }
 
-    public function calculateBillet(int $category, int $session, int $cour)
+    public function calculateBillet(int $session)
     {
-       $billets = $this->entityManager->getRepository(Billet::class)->findByBilletField($category,$session,$cour);
+       $billets = $this->entityManager->getRepository(Billet::class)->findByBilletField($session);
+       $somme = $this->entityManager->getRepository(Commande::class)->findSumByBilletField($session);
        $dispo = 0;
        /** @var Billet $billet */
         foreach ($billets as $billet) {
@@ -32,7 +34,7 @@ class AppExtension extends AbstractExtension
        }
         return [
             'dispo' => $dispo,
-            'total' => count($billets)
+            'total' => is_null($somme) ? 0 : $somme
         ];
     }
 }

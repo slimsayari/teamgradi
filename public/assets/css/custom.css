@@ -803,7 +803,13 @@ div#modal-delete  button.btn.btn-secondary {
     margin-top: 15px !important;
 }
 tr.add_separator {
-    border-top: 5px solid #00a945 !important;
+    border-top: 3px solid #b160bd !important;
+}
+tr.add_moyen_separator {
+    border-top: 6px solid #c5e85a !important;
+}
+tr.add_gros_separator {
+    border-top: 12px solid #000000 !important;
 }
 .row.billet tfoot , .row.comm tfoot , .row.bc tfoot {
     background: #03A9F4 !important;
@@ -886,4 +892,445 @@ button.btn.btn-link.btn-link-danger.field-collection-delete-button {
 }
 .accordion-button {
     width: 95% !important;
+}
+
+/* optimisation */
+.content-header-title .title {
+    font-size: 14px;
+}
+
+.form-group label {
+    font-size: 12px;
+    padding-bottom: 0 !important;
+}
+
+section.main-content article form.form-inline div {
+    padding: 0 !important;
+}
+
+section.main-content select {
+    height: 30px !important;
+}
+
+.form-control {
+    height: 30px !important;
+    border-radius: 0 !important;
+}
+
+.btn {
+    height: 30px;
+    padding: 0 10px !important;
+}
+
+.clearfix {
+    display: none;
+}
+
+h3 {
+    font-size: 14px;
+    padding-top: 8px;
+}
+
+header.header-top {min-height: auto !important;}
+
+.datagrid thead a, .datagrid thead span {
+    padding: 0 !important;
+    font-size: 11px;
+}
+
+.datagrid thead th {
+    height: 8mm;
+    border: none !important;
+    padding: 0 5px !important;
+    border: none !important;
+}
+
+.datagrid tbody td {
+    padding: 0 5px !important;
+}
+
+.datagrid tbody td {
+    font-size: 12px !important;
+    height: 8mm !important;
+}
+
+section.content-header {
+    padding-bottom: 0 !important;
+}
+
+button.action-save, .page-actions a {
+    font-size: 12px;
+    padding-bottom: 0 !important;
+    padding-top: 3px !important;
+}
+
+table .actions a.dropdown-item {
+    width: 23px !important;
+    height: 23px !important;
+    padding: 2px !important;
+}
+
+.banner {
+    height: 80px !important;
+    min-height: 80px !important;
+}
+
+.content-top .content-search .content-search-label input.is-blank {
+    height: 30px !important;
+}
+
+.content-top .content-search .content-search-icon {
+    height: 25px;
+    width: 25px;
+    padding: 4px;
+}
+
+h2 {
+    font-size: 16px;
+}
+
+.form-widget .form-select, .field-text.form-group input, .field-number.form-group input {
+    height: 30px !important;
+    padding: 0 5px !important;
+    border-radius: 0 !important;
+}
+
+.form-widget textarea.form-control {
+    padding: 10px !important;
+}
+
+section.main-content article form div {
+}
+
+.col-md-6.col-xxl-5 {
+    width: 50% !important;
+}
+
+.col-md-9.col-xxl-7 {
+    width: 50% !important;
+}
+
+.col-md-7.col-xxl-6 {
+    width: 50% !important;
+    
+    
+}
+
+section.main-content article form .row {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    gap: 0px !important;
+}
+
+.flex-fill {
+    display: none !important;
+}
+
+.form-group {
+    padding: 0 !important;
+}
+
+.tab-content {
+    padding: 10px 0 !important;
+}
+
+section.main-content article form  .col-md-6 {
+    width: 50% !important;
+}
+
+
+label.form-label {
+    font-size: 12px;
+}
+
+.content-header .page-actions {
+    margin-bottom: 10px !important;
+}
+
+button#attribuer-button {
+    margin-top: 20px !important;
+}
+
+button#desattribuer-button {
+    margin-top: 20px !important;
+}
+
+section.main-content article form {
+    margin-bottom: 5px !important;
+}
+
+.mb-3 {
+    margin-top: 0 !important;
+    margin-bottom: 5px !important;
+}
+
+
+/* 10-08-2023 */
+
+.datagrid thead th:first-child {
+    width: 30px !important;
+}
+
+th.header-for-field-text.text- {
+    width: 160px !important;
+}
+
+th.header-for-field-association.text- {
+    width: 200px;
+}
+
+th.header-for-field-textarea.text- {
+    width: 60px;
+}
+
+
+table.table.datagrid {
+    /* width: fit-content !important; */
+    max-width: 100%;
+    margin: 0;
+}
+
+table.table.datagrid thead {
+    position: sticky;
+    top: 100px;
+    z-index: 1;
+    border: none !important;
+    height: 30px;
+}
+
+.datagrid tbody tr:nth-child(2n-1) {
+    background: #fff !important;
+}
+
+.datagrid tbody td {border-color: #ccc !important;padding: 0 2px !important;height: 33px !important;margin: 0 !important;border: 1px solid  #ccc !important;margin-top: 0 !important;line-height: 0px !important;}
+
+header.header-top {
+    position: fixed;
+    width: 100%;
+    top: 0;
+    left: 0;
+}
+
+.wrapper {
+    margin-top: 100px;
+}
+
+.datagrid td.actions {
+    justify-content: start !important;
+    box-shadow: none !important;
+    position: relative;
+    border: none !important;
+    border-top: 1px solid !important;
+    border-bottom: 1px solid !important;
+    padding: 0 0px !important;
+    border-color: #ccc !important;
+    position: relative;
+    top: 1px;
+}
+
+.datagrid tbody tr:nth-child(2n) {
+    background: #fff !important;
+}
+
+th.field-virtual.header-for-field-text.text- {
+    width: 100px !important;
+}
+
+.datagrid tbody td span {
+    height: 30px !important;
+}
+
+.datagrid tbody td:first-child {
+    border-top: none !important;
+}
+
+.datagrid tbody {
+    box-shadow: none !important;
+    border: none !important;
+    position: relative;
+}
+
+.datagrid thead th {
+    border: none !important;
+    box-shadow: none !important;
+}
+
+.row.attri thead {
+    position: sticky;
+    top: 0;
+}
+
+.mb-3 {
+    display: flex !important;
+    align-items: center;
+    justify-content: space-between !important;
+}
+
+.mb-3 label {
+    width: 110px;
+}
+
+button.btn.btn-primary {
+    width: fit-content !important;
+}
+
+section.main-content article form {
+    padding: 5px !important;
+}
+
+.tab-content {
+    background: #f3f3f3 !important;
+}
+
+
+.alert {
+    padding: 0 10px !important;
+    margin: 5px auto !important;
+}
+
+section.main-content article form .row {
+    margin-right: 0 !important;
+    margin-left: 0 !important;
+}
+
+button#form_submit {margin-top: 0 !important;}
+
+.col-12 thead {
+    position: sticky;
+    top: 100px;
+}
+
+.col-12 thead th {
+    padding: 0 !important;
+}
+
+.table-bordered>:not(caption)>*>* {
+    border-width: 1px !important;
+    padding: 0 5px !important;
+}
+ td.text-.field-text[data-label="Match"] {
+    width: 340px !important;
+}
+body#ea-index-Client th.header-for-field-text_editor.text- {
+    width: 110px !important;
+}
+
+/*
+section.main-content article form div {
+    width: initial !important;
+}*/
+
+.field-text.form-group {
+    display: flex !important;
+    align-items: center !important;
+    gap: 0 10px !important;
+    margin-bottom: 5px !important;
+}
+
+.field-association.form-group {
+    display: flex !important;
+    align-items: center;
+    gap: 0 10px !important;
+}
+
+th.field-virtual.header-for-field-date.text- {
+    width: 90px !important;
+}
+
+td.text-.field-text[data-label="Stade"] {
+    width: 220px !important;
+}
+
+td.text-.field-number {
+    width: 80px !important;
+}
+button#attribuer-button {
+    margin-top: 0 !important;
+}
+
+button#desattribuer-button {
+    margin-top: 0 !important;
+}
+
+button#form_filter {
+    margin-top: 0 !important;
+}
+
+td.actions.actions-as-dropdown i {
+    padding-top: 3px !important;
+}
+td.text-.field-text[data-label="Sport"] {
+    width: 120px !important;
+}
+section.main-content select {
+    max-width: 180px;
+}
+.form-group.mb-2 {
+    display: flex;
+    align-items: center;
+    gap: 0 20px;
+}
+.form-check {
+    padding-left: 0 !important;
+    font-size: 12px;
+    max-width: 200px;
+    white-space: nowrap;
+}
+td {
+    white-space: nowrap;
+}
+[name="billet_edit_form"] .mb-3 {
+    justify-content: start !important;
+}
+
+[name="billet_edit_form"] .mb-3 select {
+    position: relative;
+    left: -13px;
+}
+.form-group label {
+    width: 100px !important;
+}
+
+.form-widget textarea.form-control {
+    border-radius: 0 !important;
+}
+
+.field-textarea.form-group {
+    display: flex !important;
+    align-items: center;
+    gap: 10px 10px;
+}
+.form-group label {
+    width: 100px !important;
+}
+
+.form-widget textarea.form-control {
+    border-radius: 0 !important;
+    height: 50px !important;
+}
+
+.field-textarea.form-group {
+    display: flex !important;
+    align-items: center;
+    gap: 10px 10px;
+}
+
+.form-widget .form-select, .field-text.form-group input, .field-number.form-group input {
+    max-width: 200px;
+}
+
+section.main-content article form .col-md-6.col-xxl-5 {
+    width: fit-content !important;
+}
+
+.form-widget textarea.form-control {
+    resize: auto !important;
+}
+
+#ea-index-Billet table .couleurBlanc, #tab_billet_attr tbody .couleurBlanc {
+    background-color: white !important;
+}
+
+#ea-index-Billet table .couleurGris, #tab_billet_attr tbody .couleurGris {
+    background-color: #DCDCDC !important;
 }

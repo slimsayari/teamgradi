@@ -102,7 +102,11 @@
                                                         <label for="spectateur_{{ spectateur.id }}"
                                                                class="form-label"><a
                                                                     href="{{ path('admin') ~ '?crudAction=editBillet&crudControllerFqcn=' ~ 'App\\Controller\\Admin\\BilletCrudController'|url_encode~'&entityId='~billet.id }}">Place
-                                                                ({{ billet.place }})</a></label>
+                                                                ({{ billet.place }})</a>
+                                                            <a style="font-size: 20px;" href="{{ asset('/uploads/billets/'~billet.file) }}" target="_blank"><i class="fa fa-file-pdf-o">&nbsp;</i></a>
+                                                        </label>
+                                                        {% if billet.file %}
+                                                        {% endif %}
                                                     {% else %}
                                                         <label for="spectateur_{{ spectateur.id }}"
                                                                class="form-label"><a href="#">Place </a></label>

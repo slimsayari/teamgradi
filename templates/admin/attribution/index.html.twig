@@ -22,7 +22,7 @@
     <div class="clearfix">&nbsp;</div>
     <div class="row attri">
         <div class="col-6">
-            <table class="table table-bordered table-hover">
+            <table id="tab_billet_attr" class="table table-bordered table-hover">
                 <thead>
                 <th></th>
                 <th>Match</th>
@@ -68,9 +68,7 @@
                             {% endif %}
                         </td>
                         <td>
-                            {% if billet.attribution is not null %}
-                                {{ billet.attribution.statut }}
-                            {% endif %}
+                            {{ billet.statut }}
                         </td>
                         <td><a href="{{ path('admin') ~ '?crudAction=editBillet&crudControllerFqcn=' ~ 'App\\Controller\\Admin\\BilletCrudController'|url_encode~'&entityId='~billet.id }}"><i class="fa fa-pencil">&nbsp;</i></a></td>
                     </tr>
@@ -78,7 +76,7 @@
             </table>
         </div>
         <div class="col-6">
-            <table class="table table-bordered table-hover">
+            <table id="tab_commande_attr" class="table table-bordered table-hover">
                 <thead>
                 <th></th>
                 <th>Client</th>
@@ -115,14 +113,18 @@
                         <td>{{ commande.getPrixUnitaire() }}</td>
                         <td>{{ commande.statut }} ({{ commande.getNbrBilletSameStatus() }} / {{ commande.getNbr() }})</td>
                         <td>
-                            {% set stock = stock(commande.category.id, commande.session.id, commande.cour.id) %}
-                            {% if stock.dispo > 0 %}
+                            {% set stock = stock(commande.session.id) %}
+                            {% if stock.dispo > stock.total %}
                             <span class="text-success">Disponible ({{ stock.dispo }} / {{ stock.total }})</span>
                             {% else %}
                             <span class="text-danger">Indisponible ({{ stock.dispo }} / {{ stock.total }})</span>
                             {% endif %}
                         </td>
-                        <td>{{ commande.note }}</td>
+                        <td>
+                            {% if commande.note != '' %}
+                                <span data-toggle="tooltip" data-placement="top" title="{{ commande.note }}" style="font-size: 25px;"><i class="fas fa-sticky-note">&nbsp;</i></span>
+                            {% endif %}
+                        </td>
                         <td><a href="{{ path('admin') ~ '?crudAction=editCommande&crudControllerFqcn=' ~ 'App\\Controller\\Admin\\CommandeCrudController'|url_encode~'&entityId='~commande.id }}"><i class="fa fa-pencil">&nbsp;</i></a></td>
                     </tr>
                 {% endfor %}
@@ -171,5 +173,58 @@ table.table.table-bordered svg {
                 alert('Une erreur s\'est produite lors de la désattribution.');
             });
         });
+
+        var previousValue = null;
+        var currentClass = 'couleurBlanc';
+
+        $('#tab_billet_attr tbody tr').each(function() {
+            var currentValue = $(this).find('td:eq(8)').text(); // 9ème colonne en utilisant l'indexation à 0
+
+            // Si la valeur a changé, on alterne la couleur
+            if (previousValue !== null && currentValue !== previousValue) {
+                currentClass = (currentClass === 'couleurBlanc') ? 'couleurGris' : 'couleurBlanc';
+            }
+
+            $(this).addClass(currentClass);
+            previousValue = currentValue;
+        });
+
+        var previousValue = null;
+        $('#tab_billet_attr tbody tr').each(function() {
+            var currentValue = $(this).find('td:eq(3)').text(); // colonne 10 en utilisant l'indexation à 0
+            if (previousValue !== null && currentValue !== previousValue) {
+                $(this).addClass('add_separator'); // Ajoute la classe "nouvelAcheteur" à la ligne actuelle
+            }
+            previousValue = currentValue;
+        });
+
+        var previousValue = null;
+        $('#tab_commande_attr tbody tr').each(function() {
+            var currentValue = $(this).find('td:eq(4)').text(); // colonne 10 en utilisant l'indexation à 0
+            if (previousValue !== null && currentValue !== previousValue) {
+                $(this).addClass('add_separator'); // Ajoute la classe "nouvelAcheteur" à la ligne actuelle
+            }
+            previousValue = currentValue;
+        });
+
+        var previousValue = null;
+        $('#tab_commande_attr tbody tr').each(function() {
+            var currentValue = $(this).find('td:eq(3)').text(); // colonne 10 en utilisant l'indexation à 0
+            if (previousValue !== null && currentValue !== previousValue) {
+                $(this).addClass('add_moyen_separator'); // Ajoute la classe "nouvelAcheteur" à la ligne actuelle
+            }
+            previousValue = currentValue;
+        });
+
+        var previousValue = null;
+        $('#tab_commande_attr tbody tr').each(function() {
+            var currentValue = $(this).find('td:eq(2)').text(); // colonne 10 en utilisant l'indexation à 0
+            if (previousValue !== null && currentValue !== previousValue) {
+                $(this).addClass('add_gros_separator'); // Ajoute la classe "nouvelAcheteur" à la ligne actuelle
+            }
+            previousValue = currentValue;
+        });
+
+
     </script>
 {% endblock %}
