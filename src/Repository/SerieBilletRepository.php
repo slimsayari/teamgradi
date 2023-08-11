@@ -150,11 +150,13 @@ class SerieBilletRepository extends ServiceEntityRepository
         $qb->select('s.codeSession', 's.designationSession', 's.date', 's.heure_start', 's.heure_end', 'sb.nbr', 'cat.nom as categorie', 's.id as session_id', 'c.id as cour_id', 'c.nom AS courName')
             ->join('sb.session', 's')
             ->join('s.cour', 'c')
+            ->join('s.design', 'sp')
             ->join('sb.category', 'cat');
 
         $event = (isset($data['event'])) ? $data['event'] : null;
         $session = (isset($data['session'])) ? $data['session'] : null;
         $cour = (isset($data['cour'])) ? $data['cour'] : null;
+        $sport = (isset($data['sport'])) ? $data['sport'] : null;
         $categorie = (isset($data['categorie'])) ? $data['categorie'] : null;
         $dateFrom = (isset($data['dateFrom'])) ? $data['dateFrom'] : null;
         $dateTo = (isset($data['dateTo'])) ? $data['dateTo'] : null;
@@ -169,6 +171,11 @@ class SerieBilletRepository extends ServiceEntityRepository
                 ->setParameter('eventId', $event);
         }
 
+        if ($sport) {
+            $qb->andWhere('sp.id = :sport')
+                ->setParameter('sport', $sport);
+        }
+
         if ($cour) {
             $qb->andWhere('c.id = :cour')
                 ->setParameter('cour', $cour);
@@ -176,7 +183,7 @@ class SerieBilletRepository extends ServiceEntityRepository
 
         if ($categorie) {
             $qb->andWhere('cat.nom = :categorie')
-                ->setParameter('categorie', $categorie);
+                ->setParameter('categorie', $categorie->getNom());
         }
 
         if ($dateFrom) {

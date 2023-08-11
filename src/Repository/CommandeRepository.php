@@ -69,8 +69,7 @@ class CommandeRepository extends ServiceEntityRepository
         }
 
         if (isset($filters['Statut'])) {
-            $qb->join('e.attributions', 'a') // supposons que la relation vers Attribution s'appelle 'attribution' dans l'entité Billet
-            ->andWhere('a.statut = :statut')
+            $qb->andWhere('e.statut = :statut')
                 ->setParameter('statut', $filters['Statut']);
         }
 
@@ -84,6 +83,8 @@ class CommandeRepository extends ServiceEntityRepository
                 ->setParameter('statut', Commande::COMMANDE_STATUS_DESACTIVER);
         }
 
+        $qb->addOrderBy('e.session', 'DESC');
+
         return $qb->getQuery()->getResult();
     }
 
@@ -94,12 +95,14 @@ class CommandeRepository extends ServiceEntityRepository
         $qb->select('s.codeSession', 's.designationSession', 's.date', 's.heure_start', 's.heure_end', 'sb.nbr', 'cat.nom as categorie', 's.id as session_id', 'c.id as cour_id', 'c.nom AS courName')
             ->join('sb.session', 's')
             ->join('s.cour', 'c')
+            ->join('s.design', 'sp')
             ->join('sb.category', 'cat');
 
         $event = (isset($data['event'])) ? $data['event'] : null;
         $session = (isset($data['session'])) ? $data['session'] : null;
         $cour = (isset($data['cour'])) ? $data['cour'] : null;
         $categorie = (isset($data['categorie'])) ? $data['categorie'] : null;
+        $sport = (isset($data['sport'])) ? $data['sport'] : null;
         $dateFrom = (isset($data['dateFrom'])) ? $data['dateFrom'] : null;
         $dateTo = (isset($data['dateTo'])) ? $data['dateTo'] : null;
 
@@ -118,9 +121,14 @@ class CommandeRepository extends ServiceEntityRepository
                 ->setParameter('cour', $cour);
         }
 
+        if ($sport) {
+            $qb->andWhere('sp.id = :sport')
+                ->setParameter('sport', $sport);
+        }
+
         if ($categorie) {
             $qb->andWhere('cat.nom = :categorie')
-                ->setParameter('categorie', $categorie);
+                ->setParameter('categorie', $categorie->getNom());
         }
 
         if ($dateFrom) {
@@ -136,4 +144,18 @@ class CommandeRepository extends ServiceEntityRepository
         return $qb->getQuery()
             ->getResult();
     }
+
+
+    public function findSumByBilletField($session)
+    {
+        return $this->createQueryBuilder('b')
+            ->select('SUM(b.nbr) as total')
+            ->andWhere('b.session = :session')
+            ->andWhere('b.statut = :statut')
+            ->setParameter('session', $session)
+            ->setParameter('statut', Commande::COMMANDE_STATUS_SAISIE)
+            ->getQuery()
+            ->getSingleScalarResult();
+    }
+
 }

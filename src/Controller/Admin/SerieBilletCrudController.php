@@ -84,7 +84,7 @@ class SerieBilletCrudController extends AbstractCrudController
         $entityInstance->setEscalier($randomEscalier);
         $entityInstance->setRang($randomRang);
         $entityInstance->setPlace($randomPlace);
-
+        $places = '';
         for ($i = 1; $i <= $qty; $i++) {
             $billet = new Billet();
             $billet->setSerieBillet($entityInstance)
@@ -94,17 +94,29 @@ class SerieBilletCrudController extends AbstractCrudController
                 ->setCommision($entityInstance->getCommision())
                 ->setCour($entityInstance->getCour())
                 ->setDateAchat($entityInstance->getDateAchat())
-                ->setEscalier('X-' . $randomEscalierNumber + $i)
                 ->setNbr(1)
                 ->setNote($entityInstance->getNote())
                 ->setPapier($entityInstance->isPapier())
-                ->setPlace('Y-' . $randomPlaceNumber + $i)
-                ->setRang('Z-' . $randomRangNumber + $i)
                 ->setSession($entityInstance->getSession())
                 ->setTarif($entityInstance->getTarif())
                 ->setTribune($entityInstance->getTribune());
+            if($entityInstance->getTribune()->getNom() === 'Aléatoire') {
+                $billet->setEscalier('X-' . $randomEscalierNumber)
+                    ->setPlace('Z-' . $randomPlaceNumber + $i)
+                    ->setRang('Y-' . $randomRangNumber);
+                if($places == '') $places .= $billet->getPlace();
+                else $places .= ', '.$billet->getPlace();
+            } else {
+                $placeExplode = explode(',', $entityInstance->getPlace());
+                $billet->setEscalier($entityInstance->getEscalier())
+                    ->setRang($entityInstance->getRang())
+                    ->setPlace($placeExplode[$i-1]);
+            }
             $entityManager->persist($billet);
             $entityManager->flush();
+        }
+        if($entityInstance->getTribune()->getNom() === 'Aléatoire') {
+            $entityInstance->setPlace($places);
         }
 
         $entityManager->persist($entityInstance);

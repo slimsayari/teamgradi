@@ -6,7 +6,7 @@ use App\Entity\Attribution;
 use App\Entity\Client;
 use App\Entity\Commande;
 use App\Entity\Couleur;
-use App\Entity\Cour;
+use EasyCorp\Bundle\EasyAdminBundle\Field\TextareaField;
 use App\Entity\ModePaiement;
 use App\Entity\Spectateur;
 use App\Entity\Statut;

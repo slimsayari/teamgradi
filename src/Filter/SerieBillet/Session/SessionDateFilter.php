@@ -10,6 +10,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Dto\FilterDataDto;
 use EasyCorp\Bundle\EasyAdminBundle\Filter\FilterTrait;
 use EasyCorp\Bundle\EasyAdminBundle\Form\Filter\Type\DateTimeFilterType;
 use EasyCorp\Bundle\EasyAdminBundle\Form\Type\ComparisonType;
+use Symfony\Component\Form\Extension\Core\Type\DateType;
 
 class SessionDateFilter implements FilterInterface
 {
@@ -21,7 +22,7 @@ class SessionDateFilter implements FilterInterface
             ->setFilterFqcn(__CLASS__)
             ->setProperty($propertyName)
             ->setLabel($label)
-            ->setFormType(DateTimeFilterType::class)
+            ->setFormType(DateType::class)
             ->setFormTypeOption('translation_domain', 'EasyAdminBundle');
     }
 
@@ -45,7 +46,7 @@ class SessionDateFilter implements FilterInterface
             $queryBuilder
                 ->join(sprintf('%s.session', $alias), 'x');
             $queryBuilder->andWhere(sprintf('%s.%s %s :%s', 'x', $property, $comparison, $parameterName))
-                ->setParameter($parameterName, $value);
+                ->setParameter($parameterName, $value->format('Y-m-d'));
         }
     }
 

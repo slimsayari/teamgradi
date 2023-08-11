@@ -11,9 +11,11 @@ use App\Entity\Events;
 use App\Entity\Gestionnaire;
 use App\Entity\SerieBillet;
 use App\Entity\Session;
+use App\Entity\Sport;
 use App\Repository\CategoryRepository;
 use App\Repository\CourRepository;
 use App\Repository\SessionRepository;
+use App\Repository\SportRepository;
 use App\Services\BilletService;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Dashboard;
 use EasyCorp\Bundle\EasyAdminBundle\Config\MenuItem;
@@ -66,6 +68,17 @@ class DashboardController extends AbstractDashboardController
                         ->orderBy('a.nom', 'ASC');
                 },
                 'choice_label' => 'nom',
+                'required' => false
+            ])
+            ->add('sport', EntityType::class, [
+                'class' => Sport::class,
+                'query_builder' => function (SportRepository $er) use ($eventId) {
+                    return $er->createQueryBuilder('a')
+                        ->where('a.event = :currentEventId')
+                        ->setParameter('currentEventId', $eventId)
+                        ->orderBy('a.name', 'ASC');
+                },
+                'choice_label' => 'name',
                 'required' => false
             ])
             ->add('dateFrom', DateType::class, [

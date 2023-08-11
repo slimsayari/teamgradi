@@ -1,1 +1,3 @@
-<span data-toggle="tooltip" data-placement="top" title="{{ field.value }}" style="font-size: 30px;"><i class="fa fa-ticket">&nbsp;</i></span>
+{% if field.value != '' %}
+<span data-toggle="tooltip" data-placement="top" title="{{ field.value }}" style="font-size: 25px;"><i class="fas fa-sticky-note">&nbsp;</i></span>
+{% endif %}

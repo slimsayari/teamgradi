@@ -1,8 +1,47 @@
 $(function (){
+    var previousValue = null;
+    var currentClass = 'couleurBlanc';
+
+    $('#ea-index-Billet table tbody tr').each(function() {
+        var currentValue = $(this).find('td:eq(8)').text(); // 9ème colonne en utilisant l'indexation à 0
+
+        // Si la valeur a changé, on alterne la couleur
+        if (previousValue !== null && currentValue !== previousValue) {
+            currentClass = (currentClass === 'couleurBlanc') ? 'couleurGris' : 'couleurBlanc';
+        }
+
+        $(this).addClass(currentClass);
+        previousValue = currentValue;
+    });
+
+    var previousValue = null;
+    $('#ea-index-Commande tbody tr').each(function() {
+        var currentValue = $(this).find('td:eq(3)').text(); // colonne 10 en utilisant l'indexation à 0
+        if (previousValue !== null && currentValue !== previousValue) {
+            $(this).addClass('add_moyen_separator'); // Ajoute la classe "nouvelAcheteur" à la ligne actuelle
+        }
+        previousValue = currentValue;
+    });
+
+    var previousValue = null;
+    $('#ea-index-Commande tbody tr').each(function() {
+        var currentValue = $(this).find('td:eq(5)').text(); // colonne 10 en utilisant l'indexation à 0
+        if (previousValue !== null && currentValue !== previousValue) {
+            $(this).addClass('add_gros_separator'); // Ajoute la classe "nouvelAcheteur" à la ligne actuelle
+        }
+        previousValue = currentValue;
+    });
+
     if($('#Acheteur_qualite option:selected').text() == 'Brokers') {
         $('#brocker_acheteur').show();
     } else {
         $('#brocker_acheteur').hide();
+    }
+
+    if($('#Acheteur_modePaiement').val() != '') {
+        $('#paiement_choix').show();
+    } else {
+        $('#paiement_choix').hide();
     }
 
     $(function () {
@@ -16,6 +55,14 @@ $(function (){
             $('#brocker_acheteur').show();
         } else {
             $('#brocker_acheteur').hide();
+        }
+    });
+
+    $('#Acheteur_modePaiement').on('change', function(){
+        if($('#Acheteur_modePaiement').val() != '') {
+            $('#paiement_choix').show();
+        } else {
+            $('#paiement_choix').hide();
         }
     });
 
@@ -39,7 +86,7 @@ $(function (){
                 destinataire: $('#destinataire').val(),
                 en_copie: $('#en_copie').val(),
                 langue: $('#langue').val(),
-                texte_supp: $('#texte_supp').val()
+                texte_supp: $('#text_supp').val()
             },
             success: function(response) {
                 alert('Le pdf à été envoyé.');

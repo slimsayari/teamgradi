@@ -3,6 +3,7 @@
 namespace App\Repository;
 
 use App\Entity\Billet;
+use App\Entity\Commande;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 
@@ -69,9 +70,14 @@ class BilletRepository extends ServiceEntityRepository
         }
 
         if (isset($filters['Statut'])) {
-            $qb->join('e.attribution', 'a') // supposons que la relation vers Attribution s'appelle 'attribution' dans l'entité Billet
-            ->andWhere('a.statut = :statut')
-                ->setParameter('statut', $filters['Statut']);
+            if($filters['Statut'] == Commande::COMMANDE_STATUS_SAISIE) {
+                $qb->leftJoin('e.attribution', 'a') // supposons que la relation vers Attribution s'appelle 'attribution' dans l'entité Billet
+                    ->andWhere('a.id IS NULL');
+            } else {
+                $qb->join('e.attribution', 'a') // supposons que la relation vers Attribution s'appelle 'attribution' dans l'entité Billet
+                ->andWhere('a.statut = :statut')
+                    ->setParameter('statut', $filters['Statut']);
+            }
         }
 
         if (isset($filters['Client'])) {
@@ -86,15 +92,11 @@ class BilletRepository extends ServiceEntityRepository
     }
 
 
-    public function findByBilletField($category, $session, $cour)
+    public function findByBilletField($session)
     {
         return $this->createQueryBuilder('b')
             ->andWhere('b.session = :session')
-            ->andWhere('b.cour = :cour')
-            ->andWhere('b.category = :category')
             ->setParameter('session', $session)
-            ->setParameter('category', $category)
-            ->setParameter('cour', $cour)
             ->getQuery()
             ->getResult();
     }

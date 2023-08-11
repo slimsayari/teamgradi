@@ -30,7 +30,7 @@ class Attribution
 
     public function __construct()
     {
-        $this->statut = Commande::COMMANDE_STATUS_NOT_DEFINED;
+        $this->statut = Commande::COMMANDE_STATUS_SAISIE;
     }
 
     public function getId(): ?int

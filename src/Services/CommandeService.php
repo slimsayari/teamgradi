@@ -95,10 +95,6 @@ class CommandeService
             ->setDate(new \DateTime());
         $this->em->persist($action);
 
-        $commande->setStatut(Commande::COMMANDE_STATUS_LIVRER);
-
-        $this->em->flush();
-
         // Ajouter la pièce jointe $pdf si nécessaire
         $publicPath = $this->kernel->getProjectDir() . '/public';
         $uploadDirectory = $publicPath . '/uploads/billets/';
@@ -108,10 +104,13 @@ class CommandeService
             if(!is_null($pdf) && $pdf) {
                 $attachment = $uploadDirectory.$pdf;
                 $email->attachFromPath($attachment, $pdf);
+                $attribution->setStatut(Commande::COMMANDE_STATUS_LIVRER);
             }
-            $attribution->setStatut(Commande::COMMANDE_STATUS_LIVRER);
         }
         $this->mailer->send($email);
-        sleep(5);
+
+        $commande->setStatut(Commande::COMMANDE_STATUS_LIVRER);
+
+        $this->em->flush();
     }
 }

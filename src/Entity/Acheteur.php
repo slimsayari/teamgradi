@@ -984,9 +984,7 @@ class Acheteur
         $total = 0;
         /** @var SerieBillet $serieBillet */
         foreach ($this->getSerieBillets() as $serieBillet) {
-            if(!is_null($eventId) && $serieBillet->getSession()->getEvent()->getId() == $eventId) {
-                $total += ($serieBillet->getTarif()) + $serieBillet->getCommision();
-            }
+            $total += ($serieBillet->getTarif()*$serieBillet->getNbr()) + $serieBillet->getCommision();
         }
 
         return $total;
@@ -994,11 +992,7 @@ class Acheteur
 
     public function getTotalSerieBillet(?int $eventId = null): int
     {
-        $count = 0;
-        foreach ($this->getSerieBillets() as $serieBillet) {
-            if (!is_null($eventId) && $serieBillet->getSession()->getEvent()->getId() == $eventId) $count++;
-        }
-        return $count;
+        return count($this->getSerieBillets());
     }
 
     public function getTotalBillet(?int $eventId = null): int
@@ -1006,7 +1000,7 @@ class Acheteur
         $total = 0;
         /** @var SerieBillet $serieBillet */
         foreach ($this->getSerieBillets() as $serieBillet) {
-            if (!is_null($eventId) && $serieBillet->getSession()->getEvent()->getId() == $eventId) $total += $serieBillet->getNbr();
+            $total += $serieBillet->getNbr();
         }
 
         return $total;
