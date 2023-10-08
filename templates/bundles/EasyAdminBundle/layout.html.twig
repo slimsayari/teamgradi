@@ -123,62 +123,71 @@
                 </svg>
          </span>
         <div class="menu_2">
+            {% set currentController = app.request.get('crudControllerFqcn') %}
+            {% set currentAction = app.request.get('crudAction') %}
+
             <ul>
-                <li class="m1" > 
+                <li class="m1 {{ (currentController == 'App\\Controller\\Admin\\DashboardController' or currentController is null) ? 'active' : '' }}" >
                     <a href="{{ path('admin') ~ '?crudAction=index&crudControllerFqcn=' ~ 'App\\Controller\\Admin\\DashboardController'|url_encode }}">
                         <span class="icone menu_1"> </span>
                         <span class="menu_item"> Tableau de bord </span>
                     </a>
                 </li>
-                <li class="m1" > 
+                <li class="m1 {{ (currentController == 'App\\Controller\\Admin\\AcheteurCrudController' and currentAction != 'acheteurSaisie') ? 'active' : '' }}" >
                     <a href="{{ path('admin') ~ '?crudAction=index&crudControllerFqcn=' ~ 'App\\Controller\\Admin\\AcheteurCrudController'|url_encode }}">
                         <span class="icone menu_2"> </span>
                         <span class="menu_item"> Acheteurs </span>
                     </a>
                 </li>
-                <li class="m1" > 
+                <li class="m1 {{ (currentController == 'App\\Controller\\Admin\\AcheteurCrudController' and currentAction == 'acheteurSaisie') ? 'active' : '' }}" >
                     <a href="{{ path('admin') ~ '?crudAction=acheteurSaisie&crudControllerFqcn=' ~ 'App\\Controller\\Admin\\AcheteurCrudController'|url_encode }}">
                         <span class="icone menu_3"> </span>
                         <span class="menu_item"> Acheteurs saisies </span>
                     </a>
                 </li>
-                <li class="m1">
+                <li class="m1 {{ (currentController == 'App\\Controller\\Admin\\BilletCrudController') ? 'active' : '' }}">
                     <a href="{{ path('admin') ~ '?crudAction=index&crudControllerFqcn=' ~ 'App\\Controller\\Admin\\BilletCrudController'|url_encode }}">
                         <span class="icone menu_4"> </span>
                         <span class="menu_item"> Billets </span>
                     </a>
                 </li>
-                <li class="m1" > 
+                <li class="m1 {{ (currentController == 'App\\Controller\\Admin\\ClientCrudController') ? 'active' : '' }}" >
                     <a href="{{ path('admin') ~ '?crudAction=index&crudControllerFqcn=' ~ 'App\\Controller\\Admin\\ClientCrudController'|url_encode }}">
                         <span class="icone menu_5"> </span>
                         <span class="menu_item"> Clients </span>
                     </a>
                 </li>
-                <li class="m1" > 
+                <li class="m1 {{ (currentController == 'App\\Controller\\Admin\\CommandeCrudController') ? 'active' : '' }}" >
                     <a href="{{ path('admin') ~ '?crudAction=index&crudControllerFqcn=' ~ 'App\\Controller\\Admin\\CommandeCrudController'|url_encode }}">
                         <span class="icone menu_6"> </span>
                         <span class="menu_item">Commandes </span>
                     </a>
                 </li>
-                <li class="m1" > 
+                <li class="m1 {{ (currentController == 'App\\Controller\\Admin\\AttributionController') ? 'active' : '' }}" >
                     <a href="{{ path('admin') ~ '?crudAction=index&crudControllerFqcn=' ~ 'App\\Controller\\Admin\\AttributionController'|url_encode }}">
                         <span class="icone menu_7"> </span>
                         <span class="menu_item">Attributions  </span>
                     </a>
                 </li>
-                <li class="m1" > 
+                <li class="m1 {{ (currentController == 'App\\Controller\\Admin\\SpectateurCrudController') ? 'active' : '' }}" >
                     <a href="{{ path('admin') ~ '?crudAction=index&crudControllerFqcn=' ~ 'App\\Controller\\Admin\\SpectateurCrudController'|url_encode }}">
                         <span class="icone menu_8"> </span>
                         <span class="menu_item">Spectateur  </span>
                     </a>
                 </li>
-				<li class="m1" > 
+				<li class="m1">
+				<a href="{{ path('admin') ~ '?crudAction=edit&crudControllerFqcn=' ~ 'App\\Controller\\Admin\\SettingCrudController'|url_encode~'&entityId=1' }}">
+				
+                        <span class="icone menu_10"> </span>
+                        <span class="menu_item">Paramètres </span>
+                    </a>
+                </li>
+                <li class="m1">
                     <a href="{{ path('app_logout') }}">
                         <span class="icone menu_9"> </span>
                         <span class="menu_item">Déconnexion  </span>
                     </a>
                 </li>
-
             </ul>
             <div class="menu_1" style="display:none;">
 
@@ -223,7 +232,7 @@
                 <a class="dropdown-item" href="{{ path('admin') ~ '?crudAction=index&crudControllerFqcn=' ~ 'App\\Controller\\Admin\\TribuneCrudController'|url_encode }}">Tribunes</a>
                 <a class="dropdown-item" href="{{ path('admin') ~ '?crudAction=index&crudControllerFqcn=' ~ 'App\\Controller\\Admin\\TypePrepayeCrudController'|url_encode }}">Type de paiements</a>
                 <a class="dropdown-item" href="{{ path('admin') ~ '?crudAction=index&crudControllerFqcn=' ~ 'App\\Controller\\Admin\\UserCrudController'|url_encode }}">Administrateurs</a>
-                <a class="dropdown-item" href="{{ path('admin') ~ '?crudAction=edit&crudControllerFqcn=' ~ 'App\\Controller\\Admin\\SettingCrudController'|url_encode~'&entityId=1' }}">Paramètres</a>
+                
                 <!--<h5>{# {{ app.user.getFullName() }} #}</h5>-->
                 <!--<a href="{# {{ path('app_logout') }} #}">Déconnexion</a>-->
             </div> </div>

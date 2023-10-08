@@ -160,6 +160,7 @@ class SerieBilletRepository extends ServiceEntityRepository
         $categorie = (isset($data['categorie'])) ? $data['categorie'] : null;
         $dateFrom = (isset($data['dateFrom'])) ? $data['dateFrom'] : null;
         $dateTo = (isset($data['dateTo'])) ? $data['dateTo'] : null;
+        $sessionDate = (isset($data['sessionDate'])) ? $data['sessionDate'] : null;
 
         if ($session) {
             $qb->andWhere('s.id = :session')
@@ -194,6 +195,11 @@ class SerieBilletRepository extends ServiceEntityRepository
         if ($dateTo) {
             $qb->andWhere('s.date <= :dateTo')
                 ->setParameter('dateTo', $dateTo);
+        }
+
+        if ($sessionDate) {
+            $qb->andWhere('s.date = :sessionDate')
+                ->setParameter('sessionDate', $sessionDate->getDate());
         }
 
         return $qb->getQuery()
