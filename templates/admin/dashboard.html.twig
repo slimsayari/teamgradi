@@ -24,12 +24,8 @@
             {{ form_widget(form.sport) }}
         </div>
         <div class="form-group mx-sm-3 mb-2">
-            {{ form_label(form.dateFrom) }}
-            {{ form_widget(form.dateFrom, {'attr': {'type': 'date'}}) }}
-        </div>
-        <div class="form-group mx-sm-3 mb-2">
-            {{ form_label(form.dateTo) }}
-            {{ form_widget(form.dateTo, {'attr': {'type': 'date'}}) }}
+            {{ form_label(form.sessionDate) }}
+            {{ form_widget(form.sessionDate) }}
         </div>
         <div class="form-group mx-sm-3 mb-2">
             {{ form_widget(form.submit) }}
@@ -59,7 +55,7 @@
                 <tbody>
                 {% set cats = [] %}
                 {% for key, category in categories %}
-                    {% set cats = cats|merge({ (key): 0 }) %}
+                    {% set cats = cats|merge({ (key ~ ' '): 0 }) %}
                 {% endfor %}
                 {% for sessionId, sessionData in processedDataSerieBillet %}
                     <tr>
@@ -74,7 +70,7 @@
                         <td style="font-weight: bold;">{{ sessionData['total'] }}</td>
                     </tr>
                     {% for key, category in categories %}
-                        {% set cats = cats|merge({ (key): (cats[key] + sessionData[key]) }) %}
+                        {% set cats = cats|merge({ (key ~ ' '): (cats[key ~ ' '] + sessionData[key]) }) %}
                     {% endfor %}
                 {% endfor %}
                 </tbody>
@@ -84,8 +80,8 @@
                     <td colspan="4"></td>
                     {% set somme = 0 %}
                     {% for key, category in categories %}
-                        <td>{{ cats[key] }}</td>
-                        {% set somme = somme + cats[key] %}
+                        <td>{{ cats[key ~ ' '] }}</td>
+                        {% set somme = somme + cats[key ~ ' '] %}
                     {% endfor %}
                     <td>{{ somme }}</td>
                 </tr>
@@ -116,7 +112,7 @@
                 <tbody>
                 {% set cats = [] %}
                 {% for key, category in categories %}
-                    {% set cats = cats|merge({ (key): 0 }) %}
+                    {% set cats = cats|merge({ (key ~ ' '): 0 }) %}
                 {% endfor %}
                 {% for sessionId, sessionData in processedDataSerieCommande %}
                     <tr>
@@ -131,7 +127,7 @@
                         <td style="font-weight: bold;">{{ sessionData['total'] }}</td>
                     </tr>
                     {% for key, category in categories %}
-                        {% set cats = cats|merge({ (key): (cats[key] + sessionData[key]) }) %}
+                        {% set cats = cats|merge({ (key ~ ' '): (cats[key ~ ' '] + sessionData[key]) }) %}
                     {% endfor %}
                 {% endfor %}
                 </tbody>
@@ -141,8 +137,8 @@
                     <td colspan="4"></td>
                     {% set somme = 0 %}
                     {% for key, category in categories %}
-                        <td>{{ cats[key] }}</td>
-                        {% set somme = somme + cats[key] %}
+                        <td>{{ cats[key ~ ' '] }}</td>
+                        {% set somme = somme + cats[key ~ ' '] %}
                     {% endfor %}
                     <td>{{ somme }}</td>
                 </tr>
@@ -173,7 +169,7 @@
                 <tbody>
                 {% set cats = [] %}
                 {% for key, category in categories %}
-                    {% set cats = cats|merge({ (key): 0 }) %}
+                    {% set cats = cats|merge({ (key ~ ' '): 0 }) %}
                 {% endfor %}
                 {% for sessionId, sessionData in soldes %}
                     <tr>
@@ -188,7 +184,7 @@
                         <td style="font-weight: bold;">{{ sessionData['total'] }}</td>
                     </tr>
                     {% for key, category in categories %}
-                        {% set cats = cats|merge({ (key): (cats[key] + sessionData[key]) }) %}
+                        {% set cats = cats|merge({ (key ~ ' '): (cats[key ~ ' '] + sessionData[key]) }) %}
                     {% endfor %}
                 {% endfor %}
                 </tbody>
@@ -198,8 +194,8 @@
                     <td colspan="4"></td>
                     {% set somme = 0 %}
                     {% for key, category in categories %}
-                        <td>{{ cats[key] }}</td>
-                        {% set somme = somme + cats[key] %}
+                        <td>{{ cats[key ~ ' '] }}</td>
+                        {% set somme = somme + cats[key ~ ' '] %}
                     {% endfor %}
                     <td>{{ somme }}</td>
                 </tr>

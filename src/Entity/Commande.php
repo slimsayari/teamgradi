@@ -502,4 +502,23 @@ class Commande
         }
         return $count;
     }
+
+    public function getNoms(): string
+    {
+        $spectateurs = $this->getSpectateurs();
+        $nb = 0;
+        foreach ($spectateurs as $spectateur) {
+            if($spectateur->getNom() != " " && $spectateur->getNom() != "") $nb++;
+        }
+        return $nb.' / '.count($spectateurs);
+    }
+
+    public function getStock(): string
+    {
+        $stock = 0;
+        foreach ($this->attributions as $attribution) {
+            if(is_null($attribution->getBillet())) $stock++;
+        }
+        return $stock.' / '.count($this->attributions);
+    }
 }

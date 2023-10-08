@@ -7,9 +7,3 @@ switch_event:
 
 app_logout:
   path: /logout
-
-
-test_send_email:
-  path: '/test/send-email'
-  controller: 'App\Controller\TestController::sendTestEmail'
-  methods: ['GET']

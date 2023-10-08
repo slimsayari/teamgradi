@@ -180,6 +180,10 @@ class CommandeCrudController extends AbstractCrudController
             yield NumberField::new('nbr', 'Quantité');
             yield TextField::new('groupement', 'Groupement');
             yield NumberField::new('prix_unitaire');
+            yield TextField::new('noms', 'Noms');
+            yield TextField::new('statut', 'Statut');
+            yield TextField::new('stock', 'Stock');
+            yield TextField::new('noteCommande', 'Note CMD');
         } else {
             yield AssociationField::new('client');
             yield AssociationField::new('cour', 'Stade');

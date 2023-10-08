@@ -48,6 +48,18 @@ class DashboardController extends AbstractDashboardController
                 'choice_label' => 'codeSession',
                 'required' => false
             ])
+            ->add('sessionDate', EntityType::class, [
+                'class' => Session::class,
+                'query_builder' => function (SessionRepository $er) use ($eventId) {
+                    return $er->createQueryBuilder('a')
+                        ->where('a.event = :currentEventId')
+                        ->groupBy('a.date')
+                        ->setParameter('currentEventId', $eventId)
+                        ->orderBy('a.date', 'ASC');
+                },
+                'choice_label' => 'getLocalizedDate',
+                'required' => false
+            ])
             ->add('cour', EntityType::class, [
                 'class' => Cour::class,
                 'query_builder' => function (CourRepository $er) use ($eventId) {
@@ -79,17 +91,6 @@ class DashboardController extends AbstractDashboardController
                         ->orderBy('a.name', 'ASC');
                 },
                 'choice_label' => 'name',
-                'required' => false
-            ])
-            ->add('dateFrom', DateType::class, [
-                'widget' => 'single_text',
-                // this is the format the HTML5 date input expects
-                'format' => 'yyyy-MM-dd',
-                'required' => false
-            ])
-            ->add('dateTo', DateType::class, [
-                'widget' => 'single_text',
-                'format' => 'yyyy-MM-dd',
                 'required' => false
             ])
             ->add('submit', SubmitType::class, ['label' => 'Filtrer'])
