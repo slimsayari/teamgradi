@@ -237,6 +237,19 @@ $(document).ready(function() {
                     $(this).val($('#current_event').val());
                 }
             });
+
+            // Mettre à jour la dateAchat si elle est vide
+            $('.field-collection-item .dateAchat').each(function (i, e) {
+                if ($(this).val() == '') {
+                    let today = new Date();
+                    let dd = String(today.getDate()).padStart(2, '0');
+                    let mm = String(today.getMonth() + 1).padStart(2, '0'); // Janvier est le mois 0 !
+                    let yyyy = today.getFullYear();
+                    today = yyyy + '-' + mm + '-' + dd;
+                    $(this).val(today);
+                }
+            });
+
         }, 500);
     });
 
@@ -248,4 +261,9 @@ $(document).ready(function() {
             });
     });
 
+    $('input[type="checkbox"].is_active').each(function (i, e){
+        if($(this).is(':checked')) {
+            $(this).parents('.accordion-item').css('background-color', 'darkgrey');
+        }
+    });
 });

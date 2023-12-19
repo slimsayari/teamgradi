@@ -44,7 +44,9 @@ class BilletRepository extends ServiceEntityRepository
     {
         $qb = $this->createQueryBuilder('e');
         $qb->join('e.session', 's');
+        $qb->join('e.serieBillet', 'sb');
         $qb->where('s.event = :eventId')->setParameter('eventId', $filters['event']);
+        $qb->andWhere('sb.active IS NULL OR sb.active = false');
 
         if (isset($filters['Match'])) {
             $qb->andWhere('s.id = :match')

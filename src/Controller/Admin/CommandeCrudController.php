@@ -183,7 +183,7 @@ class CommandeCrudController extends AbstractCrudController
             yield TextField::new('noms', 'Noms');
             yield TextField::new('statut', 'Statut');
             yield TextField::new('stock', 'Stock');
-            yield TextField::new('noteCommande', 'Note CMD');
+            yield TextField::new('note', 'Note CMD')->setTemplatePath('admin/Acheteur/fields/note.html.twig');
         } else {
             yield AssociationField::new('client');
             yield AssociationField::new('cour', 'Stade');

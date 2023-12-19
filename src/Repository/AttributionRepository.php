@@ -45,9 +45,11 @@ class AttributionRepository extends ServiceEntityRepository
         $qb = $this->createQueryBuilder('a');
         $qb->join('a.commande', 'c');
         $qb->join('a.billet', 'e');
+        $qb->join('e.serieBillet', 'sb');
         $qb->join('e.session', 's');
         $qb->join('e.acheteur', 'ac');
         $qb->where('s.event = :eventId')->setParameter('eventId', $filters['event']);
+        $qb->andWhere('sb.active IS NULL OR sb.active = false');
 
         if (isset($filters['Match'])) {
             $qb->andWhere('s.id = :match')

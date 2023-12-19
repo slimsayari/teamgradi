@@ -984,7 +984,8 @@ class Acheteur
         $total = 0;
         /** @var SerieBillet $serieBillet */
         foreach ($this->getSerieBillets() as $serieBillet) {
-            $total += ($serieBillet->getTarif()*$serieBillet->getNbr()) + $serieBillet->getCommision();
+            if(!$serieBillet->isActive())
+                $total += ($serieBillet->getTarif()*$serieBillet->getNbr()) + $serieBillet->getCommision();
         }
 
         return $total;

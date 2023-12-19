@@ -411,25 +411,25 @@ class AcheteurCrudController extends AbstractCrudController
             yield TextareaField::new('downloadNote2323', 'Note 2323 :')->setNumOfRows(2);
             yield TextField::new('diretctedBy2323', 'Géré par 2323 :');
             yield FormField::addTab('Commandes IP');
-            yield TextField::new('commandIp2023', 'Commande ip 2023 :');
+            yield TextareaField::new('commandIp2023', 'Commande ip 2023 :')->setNumOfRows(2);
             yield TextareaField::new('commandIpNote2023', 'Commande ip Note :')->setNumOfRows(2);
-            yield TextField::new('commandIp', 'Creation Compte ip :');
+            yield TextareaField::new('commandIp', 'Creation Compte ip :')->setNumOfRows(2);
             yield TextareaField::new('commandIpNote', 'Creation Compte ip Note :')->setNumOfRows(2);
-            yield TextField::new('commandIp2015', 'Commande ip 2015 :');
+            yield TextareaField::new('commandIp2015', 'Commande ip 2015 :')->setNumOfRows(2);
             yield TextareaField::new('commandIpNote2015', 'Commande ip Note :')->setNumOfRows(2);
-            yield TextField::new('commandIp2016', 'Commande ip 2016 :');
+            yield TextareaField::new('commandIp2016', 'Commande ip 2016 :')->setNumOfRows(2);
             yield TextareaField::new('commandIpNote2016', 'Commande ip Note :')->setNumOfRows(2);
-            yield TextField::new('commandIp2017', 'Commande ip 2017 :');
+            yield TextareaField::new('commandIp2017', 'Commande ip 2017 :')->setNumOfRows(2);
             yield TextareaField::new('commandIpNote2017', 'Commande ip Note :')->setNumOfRows(2);
-            yield TextField::new('commandIp2018', 'Commande ip 2018 :');
+            yield TextareaField::new('commandIp2018', 'Commande ip 2018 :')->setNumOfRows(2);
             yield TextareaField::new('commandIpNote2018', 'Commande ip Note :')->setNumOfRows(2);
-            yield TextField::new('commandIp2019', 'Commande ip 2019 :');
+            yield TextareaField::new('commandIp2019', 'Commande ip 2019 :')->setNumOfRows(2);
             yield TextareaField::new('commandIpNote2019', 'Commande ip Note :')->setNumOfRows(2);
-            yield TextField::new('commandIp2020', 'Commande ip 2020 :');
+            yield TextareaField::new('commandIp2020', 'Commande ip 2020 :')->setNumOfRows(2);
             yield TextareaField::new('commandIpNote2020', 'Commande ip Note :')->setNumOfRows(2);
-            yield TextField::new('commandIp2021', 'Commande ip 2021 :');
+            yield TextareaField::new('commandIp2021', 'Commande ip 2021 :')->setNumOfRows(2);
             yield TextareaField::new('commandIpNote2021', 'Commande ip Note :')->setNumOfRows(2);
-            yield TextField::new('commandIp2022', 'Commande ip 2022 :');
+            yield TextareaField::new('commandIp2022', 'Commande ip 2022 :')->setNumOfRows(2);
             yield TextareaField::new('commandIpNote2022', 'Commande ip Note :')->setNumOfRows(2);
         }
     }

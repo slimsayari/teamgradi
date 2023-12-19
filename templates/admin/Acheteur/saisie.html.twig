@@ -4,6 +4,7 @@
 {% block page_actions %}{% endblock %}
 
 {% block main %}
+<div class="custom_saisi">
     {{ form_start(filterForm, { 'attr': { 'class': 'form-inline' } }) }}
     <input type="hidden" name="crudAction" value="index">
     <input type="hidden" name="crudControllerFqcn" value="{{ 'App\\Controller\\Admin\\AcheteurController' }}">
@@ -62,4 +63,8 @@
         </div>
 
     </div>
+	</div>
+<style> .custom_saisi{margin-top:20px}body.ea.page-content.ea-content-width-normal.ea-sidebar-width-normal .wrapper{top:120px}body.ea.page-content.ea-content-width-normal.ea-sidebar-width-normal .wrapper section.content-header{margin-left:320px!important}
+</style>
 {% endblock %}
+
