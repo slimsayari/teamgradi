@@ -510,7 +510,6 @@ body {
 h1.title {
     font-size: 38px;
     line-height: 47px;
-    text-transform: uppercase;
     font-family: 'Montserrat';
     font-weight: 100;
     letter-spacing: 1px;
@@ -718,7 +717,7 @@ button#attribuer-button {
 .content-header-title .title {
     color: #000000 !important;
     font-weight: 900;
-    font-style: italic;
+   
 }
 
 .content-header-title .title::first-letter {
@@ -897,7 +896,7 @@ button.btn.btn-link.btn-link-danger.field-collection-delete-button {
 }
 
 .form-group label {
-    font-size: 12px;
+    font-size: 11px;
     padding-bottom: 0 !important;
 }
 
@@ -947,7 +946,7 @@ header.header-top {min-height: auto !important;}
 }
 
 .datagrid tbody td {
-    font-size: 12px !important;
+    font-size: 11px !important;
     height: 8mm !important;
 }
 
@@ -956,7 +955,7 @@ section.content-header {
 }
 
 button.action-save, .page-actions a {
-    font-size: 12px;
+    font-size: 11px;
     padding-bottom: 0 !important;
     padding-top: 3px !important;
 }
@@ -1037,7 +1036,7 @@ section.main-content article form  .col-md-6 {
 
 
 label.form-label {
-    font-size: 12px;
+    font-size: 11px;
 }
 
 .content-header .page-actions {
@@ -1110,7 +1109,7 @@ header.header-top {
 
 .wrapper {
         position: relative;
-    top: 110px;
+    top: 120px;
 }
 
 .datagrid td.actions {
@@ -1270,7 +1269,7 @@ section.main-content select {
 }
 .form-check {
     padding-left: 0 !important;
-    font-size: 12px;
+    font-size: 11px;
     max-width: 200px;
     white-space: nowrap;
 }
@@ -1365,7 +1364,7 @@ div#brocker_acheteur label {
 }
 .form-group label {
     width: 140px !important;
-    font-size: 12px !important;
+    font-size: 11px !important;
     font-weight: 400 !important;
     color: #000 !important;
 }
@@ -1508,19 +1507,19 @@ button#delete-history-spectateur {
 }
 
 div#ea_form_tab_01H03JJHQWNBY2GD5P3452Y63J {
-    font-size: 12px !important;
+    font-size: 11px !important;
 }
 .col-6 td {
     padding: 0 !important;
 }
 
 div#ea_form_tab_01H03JJHQWNBY2GD5P3452Y64E {
-    font-size: 12px;
+    font-size: 11px;
 }
 
 .mb-3 label {
     width: 150px !important;
-    font-size: 12px !important;
+    font-size: 11px !important;
     font-weight: 500 !important;
     white-space: nowrap;
 }
@@ -1777,7 +1776,7 @@ li.active a { background-image: linear-gradient(to top, #00AAAA, #FFFFFF);
 .spectateur.col-md label {
     width: 60px;
     color: #000 !important;
-    font-size: 12px !important;
+    font-size: 11px !important;
 }
 
 .spectateur.col-md input {
@@ -1866,7 +1865,7 @@ h2.h2 {
     background: none !important;
     background-color: #fff !important;
     padding: 1px 2px !important;
-    font-size: 12px !important;
+    font-size: 11px !important;
     height: auto !important;
 }
 .row.right-btn {
@@ -1878,4 +1877,87 @@ h2.h2 {
 }
 .table>:not(caption)>*>* {
     padding: .25rem !important;
+}
+.total-count{
+    background-color: #0e71d4 !important;
+    color:#000 !important;
+}
+
+li.m1 a {
+    width: 75px; 
+    font-size: 11px;padding: 0;
+}
+
+header.header-top {
+    border-bottom: 10px solid #09adad;
+}
+ 
+
+section.content-header {
+    margin-top: -40px;
+    margin-left: 320px;
+	    position: relative;
+    z-index: 2;
+}
+
+.content-header-title {
+    display: flex;
+    align-items: center;
+    justify-content: start;
+    gap: 0 15px;
+}
+
+.content-header-title br {
+    display: none;
+}
+
+.content-header-title h2 {
+    margin-bottom: 0 !important;
+    font-size: 14px;
+}
+
+.content-header-title .title {
+    width: fit-content;
+}
+
+.content-top .content-search .form-group {
+    margin-bottom: 0 !important;
+}
+body#attribution_page_id .wrapper {
+    top: 123px;
+}
+body#attribution_page_id section.content-header {
+    margin-left: 0;
+    margin-top: 0;
+}
+
+body.ea.page-content.ea-content-width-normal.ea-sidebar-width-normal .wrapper {
+    top: 160px;
+}
+
+body.ea.page-content.ea-content-width-normal.ea-sidebar-width-normal .wrapper section.content-header {
+    margin-left: 0 !important;
+}
+.content {
+    font-family: "Segoe UI Symbol";
+    font-size: 11px !important;
+    color: #000 !important;
+}
+
+.form-group.paiement {
+    display: flex;
+    gap:  0 25px;
+}
+.form-group.color-bloc {
+    display: flex;
+    align-items: start;
+    gap: 0 25px;
+    justify-content: start;
+}
+
+span.input-color {
+    width: 194px;
+    height: 29px;
+    border: 1px solid #cbd5e1;
+    background-color: #fff;
 }

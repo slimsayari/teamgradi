@@ -252,7 +252,7 @@ class Billet
 
     public function isActive(): ?bool
     {
-        return $this->active;
+        return $this->getSerieBillet()->isActive();
     }
 
     public function setActive(?bool $active): self

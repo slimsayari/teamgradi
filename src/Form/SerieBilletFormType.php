@@ -131,7 +131,15 @@ class SerieBilletFormType extends AbstractType
                 'widget' => 'single_text',
                 'html5' => true,
                 'format' => 'yyyy-MM-dd',
-                'data' => new \DateTime(),
+                'attr' => [
+                    'class' => 'dateAchat'
+                ]
+            ])
+            ->add('active', null, [
+                'label' => 'Annuler la serie de billet',
+                'attr' => [
+                    'class' => 'is_active'
+                ]
             ])
         ;
     }

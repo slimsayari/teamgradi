@@ -44,6 +44,8 @@ class SerieBilletRepository extends ServiceEntityRepository
     {
         $queryBuilder = $this->createQueryBuilder('b'); // 'b' est un alias pour 'billet'
 
+        $queryBuilder->where('b.active IS NULL OR b.active = false');
+
         // Ajouter les conditions de filtrage si les filtres sont définis
         if (isset($filters['acheteur'])) {
             $queryBuilder->innerJoin('b.acheteur', 'a')
@@ -95,6 +97,7 @@ class SerieBilletRepository extends ServiceEntityRepository
     public function getTotalBillet($filters)
     {
         $queryBuilder = $this->createQueryBuilder('b'); // 'b' est un alias pour 'billet'
+        $queryBuilder->where('b.active IS NULL OR b.active = false');
 
         // Ajouter les conditions de filtrage si les filtres sont définis
         if (isset($filters['acheteur'])) {
@@ -162,6 +165,8 @@ class SerieBilletRepository extends ServiceEntityRepository
         $dateTo = (isset($data['dateTo'])) ? $data['dateTo'] : null;
         $sessionDate = (isset($data['sessionDate'])) ? $data['sessionDate'] : null;
 
+        $qb->where('sb.active IS NULL OR sb.active = false');
+
         if ($session) {
             $qb->andWhere('s.id = :session')
                 ->setParameter('session', $session->getId());
@@ -212,6 +217,7 @@ class SerieBilletRepository extends ServiceEntityRepository
         $qb->innerJoin('sb.session', 's')->addSelect('s');
         $qb->innerJoin('sb.acheteur', 'a')->addSelect('a');
         $qb->where('s.event = :eventId')->setParameter('eventId', $filters['event']);
+        $qb->andWhere('sb.active IS NULL OR sb.active = false');
 
         if (isset($filters['Match'])) {
             $qb->andWhere('s.id = :match')
@@ -307,6 +313,7 @@ class SerieBilletRepository extends ServiceEntityRepository
     {
         return $this->createQueryBuilder('b')
             ->select('SUM(b.nbr) as total')
+            ->where('b.active IS NULL OR b.active = false')
             ->andWhere('b.session = :session')
             ->andWhere('b.cour = :cour')
             ->andWhere('b.category = :category')

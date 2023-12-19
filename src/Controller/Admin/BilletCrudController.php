@@ -148,6 +148,9 @@ class BilletCrudController extends AbstractCrudController
         $request = $this->get('request_stack')->getCurrentRequest();
         $eventId = $request->cookies->get('current_event_id');
 
+        $qb->innerJoin('entity.serieBillet', 'sb')
+            ->andWhere('sb.active IS NULL OR sb.active = false');
+
         if ($eventId) {
             $qb->innerJoin('entity.session', 's')
                 ->andWhere('s.event = :eventId')
