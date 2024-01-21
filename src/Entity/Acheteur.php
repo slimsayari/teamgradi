@@ -993,7 +993,14 @@ class Acheteur
 
     public function getTotalSerieBillet(?int $eventId = null): int
     {
-        return count($this->getSerieBillets());
+        $total = 0;
+        /** @var SerieBillet $serieBillet */
+        foreach ($this->getSerieBillets() as $serieBillet) {
+            if(!$serieBillet->isActive())
+                $total ++;
+        }
+
+        return $total;
     }
 
     public function getTotalBillet(?int $eventId = null): int
@@ -1001,7 +1008,8 @@ class Acheteur
         $total = 0;
         /** @var SerieBillet $serieBillet */
         foreach ($this->getSerieBillets() as $serieBillet) {
-            $total += $serieBillet->getNbr();
+            if(!$serieBillet->isActive())
+                $total += $serieBillet->getNbr();
         }
 
         return $total;
@@ -1009,7 +1017,7 @@ class Acheteur
 
     public function getFullName(): string
     {
-        return $this->getNom().' '.$this->getPrenom();
+        return $this->getPrenom().' '.$this->getNom();
     }
 
     public function __clone(): void

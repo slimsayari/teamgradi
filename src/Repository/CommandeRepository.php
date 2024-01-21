@@ -83,6 +83,10 @@ class CommandeRepository extends ServiceEntityRepository
                 ->setParameter('statut', Commande::COMMANDE_STATUS_DESACTIVER);
         }
 
+        if (isset($filters['noteCommande']) && $filters['noteCommande'] != '') {
+            $qb->andWhere("e.noteCommande LIKE '%".$filters['noteCommande']."%' OR e.note LIKE '%".$filters['noteCommande']."%' OR e.noteSpectateur LIKE '%".$filters['noteCommande']."%'");
+        }
+
         $qb->addOrderBy('e.session', 'DESC');
 
         return $qb->getQuery()->getResult();
@@ -147,6 +151,8 @@ class CommandeRepository extends ServiceEntityRepository
                 ->setParameter('sessionDate', $sessionDate->getDate());
         }
 
+        $qb->orderby('s.codeSession');
+
         return $qb->getQuery()
             ->getResult();
     }
@@ -162,6 +168,13 @@ class CommandeRepository extends ServiceEntityRepository
             ->setParameter('statut', Commande::COMMANDE_STATUS_SAISIE)
             ->getQuery()
             ->getSingleScalarResult();
+    }
+
+    public function getByReference($reference)
+    {
+        return $this->createQueryBuilder('c')
+            ->where('c.noteCommande LIKE %'.$reference.'%')
+            ->getQuery()->getResult();
     }
 
 }

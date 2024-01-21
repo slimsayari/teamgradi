@@ -56,7 +56,7 @@ class AttributionController extends AbstractCrudController
         if ($filterForm->isSubmitted() && $filterForm->isValid()) {
             $filters = $filterForm->getData();
             $filters['event'] = $eventId;
-            //$filters['statutBillet'] = 'Activer';
+            $filters['statutBillet'] = 'Activer';
             $billets = $billetRepository->findFiltered($filters);
             $commandes = $commandeRepository->findFiltered($filters);
 
@@ -67,7 +67,7 @@ class AttributionController extends AbstractCrudController
             });*/
         } else {
             $filters['event'] = $eventId;
-            //$filters['statutBillet'] = 'Activer';
+            $filters['statutBillet'] = 'Activer';
             $billets = $billetRepository->findFiltered($filters);
             $commandes = $commandeRepository->findFiltered($filters);
         }

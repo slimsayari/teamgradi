@@ -1,16 +1,21 @@
 {% extends '@EasyAdmin/crud/edit.html.twig' %}
+{% block content_header_wrapper %}
+    {% set has_help_message = (ea.crud.helpMessage ?? '') is not empty %}
+    <section class="content-header">
+        {% block content_header %}
+            <div class="somme-total col-4"><h2>Somme total : {{ totalCommandes }} €</h2></div>
+            <div class="content-header-title">
+                <h1 class="title">
+                    {{ entity.instance.prenom }} {{ entity.instance.nom }}
+                </h1>
+            </div>
 
-{% block content_header %}
-    <div class="content-header-title">
-        <h1 class="title">
-            {{ entity.instance.nom }} {{ entity.instance.prenom }}
-        </h1>
-        <br>
-        <h2>Somme total : {{ totalCommandes }} €</h2>
-    </div>
-    <div class="clearfix"></div>
-    {{ parent() }}
-{% endblock %}
+            {% block page_actions_wrapper %}
+                {{ parent() }}
+            {% endblock %}
+        {% endblock content_header %}
+    </section>
+{% endblock content_header_wrapper %}
 
 {% block main %}
     <div class="col-12">
@@ -104,7 +109,9 @@
                     </div>
                     <div class="form-group color-bloc">
                         {{ form_row(edit_form.couleur) }}
-						<span class="input-color" style="background-color:red;" >  </span>
+                        {% for couleur in couleursList %}
+						<span id="couleur_{{ couleur.id }}" class="input-color" style="background-color: {{ couleur.code }}; {% if (entity.instance.couleur is null and loop.first) or entity.instance.couleur.id == couleur.id %}display: block;{% else %}display: none;{% endif %}" data-color-code="{{ couleur.code }}" >  </span>
+                        {% endfor %}
                     </div>
                     <div class="form-group paiement">
                         {{ form_row(edit_form.modePaiement) }}
@@ -376,4 +383,11 @@
             {{ form_end(edit_form) }}
         </div>
     </div>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script type="text/javascript">
+        $('#Acheteur_couleur').on('change', function (e){
+            $('.input-color').css('display', 'none');
+            $('#couleur_'+$(this).val()).css('display', 'block');
+        });
+    </script>
 {% endblock %}

@@ -199,6 +199,7 @@ class AcheteurCrudController extends AbstractCrudController
         $context->getCrud()->setFieldAssets($this->getFieldAssets($context->getEntity()->getFields()));
         $this->container->get(EntityFactory::class)->processActions($context->getEntity(), $context->getCrud()->getActionsConfig());
         $entityInstance = $context->getEntity()->getInstance();
+        $couleurRepository = $this->getDoctrine()->getRepository(Couleur::class);
 
         if ($context->getRequest()->isXmlHttpRequest()) {
             if ('PATCH' !== $context->getRequest()->getMethod()) {
@@ -257,6 +258,7 @@ class AcheteurCrudController extends AbstractCrudController
             'totalCommandes' => $context->getEntity()->getInstance()->getTotalCommandes(),
             'totalSerieBillet' => $context->getEntity()->getInstance()->getTotalSerieBillet(),
             'totalBillet' => $context->getEntity()->getInstance()->getTotalBillet(),
+            'couleursList' => $couleurRepository->findAll()
         ]));
 
         $event = new AfterCrudActionEvent($context, $responseParameters);

@@ -790,6 +790,7 @@ section#main .row .table>thead {
 .attri .col-6 {
     height: 800px;
     overflow-y: scroll;
+    padding-bottom: 100px;
 }
 div#modal-delete {
     margin-top: 10%;
@@ -1122,7 +1123,7 @@ header.header-top {
     padding: 0 0px !important;
     border-color: #ccc !important;
     position: relative;
-    top: 1px;
+
 }
 
 .datagrid tbody tr:nth-child(2n) {
@@ -1960,4 +1961,91 @@ span.input-color {
     height: 29px;
     border: 1px solid #cbd5e1;
     background-color: #fff;
+}
+
+td , tr,th,table p, table span , table a , .table-bordered>:not(caption)>*>* {
+    font-family: 'Segoe UI' !important;
+    font-size: 11px !important;
+	color: #000 !important;
+}
+ form , .form-control , .mb-3 label {
+    font-size: 11px !important;font-family: 'Segoe UI' !important;
+    color:#000 !important;
+}
+
+.form-tabs .nav-tabs a, .form-tabs .nav-tabs a:hover {
+    font-size: 11px !important;font-family: 'Segoe UI' !important;
+}
+
+[type=button]:not(:disabled), [type=reset]:not(:disabled), [type=submit]:not(:disabled), button:not(:disabled) , .btn-primary, .btn-primary:not(:disabled):not(.disabled):not(.btn-link):not(.btn-danger):active, .btn-primary:not(:disabled):not(.disabled):not(.btn-link):not(.btn-danger):active:focus, .btn-primary:not(:disabled):not(.disabled):not(.btn-link):not(.btn-danger):focus, .btn-primary:not(:disabled):not(.disabled):not(.btn-link):not(.btn-danger):hover {
+    font-size: 11px !important;
+    font-family: 'Segoe UI' !important;
+}
+
+.select2-container--default .select2-results>.select2-results__options li {
+    font-size: 11px !important;    font-family: 'Segoe UI' !important;
+}
+form#edit-Client-form .ts-control  , .ts-control .item {
+    font-size: 11px !important;font-family: 'Segoe UI' !important;
+}
+
+.ts-dropdown [data-selectable].option , legend.col-form-label  {
+    font-size: 11px !important;
+    font-family: 'Segoe UI' !important;
+}
+
+.dropdown-menu .dropdown-header, .dropdown-menu .dropdown-item {
+    font-size: 11px !important;
+    height: auto !important;   font-family: 'Segoe UI' !important;
+}
+
+.dropdown-menu h5 {
+    font-size: 11px !important;
+    height: auto !important;   font-family: 'Segoe UI' !important;
+}
+button.action-save, .page-actions a {
+    font-size: 11px !important;
+    font-family: 'Segoe UI' !important;
+}
+
+form#edit-Client-form .col-md-7.col-xxl-6 {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    padding-right: 0;
+}
+
+form#edit-Client-form span.input-color {width: 50% !important;}
+
+form#edit-Client-form .color-bloc .row {
+    flex-wrap: nowrap !important;
+    align-items: center;
+}
+.table svg {
+    width: 30px !important;
+    height: 30px !important;
+}
+
+td.actions.actions-as-dropdown {
+    display: flex !important;
+    align-items: center;
+    justify-content: start;top: 0.5px;
+    /*border: none !important;*/
+}
+
+.content-top .content-search .content-search-icon:before {
+    position: absolute;
+    top: 7px;
+    left: 7px;
+}
+div#commande td.actions.actions-as-dropdown {
+    height: 33px !important;
+    border: none;
+}
+
+div#commande td {
+    padding: 0 3px !important;
+}
+
+div#commande th {
+    padding: 2px 2px !important;
 }
