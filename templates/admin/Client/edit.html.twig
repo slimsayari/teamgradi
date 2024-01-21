@@ -1,16 +1,22 @@
 {% extends '@EasyAdmin/crud/edit.html.twig' %}
 
-{% block content_header %}
-    <div class="content-header-title">
-        <h1 class="title">
-            {{ entity.instance.nom }} {{ entity.instance.prenom }}
-        </h1>
-        <br>
-        <h2>Somme total : {{ totalCommandes }} €</h2>
-    </div>
-    <div class="clearfix"></div>
-    {{ parent() }}
-{% endblock %}
+{% block content_header_wrapper %}
+    {% set has_help_message = (ea.crud.helpMessage ?? '') is not empty %}
+    <section class="content-header">
+        {% block content_header %}
+            <div class="somme-total col-4"><h2>Somme total : {{ totalCommandes }} €</h2></div>
+            <div class="content-header-title">
+                <h1 class="title">
+                    {{ entity.instance.prenom }} {{ entity.instance.nom }}
+                </h1>
+            </div>
+
+            {% block page_actions_wrapper %}
+                {{ parent() }}
+            {% endblock %}
+        {% endblock content_header %}
+    </section>
+{% endblock content_header_wrapper %}
 
 {% block main %}
     <input type="hidden" id="current_event" value="{{ eventId }}">
@@ -56,8 +62,17 @@
                         {{ form_row(edit_form.statut) }}
                         {{ form_row(edit_form.societe) }}
                     </div>
+                    <div class="form-group color-bloc">
+                        <div class="row">
+                            {{ form_row(edit_form.couleur) }}
+                            {% for couleur in couleursList %}
+                                <span id="couleur_{{ couleur.id }}" class="input-color"
+                                      style="background-color: {{ couleur.code }}; {% if (entity.instance.couleur is null and loop.first) or entity.instance.couleur.id == couleur.id %}display: block;{% else %}display: none;{% endif %}"
+                                      data-color-code="{{ couleur.code }}">  </span>
+                            {% endfor %}
+                        </div>
+                    </div>
                     <div class="row">
-                        {{ form_row(edit_form.couleur) }}
                         {{ form_row(edit_form.langue) }}
                         {{ form_row(edit_form.paye) }}
                         {{ form_row(edit_form.modePaiement) }}
@@ -134,7 +149,9 @@
                                         <td>{{ commande.client.statut }}</td>
                                         <td></td>
                                         <td>{{ commande.note }}</td>
-                                        <td><a href="{{ path('admin') ~ '?crudAction=editCommande&crudControllerFqcn=' ~ 'App\\Controller\\Admin\\CommandeCrudController'|url_encode~'&entityId='~commande.id }}"><i class="fa fa-pencil">&nbsp;</i></a></td>
+                                        <td>
+                                            <a href="{{ path('admin') ~ '?crudAction=editCommande&crudControllerFqcn=' ~ 'App\\Controller\\Admin\\CommandeCrudController'|url_encode~'&entityId='~commande.id }}"><i
+                                                        class="fa fa-pencil">&nbsp;</i></a></td>
                                     </tr>
                                 {% endif %}
                             {% endfor %}
@@ -216,7 +233,9 @@
                                         <td>{{ commande.client.statut }}</td>
                                         <td></td>
                                         <td>{{ commande.note }}</td>
-                                        <td><a href="{{ path('admin') ~ '?crudAction=editCommande&crudControllerFqcn=' ~ 'App\\Controller\\Admin\\CommandeCrudController'|url_encode~'&entityId='~commande.id }}"><i class="fa fa-pencil">&nbsp;</i></a></td>
+                                        <td>
+                                            <a href="{{ path('admin') ~ '?crudAction=editCommande&crudControllerFqcn=' ~ 'App\\Controller\\Admin\\CommandeCrudController'|url_encode~'&entityId='~commande.id }}"><i
+                                                        class="fa fa-pencil">&nbsp;</i></a></td>
                                     </tr>
                                 {% endif %}
                             {% endfor %}
@@ -298,7 +317,9 @@
                                         <td>{{ commande.client.statut }}</td>
                                         <td></td>
                                         <td>{{ commande.note }}</td>
-                                        <td><a href="{{ path('admin') ~ '?crudAction=editCommande&crudControllerFqcn=' ~ 'App\\Controller\\Admin\\CommandeCrudController'|url_encode~'&entityId='~commande.id }}"><i class="fa fa-pencil">&nbsp;</i></a></td>
+                                        <td>
+                                            <a href="{{ path('admin') ~ '?crudAction=editCommande&crudControllerFqcn=' ~ 'App\\Controller\\Admin\\CommandeCrudController'|url_encode~'&entityId='~commande.id }}"><i
+                                                        class="fa fa-pencil">&nbsp;</i></a></td>
                                     </tr>
                                 {% endif %}
                             {% endfor %}
@@ -311,7 +332,8 @@
                                         :</strong> {{ totalSerieBilletAnnuler }}</td>
                             </tr>
                             <tr>
-                                <td colspan="12"><strong>Nombre total de billets :</strong> {{ totalBilletAnnuler }}</td>
+                                <td colspan="12"><strong>Nombre total de billets :</strong> {{ totalBilletAnnuler }}
+                                </td>
                             </tr>
                             </tfoot>
                         </table>
@@ -321,4 +343,11 @@
             {{ form_end(edit_form) }}
         </div>
     </div>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script type="text/javascript">
+        $('#Client_couleur').on('change', function (e) {
+            $('.input-color').css('display', 'none');
+            $('#couleur_' + $(this).val()).css('display', 'block');
+        });
+    </script>
 {% endblock %}

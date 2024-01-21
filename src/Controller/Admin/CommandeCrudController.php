@@ -4,6 +4,7 @@ namespace App\Controller\Admin;
 
 use App\Entity\Acheteur;
 use App\Entity\Attribution;
+use App\Entity\Billet;
 use App\Entity\Category;
 use App\Entity\Client;
 use App\Entity\Commande;
@@ -11,19 +12,31 @@ use App\Entity\Cour;
 use App\Entity\Events;
 use App\Entity\Session;
 use App\Entity\Spectateur;
+use App\Entity\Tribune;
+use App\Filter\Commande\StatutFilter;
 use App\Filter\Event\EventFilteredEntityFilter;
 use App\Filter\SerieBillet\Session\SessionDateFilter;
 use App\Filter\SerieBillet\Session\SportFilter;
 use App\Form\CommandeEditFormType;
 use App\Services\CommandeService;
+use Doctrine\ORM\EntityRepository;
 use Doctrine\ORM\QueryBuilder;
 use EasyCorp\Bundle\EasyAdminBundle\Collection\FieldCollection;
 use EasyCorp\Bundle\EasyAdminBundle\Collection\FilterCollection;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Action;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Actions;
+use EasyCorp\Bundle\EasyAdminBundle\Config\KeyValueStore;
+use EasyCorp\Bundle\EasyAdminBundle\Config\Option\EA;
+use EasyCorp\Bundle\EasyAdminBundle\Context\AdminContext;
 use EasyCorp\Bundle\EasyAdminBundle\Controller\AbstractCrudController;
 use EasyCorp\Bundle\EasyAdminBundle\Dto\EntityDto;
 use EasyCorp\Bundle\EasyAdminBundle\Dto\SearchDto;
+use EasyCorp\Bundle\EasyAdminBundle\Event\AfterCrudActionEvent;
+use EasyCorp\Bundle\EasyAdminBundle\Event\BeforeCrudActionEvent;
+use EasyCorp\Bundle\EasyAdminBundle\Exception\ForbiddenActionException;
+use EasyCorp\Bundle\EasyAdminBundle\Factory\EntityFactory;
+use EasyCorp\Bundle\EasyAdminBundle\Factory\FilterFactory;
+use EasyCorp\Bundle\EasyAdminBundle\Factory\PaginatorFactory;
 use EasyCorp\Bundle\EasyAdminBundle\Field\AssociationField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\BooleanField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\DateField;
@@ -32,6 +45,13 @@ use EasyCorp\Bundle\EasyAdminBundle\Field\NumberField;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Filters;
 use EasyCorp\Bundle\EasyAdminBundle\Filter\EntityFilter;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Crud;
+use EasyCorp\Bundle\EasyAdminBundle\Router\AdminUrlGenerator;
+use EasyCorp\Bundle\EasyAdminBundle\Security\Permission;
+use Symfony\Bridge\Doctrine\Form\Type\EntityType;
+use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
+use Symfony\Component\Form\Extension\Core\Type\SubmitType;
+use Symfony\Component\Form\Extension\Core\Type\TextType;
+use Symfony\Component\Form\FormInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -124,11 +144,162 @@ class CommandeCrudController extends AbstractCrudController
             $qb->innerJoin('entity.session', 's')
                 ->andWhere('s.event = :eventId')
                 ->setParameter('eventId', $eventId);
-            $qb->andWhere('entity.statut != :statut')
-                ->setParameter('statut', Commande::COMMANDE_STATUS_DESACTIVER);
         }
 
         return $qb;
+    }
+
+    public function index(AdminContext $context)
+    {
+        $request = $context->getRequest();
+        $billetRepository = $this->getDoctrine()->getRepository(Billet::class);
+        $commandeRepository = $this->getDoctrine()->getRepository(Commande::class);
+
+        $request = $this->get('request_stack')->getCurrentRequest();
+        $eventId = $request->cookies->get('current_event_id');
+
+        $filterForm = $this->createFilterForm();
+        $filterForm->handleRequest($request);
+
+        $filters = [];
+
+        if ($filterForm->isSubmitted() && $filterForm->isValid()) {
+            $filters = $filterForm->getData();
+            $filters['event'] = $eventId;
+            $filters['statutBillet'] = 'Activer';
+            $billets = $billetRepository->findFiltered($filters);
+            $commandes = $commandeRepository->findFiltered($filters);
+        } else {
+            $filters['event'] = $eventId;
+            $filters['statutBillet'] = 'Activer';
+            $billets = $billetRepository->findFiltered($filters);
+            $commandes = $commandeRepository->findFiltered($filters);
+        }
+
+        $sommeTotal = 0;
+        $nbBilletCommanderBySession = [];
+        $nbBilletBySession = [];
+        $billetsManquant = 0;
+        $commandesManquant = 0;
+
+        /** @var Billet $billet */
+        foreach ($billets as $billet) {
+            if (array_key_exists($billet->getSession()->getCodeSession(), $nbBilletBySession))
+                $nbBilletBySession[$billet->getSession()->getCodeSession()]++;
+            else
+                $nbBilletBySession[$billet->getSession()->getCodeSession()] = 1;
+        }
+
+        /** @var Commande $commande */
+        foreach ($commandes as $commande) {
+            $sommeTotal += $commande->getTotal();
+            if (array_key_exists($commande->getSession()->getCodeSession(), $nbBilletCommanderBySession))
+                $nbBilletCommanderBySession[$commande->getSession()->getCodeSession()] += $commande->getNbr();
+            else
+                $nbBilletCommanderBySession[$commande->getSession()->getCodeSession()] = $commande->getNbr();
+        }
+
+        foreach ($nbBilletCommanderBySession as $key => $value) {
+            if(!array_key_exists($key, $nbBilletBySession) || $value > $nbBilletBySession[$key]) {
+                $nbBilletBySession[$key] = (!array_key_exists($key, $nbBilletBySession)) ? 0 : $nbBilletBySession[$key];
+                $billetsManquant += $nbBilletBySession[$key] - $value;
+                $commandesManquant ++;
+            }
+        }
+
+        return $this->render('admin/Commande/index.html.twig', [
+            'filterForm' => $filterForm->createView(),
+            'commandes' => $commandes,
+            'sommeTotal' => $sommeTotal,
+            'billetsManquant' => $billetsManquant,
+            'commandeManquant' => $commandesManquant
+        ]);
+    }
+
+    private function createFilterForm(): FormInterface
+    {
+        $request = $this->get('request_stack')->getCurrentRequest();
+        $eventId = $request->cookies->get('current_event_id');
+
+        $form = $this->createFormBuilder(null, ['csrf_protection' => false])
+            ->setMethod('GET')
+            ->add('noteCommande', TextType::class, [
+                'required' => false
+            ])
+            ->add('Match', EntityType::class, [
+                'class' => Session::class,
+                'query_builder' => function (EntityRepository $er) use ($eventId) {
+                    return $er->createQueryBuilder('a')
+                        ->where('a.event = :currentEventId')
+                        ->setParameter('currentEventId', $eventId)
+                        ->orderBy('a.codeSession', 'ASC');
+                },
+                'choice_label' => 'codeSession',
+                'required' => false,
+            ])
+            ->add('Cour', EntityType::class, [
+                'class' => Cour::class,
+                'query_builder' => function (EntityRepository $er) use ($eventId) {
+                    return $er->createQueryBuilder('a')
+                        ->where('a.event = :currentEventId')
+                        ->setParameter('currentEventId', $eventId)
+                        ->orderBy('a.nom', 'ASC');
+                },
+                'choice_label' => 'nom',
+                'required' => false,
+            ])
+            ->add('Tribune', EntityType::class, [
+                'class' => Tribune::class,
+                'query_builder' => function (EntityRepository $er) use ($eventId) {
+                    return $er->createQueryBuilder('a')
+                        ->where('a.event = :currentEventId')
+                        ->setParameter('currentEventId', $eventId)
+                        ->orderBy('a.nom', 'ASC');
+                },
+                'choice_label' => 'nom',
+                'required' => false,
+            ])
+            ->add('Categorie', EntityType::class, [
+                'class' => Category::class,
+                'query_builder' => function (EntityRepository $er) use ($eventId) {
+                    return $er->createQueryBuilder('a')
+                        ->where('a.event = :currentEventId')
+                        ->setParameter('currentEventId', $eventId)
+                        ->orderBy('a.nom', 'ASC');
+                },
+                'choice_label' => 'nom',
+                'required' => false,
+            ])
+            /*->add('Places', ChoiceType::class, [
+                'choices' => [
+                    'Pair' => 'Pair',
+                    'Impair' => 'Impair'
+                ],
+                'required' => false,
+            ])*/
+            ->add('Statut', ChoiceType::class, [
+                'choices' => [
+                    'Saisie' => Commande::COMMANDE_STATUS_SAISIE,
+                    'Attribué' => Commande::COMMANDE_STATUS_ATTRIBUER,
+                    'Edité' => Commande::COMMANDE_STATUS_EDITER,
+                    'Livré' => Commande::COMMANDE_STATUS_LIVRER
+                ],
+                'required' => false,
+            ])
+            ->add('Client', EntityType::class, [
+                'class' => Client::class,
+                'query_builder' => function (EntityRepository $er) use ($eventId) {
+                    return $er->createQueryBuilder('a')
+                        ->where('a.event = :currentEventId')
+                        ->setParameter('currentEventId', $eventId)
+                        ->orderBy('a.nom', 'ASC');
+                },
+                'required' => false,
+            ])
+            ->add('filter', SubmitType::class, ['label' => 'Filtrer'])
+            ->getForm();
+
+        return $form;
     }
 
     public function configureFilters(Filters $filters): Filters
@@ -141,7 +312,8 @@ class CommandeCrudController extends AbstractCrudController
             ->add(SportFilter::new('sportFilter', $eventId, 'Sport'))
             ->add(EventFilteredEntityFilter::new('cour', Cour::class, $eventId, 'Stade'))
             ->add(EventFilteredEntityFilter::new('category', Category::class, $eventId, 'Catégorie'))
-            ->add(EventFilteredEntityFilter::new('session', Session::class, $eventId, 'Code liste'));
+            ->add(EventFilteredEntityFilter::new('session', Session::class, $eventId, 'Code liste'))
+            ->add(StatutFilter::new('statut', 'Statut'));
     }
 
     public function configureActions(Actions $actions): Actions

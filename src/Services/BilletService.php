@@ -55,6 +55,12 @@ class BilletService
             $processedData[$sessionId]['data'] = $row;
         }
 
+        uksort($processedData, function($a, $b) {
+            $numA = $this->extractNumber($a);
+            $numB = $this->extractNumber($b);
+            return $numA <=> $numB;
+        });
+
         return $processedData;
     }
 
@@ -112,6 +118,11 @@ class BilletService
         }
 
         return $text;
+    }
+
+    public function extractNumber($string) {
+        preg_match('/\d+/', $string, $matches);
+        return (isset($matches[0])) ? (int) $matches[0] : 0;
     }
 
 }

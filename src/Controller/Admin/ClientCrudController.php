@@ -6,6 +6,7 @@ use App\Entity\Attribution;
 use App\Entity\Client;
 use App\Entity\Commande;
 use App\Entity\Couleur;
+use App\Filter\Client\ReferenceFilter;
 use EasyCorp\Bundle\EasyAdminBundle\Field\TextareaField;
 use App\Entity\ModePaiement;
 use App\Entity\Spectateur;
@@ -87,6 +88,7 @@ class ClientCrudController extends AbstractCrudController
         $context->getCrud()->setFieldAssets($this->getFieldAssets($context->getEntity()->getFields()));
         $this->container->get(EntityFactory::class)->processActions($context->getEntity(), $context->getCrud()->getActionsConfig());
         $entityInstance = $context->getEntity()->getInstance();
+        $couleurRepository = $this->getDoctrine()->getRepository(Couleur::class);
 
         if ($context->getRequest()->isXmlHttpRequest()) {
             if ('PATCH' !== $context->getRequest()->getMethod()) {
@@ -174,6 +176,7 @@ class ClientCrudController extends AbstractCrudController
             'totalCommandesAnnuler' => $context->getEntity()->getInstance()->getTotalCommandes($eventId, Commande::COMMANDE_STATUS_DESACTIVER),
             'totalSerieBilletAnnuler' => $context->getEntity()->getInstance()->getTotalSerieBillet($eventId, Commande::COMMANDE_STATUS_DESACTIVER),
             'totalBilletAnnuler' => $context->getEntity()->getInstance()->getTotalBillet($eventId, Commande::COMMANDE_STATUS_DESACTIVER),
+            'couleursList' => $couleurRepository->findAll()
         ]));
 
         $event = new AfterCrudActionEvent($context, $responseParameters);
@@ -198,6 +201,7 @@ class ClientCrudController extends AbstractCrudController
         $request = $this->get('request_stack')->getCurrentRequest();
         $eventId = $request->cookies->get('current_event_id');
         return $filters
+            ->add(ReferenceFilter::new('noteCommande', 'Référence'))
             ->add(TextFilter::new('prenom', 'Prénom'))
             ->add(TextFilter::new('nom', 'Nom'))
             ->add(EventFilteredEntityFilter::new('couleur', Couleur::class, $eventId, 'Couleur'))

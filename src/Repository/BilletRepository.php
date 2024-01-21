@@ -90,6 +90,9 @@ class BilletRepository extends ServiceEntityRepository
                 ->setParameter('client', $filters['Client']->getId());
         }
 
+        $qb->orderBy('s.date', 'ASC');
+        $qb->addOrderBy('e.acheteur', 'ASC');
+
         return $qb->getQuery()->getResult();
     }
 

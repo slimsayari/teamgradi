@@ -207,6 +207,8 @@ class SerieBilletRepository extends ServiceEntityRepository
                 ->setParameter('sessionDate', $sessionDate->getDate());
         }
 
+        $qb->orderby('s.codeSession');
+
         return $qb->getQuery()
             ->getResult();
     }
