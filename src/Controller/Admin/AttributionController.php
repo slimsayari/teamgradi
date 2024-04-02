@@ -75,6 +75,7 @@ class AttributionController extends AbstractCrudController
         return $this->render('admin/attribution/index.html.twig', [
             'filterForm' => $filterForm->createView(),
             'billets' => $billets,
+            'filters' => $filters,
             'commandes' => $commandes,
         ]);
     }

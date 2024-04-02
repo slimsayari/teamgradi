@@ -23,10 +23,10 @@ class AppExtension extends AbstractExtension
         ];
     }
 
-    public function calculateBillet(int $session)
+    public function calculateBillet(Commande $commande, array $filters)
     {
-       $billets = $this->entityManager->getRepository(Billet::class)->findByBilletField($session);
-       $somme = $this->entityManager->getRepository(Commande::class)->findSumByBilletField($session);
+       $billets = $this->entityManager->getRepository(Billet::class)->findByBilletField($commande, $filters);
+       $somme = $this->entityManager->getRepository(Commande::class)->findSumByBilletField($commande, $filters);
        $dispo = 0;
        /** @var Billet $billet */
         foreach ($billets as $billet) {

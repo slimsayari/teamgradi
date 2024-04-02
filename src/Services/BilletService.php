@@ -42,26 +42,40 @@ class BilletService
         $processedData = [];
         foreach ($data as $row) {
             $sessionId = $row['codeSession'];
+            $sessionDate = intval($row['date']->getTimestamp());
             $categorie = $this->slugify($row['categorie']);
-            if (!isset($processedData[$sessionId])) {
+            if (!isset($processedData[$sessionDate]) || (isset($processedData[$sessionDate]) && !isset($processedData[$sessionDate][$sessionId]))) {
                 /** @var Category $category */
                 foreach ($this->getCategories($eventId) as $key => $category) {
-                    $processedData[$sessionId][$key] = 0;
+                    $processedData[$sessionDate][$sessionId][$key] = 0;
                 }
-                $processedData[$sessionId]['total'] = 0;
+                $processedData[$sessionDate][$sessionId]['total'] = 0;
             }
-            $processedData[$sessionId][$categorie] += $row['nbr'];
-            $processedData[$sessionId]['total'] += $row['nbr'];
-            $processedData[$sessionId]['data'] = $row;
+            $processedData[$sessionDate][$sessionId][$categorie] += $row['nbr'];
+            $processedData[$sessionDate][$sessionId]['total'] += $row['nbr'];
+            $processedData[$sessionDate][$sessionId]['data'] = $row;
         }
 
-        uksort($processedData, function($a, $b) {
-            $numA = $this->extractNumber($a);
-            $numB = $this->extractNumber($b);
-            return $numA <=> $numB;
-        });
+        ksort($processedData);
 
-        return $processedData;
+        foreach($processedData as $date => $element) {
+            uksort($element, function($a, $b) {
+                $numA = $this->extractNumber($a);
+                $numB = $this->extractNumber($b);
+                return $numA <=> $numB;
+            });
+
+            $processedData[$date] = $element;
+        }
+
+
+        $result = [];
+
+        foreach($processedData as $date => $element) {
+            $result = array_merge($result, $element);
+        }
+
+        return $result;
     }
 
     public function getSolde(array $serieBilletData, array $commandeData, int $eventId): array

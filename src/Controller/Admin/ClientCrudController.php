@@ -161,10 +161,15 @@ class ClientCrudController extends AbstractCrudController
         $request = $this->get('request_stack')->getCurrentRequest();
         $eventId = $request->cookies->get('current_event_id');
 
+        $commandeForm = $this->createForm(CommandeFormType::class, new Commande(), [
+            'action' => $this->generateUrl('commande_create_from_client'),
+        ]);
+
         $responseParameters = $this->configureResponseParameters(KeyValueStore::new([
             'pageName' => Crud::PAGE_EDIT,
             'templateName' => 'crud/edit',
             'edit_form' => $editForm,
+            'commandeForm' => $commandeForm,
             'entity' => $context->getEntity(),
             'eventId' => $eventId,
             'totalCommandes' => $context->getEntity()->getInstance()->getTotalCommandes($eventId),

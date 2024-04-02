@@ -10,6 +10,7 @@ use App\Entity\Client;
 use App\Entity\Commande;
 use App\Entity\Cour;
 use App\Entity\Events;
+use App\Entity\SerieBillet;
 use App\Entity\Session;
 use App\Entity\Spectateur;
 use App\Entity\Tribune;
@@ -18,7 +19,11 @@ use App\Filter\Event\EventFilteredEntityFilter;
 use App\Filter\SerieBillet\Session\SessionDateFilter;
 use App\Filter\SerieBillet\Session\SportFilter;
 use App\Form\CommandeEditFormType;
+use App\Form\CommandeFormType;
+use App\Form\SerieBilletFormType;
+use App\Repository\SerieBilletRepository;
 use App\Services\CommandeService;
+use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\EntityRepository;
 use Doctrine\ORM\QueryBuilder;
 use EasyCorp\Bundle\EasyAdminBundle\Collection\FieldCollection;
@@ -59,6 +64,50 @@ use Symfony\Component\Routing\Annotation\Route;
 
 class CommandeCrudController extends AbstractCrudController
 {
+    private $adminUrlGenerator;
+    private $entityManager;
+
+    public function __construct(EntityManagerInterface $entityManager, AdminUrlGenerator $adminUrlGenerator)
+    {
+        $this->entityManager = $entityManager;
+        $this->adminUrlGenerator = $adminUrlGenerator;
+    }
+
+    /**
+     * @Route("/commande/create-from-client", name="commande_create_from_client")
+     */
+    public function createCommande(Request $request): Response
+    {
+        $commande = new Commande();
+        $clientId = $request->get('client');
+        $client = $this->entityManager->getRepository(Client::class)->find($clientId);
+        $commande->setClient($client);
+        $request = $this->get('request_stack')->getCurrentRequest();
+        $eventId = $request->cookies->get('current_event_id');
+        $event = $this->entityManager->getRepository(Events::class)->find($eventId);
+        $commande->setEvent($event);
+
+        // Créer le formulaire
+        $form = $this->createForm(CommandeFormType::class, $commande);
+
+        // Traiter la requête
+        $form->handleRequest($request);
+
+        if ($form->isSubmitted() && $form->isValid()) {
+
+            // Le formulaire est soumis et valide, enregistrer l'instance SerieBillet
+            $this->entityManager->persist($commande);
+            $this->entityManager->flush();
+        }
+
+        $url = $this->adminUrlGenerator
+            ->setController(ClientCrudController::class)
+            ->setAction('edit')
+            ->setEntityId($clientId)
+            ->generateUrl();
+        return $this->redirect($url);
+    }
+
     #[Route(path: '/admin/edit-command/{id}/valider-spectateur', name: 'valider_spectateur_commande', options: ['expose' => true])]
     public function validerSpectateur(Commande $commande, Request $request, CommandeService $service): Response
     {
@@ -209,6 +258,7 @@ class CommandeCrudController extends AbstractCrudController
 
         return $this->render('admin/Commande/index.html.twig', [
             'filterForm' => $filterForm->createView(),
+            'filters' => $filters,
             'commandes' => $commandes,
             'sommeTotal' => $sommeTotal,
             'billetsManquant' => $billetsManquant,

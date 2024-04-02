@@ -154,8 +154,8 @@
                                     / {{ commande.getNbr() }})
                                 </td>
                                 <td>
-                                    {% set stock = stock(commande.session.id) %}
-                                    {% if stock.dispo > stock.total %}
+                                    {% set stock = stock(commande, filters) %}
+                                    {% if stock.dispo >= stock.total %}
                                         <span class="text-success">Disponible ({{ stock.dispo }} / {{ stock.total }})</span>
                                     {% else %}
                                         <span class="text-danger">Indisponible ({{ stock.dispo }} / {{ stock.total }})</span>

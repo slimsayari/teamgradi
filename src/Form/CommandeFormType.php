@@ -102,11 +102,6 @@ class CommandeFormType extends AbstractType
             ->add('prix_unitaire')
             ->add('note')
             ->add('option_commande')
-            ->add('event', null, [
-                'attr' => [
-                    'class' => 'eventtohide'
-                ]
-            ])
         ;
     }
 

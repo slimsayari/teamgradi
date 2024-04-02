@@ -897,7 +897,7 @@ button.btn.btn-link.btn-link-danger.field-collection-delete-button {
 }
 
 .form-group label {
-    font-size: 11px;
+    font-size: 12px;
     padding-bottom: 0 !important;
 }
 
@@ -932,7 +932,7 @@ header.header-top {min-height: auto !important;}
 
 .datagrid thead a, .datagrid thead span {
     padding: 0 !important;
-    font-size: 11px;
+    font-size: 12px;
 }
 
 .datagrid thead th {
@@ -947,7 +947,7 @@ header.header-top {min-height: auto !important;}
 }
 
 .datagrid tbody td {
-    font-size: 11px !important;
+    font-size: 12px !important;
     height: 8mm !important;
 }
 
@@ -956,7 +956,7 @@ section.content-header {
 }
 
 button.action-save, .page-actions a {
-    font-size: 11px;
+    font-size: 12px;
     padding-bottom: 0 !important;
     padding-top: 3px !important;
 }
@@ -1037,7 +1037,7 @@ section.main-content article form  .col-md-6 {
 
 
 label.form-label {
-    font-size: 11px;
+    font-size: 12px;
 }
 
 .content-header .page-actions {
@@ -1270,7 +1270,7 @@ section.main-content select {
 }
 .form-check {
     padding-left: 0 !important;
-    font-size: 11px;
+    font-size: 12px;
     max-width: 200px;
     white-space: nowrap;
 }
@@ -1326,7 +1326,7 @@ section.main-content article form .col-md-6.col-xxl-5 {
 }
 .form-widget textarea.form-control {
     resize: auto !important;
-    width: 500px;
+    width: 300px;
 }
 
 #ea-index-Billet table .couleurBlanc, #tab_billet_attr tbody .couleurBlanc {
@@ -1365,7 +1365,7 @@ div#brocker_acheteur label {
 }
 .form-group label {
     width: 140px !important;
-    font-size: 11px !important;
+    font-size: 12px !important;
     font-weight: 400 !important;
     color: #000 !important;
 }
@@ -1508,19 +1508,19 @@ button#delete-history-spectateur {
 }
 
 div#ea_form_tab_01H03JJHQWNBY2GD5P3452Y63J {
-    font-size: 11px !important;
+    font-size: 12px !important;
 }
 .col-6 td {
     padding: 0 !important;
 }
 
 div#ea_form_tab_01H03JJHQWNBY2GD5P3452Y64E {
-    font-size: 11px;
+    font-size: 12px;
 }
 
 .mb-3 label {
     width: 150px !important;
-    font-size: 11px !important;
+    font-size: 12px !important;
     font-weight: 500 !important;
     white-space: nowrap;
 }
@@ -1777,7 +1777,7 @@ li.active a { background-image: linear-gradient(to top, #00AAAA, #FFFFFF);
 .spectateur.col-md label {
     width: 60px;
     color: #000 !important;
-    font-size: 11px !important;
+    font-size: 12px !important;
 }
 
 .spectateur.col-md input {
@@ -1866,7 +1866,7 @@ h2.h2 {
     background: none !important;
     background-color: #fff !important;
     padding: 1px 2px !important;
-    font-size: 11px !important;
+    font-size: 12px !important;
     height: auto !important;
 }
 .row.right-btn {
@@ -1886,7 +1886,7 @@ h2.h2 {
 
 li.m1 a {
     width: 75px; 
-    font-size: 11px;padding: 0;
+    font-size: 12px;padding: 0;
 }
 
 header.header-top {
@@ -1941,7 +1941,7 @@ body.ea.page-content.ea-content-width-normal.ea-sidebar-width-normal .wrapper se
 }
 .content {
     font-family: "Segoe UI Symbol";
-    font-size: 11px !important;
+    font-size: 12px !important;
     color: #000 !important;
 }
 
@@ -1965,46 +1965,46 @@ span.input-color {
 
 td , tr,th,table p, table span , table a , .table-bordered>:not(caption)>*>* {
     font-family: 'Segoe UI' !important;
-    font-size: 11px !important;
+    font-size: 12px !important;
 	color: #000 !important;
 }
  form , .form-control , .mb-3 label {
-    font-size: 11px !important;font-family: 'Segoe UI' !important;
+    font-size: 12px !important;font-family: 'Segoe UI' !important;
     color:#000 !important;
 }
 
 .form-tabs .nav-tabs a, .form-tabs .nav-tabs a:hover {
-    font-size: 11px !important;font-family: 'Segoe UI' !important;
+    font-size: 12px !important;font-family: 'Segoe UI' !important;
 }
 
 [type=button]:not(:disabled), [type=reset]:not(:disabled), [type=submit]:not(:disabled), button:not(:disabled) , .btn-primary, .btn-primary:not(:disabled):not(.disabled):not(.btn-link):not(.btn-danger):active, .btn-primary:not(:disabled):not(.disabled):not(.btn-link):not(.btn-danger):active:focus, .btn-primary:not(:disabled):not(.disabled):not(.btn-link):not(.btn-danger):focus, .btn-primary:not(:disabled):not(.disabled):not(.btn-link):not(.btn-danger):hover {
-    font-size: 11px !important;
+    font-size: 12px !important;
     font-family: 'Segoe UI' !important;
 }
 
 .select2-container--default .select2-results>.select2-results__options li {
-    font-size: 11px !important;    font-family: 'Segoe UI' !important;
+    font-size: 12px !important;    font-family: 'Segoe UI' !important;
 }
 form#edit-Client-form .ts-control  , .ts-control .item {
-    font-size: 11px !important;font-family: 'Segoe UI' !important;
+    font-size: 12px !important;font-family: 'Segoe UI' !important;
 }
 
 .ts-dropdown [data-selectable].option , legend.col-form-label  {
-    font-size: 11px !important;
+    font-size: 12px !important;
     font-family: 'Segoe UI' !important;
 }
 
 .dropdown-menu .dropdown-header, .dropdown-menu .dropdown-item {
-    font-size: 11px !important;
+    font-size: 12px !important;
     height: auto !important;   font-family: 'Segoe UI' !important;
 }
 
 .dropdown-menu h5 {
-    font-size: 11px !important;
+    font-size: 12px !important;
     height: auto !important;   font-family: 'Segoe UI' !important;
 }
 button.action-save, .page-actions a {
-    font-size: 11px !important;
+    font-size: 12px !important;
     font-family: 'Segoe UI' !important;
 }
 

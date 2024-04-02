@@ -97,13 +97,56 @@ class BilletRepository extends ServiceEntityRepository
     }
 
 
-    public function findByBilletField($session)
+    public function findByBilletField(Commande $commande, $filters)
     {
-        return $this->createQueryBuilder('b')
-            ->andWhere('b.session = :session')
-            ->setParameter('session', $session)
-            ->getQuery()
-            ->getResult();
+        $qb = $this->createQueryBuilder('e');
+        $qb->join('e.session', 's');
+        $qb->join('e.serieBillet', 'sb');
+        $qb->where('s.event = :eventId')->setParameter('eventId', $filters['event']);
+        $qb->andWhere('e.session = :session')
+        ->andWhere('e.active != :statut')
+        ->setParameter('session', $commande->getSession()->getId())
+        ->setParameter('statut', true);
+        $qb->andWhere('sb.active IS NULL OR sb.active = false');
+
+        if (isset($filters['Match'])) {
+            $qb->andWhere('s.id = :match')
+                ->setParameter('match', $filters['Match']->getId());
+        }
+
+        $qb->join('e.cour', 'c')
+            ->andWhere('c.id = :cour')
+            ->setParameter('cour', $commande->getCour()->getId());
+
+        if (isset($filters['Tribune'])) {
+            $qb->join('e.tribune', 't')
+                ->andWhere('t.id = :tribune')
+                ->setParameter('tribune', $filters['Tribune']->getId());
+        }
+
+        $qb->join('e.category', 'cat')
+            ->andWhere('cat.id = :categorie')
+            ->setParameter('categorie', $commande->getCategory()->getId());
+
+        if (isset($filters['Statut'])) {
+            if($filters['Statut'] == Commande::COMMANDE_STATUS_SAISIE) {
+                $qb->leftJoin('e.attribution', 'a') // supposons que la relation vers Attribution s'appelle 'attribution' dans l'entité Billet
+                ->andWhere('a.id IS NULL');
+            } else {
+                $qb->join('e.attribution', 'a') // supposons que la relation vers Attribution s'appelle 'attribution' dans l'entité Billet
+                ->andWhere('a.statut = :statut')
+                    ->setParameter('statut', $filters['Statut']);
+            }
+        }
+
+        if (isset($filters['Client'])) {
+            $qb->join('e.attribution', 'att')
+                ->join('att.commande', 'o')
+                ->join('o.client', 'cl')
+                ->andWhere('cl.id = :client')
+                ->setParameter('client', $filters['Client']->getId());
+        }
+        return $qb->getQuery()->getResult();
     }
 
 }
