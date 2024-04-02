@@ -27,6 +27,11 @@
                        role="tab">Information acheteur</a>
                 </li>
                 <li class="nav-item" role="presentation">
+                    <a class="nav-link " href="#ea_form_tab_01H03JJHQYATSCE0NH5EJ8A1PZ"
+                       id="ea_form_tab_01H03JJHQYATSCE0NH5EJ8A1PZ-tab" data-bs-toggle="tab" aria-selected="false"
+                       tabindex="-1" role="tab">Ajouter une séries de billets</a>
+                </li>
+                <li class="nav-item" role="presentation">
                     <a class="nav-link " href="#ea_form_tab_01H03JJHQWNBY2GD5P3452Y63J"
                        id="ea_form_tab_01H03JJHQWNBY2GD5P3452Y63J-tab" data-bs-toggle="tab" aria-selected="false"
                        tabindex="-1" role="tab">Identifiants</a>
@@ -39,7 +44,7 @@
                 <li class="nav-item" role="presentation">
                     <a class="nav-link " href="#ea_form_tab_01H03JJHQYATSCE0NH5EJ8A1PG"
                        id="ea_form_tab_01H03JJHQYATSCE0NH5EJ8A1PG-tab" data-bs-toggle="tab" aria-selected="false"
-                       tabindex="-1" role="tab">Ajouter une séries de billets</a>
+                       tabindex="-1" role="tab">Liste des séries de billets</a>
                 </li>
                 <li class="nav-item" role="presentation">
                     <a class="nav-link " href="#ea_form_tab_01H03JJHQYATSCE0NH5EJ8A1PJ"
@@ -57,337 +62,442 @@
                        tabindex="-1" role="tab">Commandes IP</a>
                 </li>
             </ul>
-            {{ form_start(edit_form) }}
-            <div class="tab-content">
-                <div id="ea_form_tab_01H03JJHQTG6JQTSZHBH9KN3NA" class="tab-pane active " role="tabpanel"
-                     aria-labelledby="#ea_form_tab_01H03JJHQTG6JQTSZHBH9KN3NA-tab">
+            <form name="Acheteur" method="post" class="ea-edit-form" id="edit-Acheteur-form">
+                <div class="tab-content">
+                    <div id="ea_form_tab_01H03JJHQTG6JQTSZHBH9KN3NA" class="tab-pane active " role="tabpanel"
+                         aria-labelledby="#ea_form_tab_01H03JJHQTG6JQTSZHBH9KN3NA-tab">
 
-                    <div class="form-group">
-                        <div class="row">
-                            {{ form_row(edit_form.qualite) }}
-                            <div id="brocker_acheteur" style="display: none;">
-                                {{ form_row(edit_form.broker) }}
+                        <div class="form-group">
+                            <div class="row">
+                                {{ form_row(edit_form.qualite) }}
+                                <div id="brocker_acheteur" style="display: none;">
+                                    {{ form_row(edit_form.broker) }}
+                                </div>
                             </div>
                         </div>
-                    </div>
-                    <div class="form-group">
-                        <div class="row">
-                            {{ form_row(edit_form.prenom) }}
-                            {{ form_row(edit_form.nom) }}
-                        </div>
-                    </div>
-                    <div class="row">
-                        {{ form_row(edit_form.commandIp) }}
-                        {{ form_row(edit_form.commandIpNote) }}
-                    </div>
-                    <div class="form-group">
-                        <div class="row">
-                            {{ form_row(edit_form.commandIp2020) }}
-                            {{ form_row(edit_form.commandIpNote2020) }}
-                        </div>
-                    </div>
-                    <div class="form-group">
-                        <div class="row">
-                            {{ form_row(edit_form.commandIp2021) }}
-                            {{ form_row(edit_form.commandIpNote2021) }}
-                        </div>
-                    </div>
-                    <div class="form-group">
-                        <div class="row">
-                            {{ form_row(edit_form.commandIp2022) }}
-                            {{ form_row(edit_form.commandIpNote2022) }}
-                        </div>
-                    </div>
-                    <div class="form-group">
-                        <div class="row">
-                            {{ form_row(edit_form.commandIp2023) }}
-                            {{ form_row(edit_form.commandIpNote2023) }}
-                        </div>
-                    </div>
-                    <div class="form-group">
-                        {{ form_row(edit_form.note) }}
-                    </div>
-                    <div class="form-group color-bloc">
-                        {{ form_row(edit_form.couleur) }}
-                        {% for couleur in couleursList %}
-						<span id="couleur_{{ couleur.id }}" class="input-color" style="background-color: {{ couleur.code }}; {% if (entity.instance.couleur is null and loop.first) or entity.instance.couleur.id == couleur.id %}display: block;{% else %}display: none;{% endif %}" data-color-code="{{ couleur.code }}" >  </span>
-                        {% endfor %}
-                    </div>
-                    <div class="form-group paiement">
-                        {{ form_row(edit_form.modePaiement) }}
-                        <div id="paiement_choix" style="display: none;">
-                            {{ form_row(edit_form.paiement) }}
-                        </div>
-                        {{ form_row(edit_form.noteCb) }}
-                    </div>
-                    <div class="form-group">
-                        {{ form_row(edit_form.gererPar) }}
-                    </div>
-                </div>
-                <div id="ea_form_tab_01H03JJHQWNBY2GD5P3452Y63J" class="tab-pane  " role="tabpanel"
-                     aria-labelledby="#ea_form_tab_01H03JJHQWNBY2GD5P3452Y63J-tab">
-
-                    <div class="row">
-                        <div class="row">
-                            {{ form_row(edit_form.login) }}
-                            {{ form_row(edit_form.password) }}
-                        </div>
-                        <div class="row">
-                            <div class="col-md-6">
-                                {{ form_row(edit_form.mail) }}
-                            </div>
-                            <div class="col-md-6">
-                                {{ form_row(edit_form.mail_sec) }}
+                        <div class="form-group">
+                            <div class="row">
+                                {{ form_row(edit_form.prenom) }}
+                                {{ form_row(edit_form.nom) }}
                             </div>
                         </div>
                         <div class="row">
-                            <div class="col-md-6">
-                                {{ form_row(edit_form.tel) }}
+                            {{ form_row(edit_form.commandIp) }}
+                            <div class="col-md-9 col-xxl-7">
+                            <div class="form-widget">
+                            {{ form_widget(edit_form.commandIpNote) }}
                             </div>
-                            <div class="col-md-6">
-                                {{ form_row(edit_form.note_tel) }}
-                            </div>
-                        </div>
-                        <div class="row">
-                            <div class="col-md-6">
-                                {{ form_row(edit_form.secret) }}
                             </div>
                         </div>
-                        <div class="row">
-                            <div class="col-md-6">
-                                {{ form_row(edit_form.tel_securite) }}
-                            </div>
-                            <div class="col-md-6">
-                                {{ form_row(edit_form.tel_securite_sec) }}
-                            </div>
-                        </div>
-                        <div class="row">
-                            <div class="col-md-6">
-                                {{ form_row(edit_form.mail_securite) }}
-                            </div>
-                            <div class="col-md-6">
-                                {{ form_row(edit_form.mail_securite_sec) }}
+                        <div class="form-group">
+                            <div class="row">
+                                {{ form_row(edit_form.commandIp2020) }}
+                                <div class="col-md-9 col-xxl-7">
+                                <div class="form-widget">
+                                {{ form_widget(edit_form.commandIpNote2020) }}
+                                </div>
+                                </div>
                             </div>
                         </div>
-                        <div class="row">
-                            <div class="col-md-6">
-                                {{ form_row(edit_form.mail_transfert) }}
-                            </div>
-                            <div class="col-md-6">
-                                {{ form_row(edit_form.mail_transfert_sec) }}
+                        <div class="form-group">
+                            <div class="row">
+                                {{ form_row(edit_form.commandIp2021) }}
+                                <div class="col-md-9 col-xxl-7">
+                                <div class="form-widget">
+                                {{ form_widget(edit_form.commandIpNote2021) }}
+                                </div>
+                                </div>
                             </div>
                         </div>
-                        <div class="row">
-                            {{ form_row(edit_form.note_login) }}
+                        <div class="form-group">
+                            <div class="row">
+                                {{ form_row(edit_form.commandIp2022) }}
+                                <div class="col-md-9 col-xxl-7">
+                                <div class="form-widget">
+                                {{ form_widget(edit_form.commandIpNote2022) }}
+                                </div>
+                                </div>
+                            </div>
                         </div>
-
+                        <div class="form-group">
+                            <div class="row">
+                                {{ form_row(edit_form.commandIp2023) }}
+                                <div class="col-md-9 col-xxl-7">
+                                <div class="form-widget">
+                                {{ form_widget(edit_form.commandIpNote2023) }}
+                                </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            {{ form_row(edit_form.note) }}
+                        </div>
+                        <div class="form-group color-bloc">
+                            {{ form_row(edit_form.couleur) }}
+                            {% for couleur in couleursList %}
+                                <span id="couleur_{{ couleur.id }}" class="input-color"
+                                      style="background-color: {{ couleur.code }}; {% if (entity.instance.couleur is null and loop.first) or entity.instance.couleur.id == couleur.id %}display: block;{% else %}display: none;{% endif %}"
+                                      data-color-code="{{ couleur.code }}">  </span>
+                            {% endfor %}
+                        </div>
+                        <div class="form-group paiement">
+                            {{ form_row(edit_form.modePaiement) }}
+                            <div id="paiement_choix" style="display: none;">
+                                {{ form_row(edit_form.paiement) }}
+                            </div>
+                            {{ form_row(edit_form.noteCb) }}
+                        </div>
+                        <div class="form-group">
+                            {{ form_row(edit_form.gererPar) }}
+                        </div>
                     </div>
-                </div>
-                <div id="ea_form_tab_01H03JJHQWNBY2GD5P3452Y64E" class="tab-pane  " role="tabpanel"
-                     aria-labelledby="#ea_form_tab_01H03JJHQWNBY2GD5P3452Y64E-tab">
+                    <div id="ea_form_tab_01H03JJHQWNBY2GD5P3452Y63J" class="tab-pane  " role="tabpanel"
+                         aria-labelledby="#ea_form_tab_01H03JJHQWNBY2GD5P3452Y63J-tab">
 
-                    <div class="row">
-                        {{ form_row(edit_form.dob) }}
-                        {{ form_row(edit_form.addresse) }}
-                        {{ form_row(edit_form.cp) }}
-                        {{ form_row(edit_form.ville) }}
-                        {{ form_row(edit_form.pays) }}
+                        <div class="row">
+                            <div class="row">
+                                {{ form_row(edit_form.login) }}
+                                {{ form_row(edit_form.password) }}
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    {{ form_row(edit_form.mail) }}
+                                </div>
+                                <div class="col-md-6">
+                                    {{ form_row(edit_form.mail_sec) }}
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    {{ form_row(edit_form.tel) }}
+                                </div>
+                                <div class="col-md-6">
+                                    {{ form_row(edit_form.note_tel) }}
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    {{ form_row(edit_form.secret) }}
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    {{ form_row(edit_form.tel_securite) }}
+                                </div>
+                                <div class="col-md-6">
+                                    {{ form_row(edit_form.tel_securite_sec) }}
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    {{ form_row(edit_form.mail_securite) }}
+                                </div>
+                                <div class="col-md-6">
+                                    {{ form_row(edit_form.mail_securite_sec) }}
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    {{ form_row(edit_form.mail_transfert) }}
+                                </div>
+                                <div class="col-md-6">
+                                    {{ form_row(edit_form.mail_transfert_sec) }}
+                                </div>
+                            </div>
+                            <div class="row">
+                                {{ form_row(edit_form.note_login) }}
+                            </div>
+
+                        </div>
                     </div>
-                </div>
-                <div id="ea_form_tab_01H03JJHQYATSCE0NH5EJ8A1PG" class="tab-pane  " role="tabpanel"
-                     aria-labelledby="#ea_form_tab_01H03JJHQYATSCE0NH5EJ8A1PG-tab">
-                    <div class="row">
-                        {{ form_row(edit_form.serieBillets) }}
+                    <div id="ea_form_tab_01H03JJHQWNBY2GD5P3452Y64E" class="tab-pane  " role="tabpanel"
+                         aria-labelledby="#ea_form_tab_01H03JJHQWNBY2GD5P3452Y64E-tab">
+
+                        <div class="row">
+                            {{ form_row(edit_form.dob) }}
+                            {{ form_row(edit_form.addresse) }}
+                            {{ form_row(edit_form.cp) }}
+                            {{ form_row(edit_form.ville) }}
+                            {{ form_row(edit_form.pays) }}
+                        </div>
                     </div>
-                </div>
-                <div id="ea_form_tab_01H03JJHQYATSCE0NH5EJ8A1PJ" class="tab-pane  " role="tabpanel"
-                     aria-labelledby="#ea_form_tab_01H03JJHQYATSCE0NH5EJ8A1PJ-tab">
+                    <div id="ea_form_tab_01H03JJHQYATSCE0NH5EJ8A1PG" class="tab-pane  " role="tabpanel"
+                         aria-labelledby="#ea_form_tab_01H03JJHQYATSCE0NH5EJ8A1PG-tab">
+                        <div class="row">
+                            {{ form_row(edit_form.serieBillets) }}
+                        </div>
+                    </div>
+                    <div id="ea_form_tab_01H03JJHQYATSCE0NH5EJ8A1PJ" class="tab-pane  " role="tabpanel"
+                         aria-labelledby="#ea_form_tab_01H03JJHQYATSCE0NH5EJ8A1PJ-tab">
 
-                    <div class="row">
-                        <table class="table datagrid">
-                            <thead>
-                            <tr>
-                                <th class=" field-virtual header-for-field-date text-" dir="ltr">
-                                    <span>Date</span>
-                                </th>
+                        <div class="row">
+                            <table class="table datagrid">
+                                <thead>
+                                <tr>
+                                    <th class=" field-virtual header-for-field-date text-" dir="ltr">
+                                        <span>Date</span>
+                                    </th>
 
-                                <th class=" field-virtual header-for-field-text text-" dir="ltr">
-                                    <span>Stade</span>
-                                </th>
-                                <th class=" field-virtual header-for-field-text text-" dir="ltr">
-                                    <span>Sport</span>
-                                </th>
-                                <th class=" field-virtual header-for-field-text text-" dir="ltr">
-                                    <span>Code</span>
-                                </th>
-                                <th class=" field-virtual header-for-field-text text-" dir="ltr">
-                                    <span>Match</span>
-                                </th>
+                                    <th class=" field-virtual header-for-field-text text-" dir="ltr">
+                                        <span>Stade</span>
+                                    </th>
+                                    <th class=" field-virtual header-for-field-text text-" dir="ltr">
+                                        <span>Sport</span>
+                                    </th>
+                                    <th class=" field-virtual header-for-field-text text-" dir="ltr">
+                                        <span>Code</span>
+                                    </th>
+                                    <th class=" field-virtual header-for-field-text text-" dir="ltr">
+                                        <span>Match</span>
+                                    </th>
 
-                                <th class=" field-virtual header-for-field-text text-" dir="ltr">
-                                    <span>Catégorie</span>
-                                </th>
+                                    <th class=" field-virtual header-for-field-text text-" dir="ltr">
+                                        <span>Catégorie</span>
+                                    </th>
 
-                                <th class="  header-for-field-number text-" dir="ltr">
-                                    <span>Quantité</span>
-                                </th>
+                                    <th class="  header-for-field-number text-" dir="ltr">
+                                        <span>Quantité</span>
+                                    </th>
 
-                                <th class=" field-virtual header-for-field-text text-" dir="ltr">
-                                    <span>Tribune</span>
-                                </th>
+                                    <th class=" field-virtual header-for-field-text text-" dir="ltr">
+                                        <span>Tribune</span>
+                                    </th>
 
-                                <th class="  header-for-field-text text-" dir="ltr">
-                                    <span>Escalier</span>
-                                </th>
+                                    <th class="  header-for-field-text text-" dir="ltr">
+                                        <span>Escalier</span>
+                                    </th>
 
-                                <th class="  header-for-field-text text-" dir="ltr">
-                                    <span>Rang</span>
-                                </th>
+                                    <th class="  header-for-field-text text-" dir="ltr">
+                                        <span>Rang</span>
+                                    </th>
 
-                                <th class="  header-for-field-text text-" dir="ltr">
-                                    <span>Place</span>
-                                </th>
+                                    <th class="  header-for-field-text text-" dir="ltr">
+                                        <span>Place</span>
+                                    </th>
 
-                                <th class="  header-for-field-number text-" dir="ltr">
-                                    <span>Tarif</span>
-                                </th>
+                                    <th class="  header-for-field-number text-" dir="ltr">
+                                        <span>Tarif</span>
+                                    </th>
 
-                                <th class="actions-as-dropdown-table-head" dir="ltr">
-                                    <span class="sr-only">Actions</span>
-                                </th>
-                            </tr>
-                            </thead>
-                            {% for billet in entity.instance.serieBillets %}
-                                {% if billet.getSession().getEvent().getId() == eventId %}
-                                    <tr {% if billet.active %}style="background-color: darkgrey !important;"{% endif %}>
-                                        <td style="width: 100px;">{{ billet.session.date|date('d/m-Y') }}</td>
-                                        <td>
-                                        
-                                         {% if billet.cour.nom|length <= 26 %}
- {{ billet.cour.nom }}
-        {% else %}
+                                    <th class="actions-as-dropdown-table-head" dir="ltr">
+                                        <span class="sr-only">Actions</span>
+                                    </th>
+                                </tr>
+                                </thead>
+                                {% for billet in entity.instance.serieBillets %}
+                                    {% if billet.getSession().getEvent().getId() == eventId %}
+                                        <tr {% if billet.active %}style="background-color: darkgrey !important;"{% endif %}>
+                                            <td style="width: 100px;">{{ billet.session.date|date('d/m-Y') }}</td>
+                                            <td>
 
- <span data-toggle="tooltip" data-placement="top"
-                                          title="{{ billet.cour.nom }}">
-                                       <svg style="width: 50px;" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px" viewBox="0 0 1000 1000" enable-background="new 0 0 1000 1000" xml:space="preserve">
+                                                {% if billet.cour.nom|length <= 26 %}
+                                                    {{ billet.cour.nom }}
+                                                {% else %}
+
+                                                    <span data-toggle="tooltip" data-placement="top"
+                                                          title="{{ billet.cour.nom }}">
+                                       <svg style="width: 50px;" version="1.1" xmlns="http://www.w3.org/2000/svg"
+                                            xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px"
+                                            viewBox="0 0 1000 1000" enable-background="new 0 0 1000 1000"
+                                            xml:space="preserve">
                                         <metadata> Svg Vector Icons : http://www.onlinewebfonts.com/icon </metadata>
-                                        <g><g transform="translate(0.000000,511.000000) scale(0.100000,-0.100000)"><path d="M1123.6,3660.9c-18.8-18.8-25.1-192.3-25.1-650.2v-623.1l-161-175.6C345.9,1566,65.7,815.4,103.3-14.7c29.3-687.9,269.7-1290,725.5-1829.4c77.4-92,169.4-194.4,204.9-227.9l64.8-62.7v-639.8c0-470.4,6.3-646.1,25.1-664.9c35.5-35.5,7712.9-35.5,7748.4,0c18.8,18.8,25.1,194.4,25.1,660.7v633.5l110.8,119.2c487.1,520.6,744.3,1022.4,855.1,1666.3c77.4,451.6,31.4,1001.5-121.3,1446.8c-144.3,424.4-455.8,915.8-769.4,1218.9l-77.3,73.2l2.1,623c2.1,457.9-4.2,631.4-20.9,652.3c-23,27.2-537.3,31.4-3876.3,31.4C2033.1,3686,1142.5,3679.7,1123.6,3660.9z M8729.9,3017c0-263.4-6.3-480.9-12.5-480.9c-6.3,0-89.9,50.2-181.9,112.9c-418.2,276-871.9,437-1377.8,493.4c-276,29.3-4043.6,29.3-4319.5,0c-503.9-54.4-949.2-215.3-1377.8-493.4l-173.5-112.9V3017v480.9h3721.6h3721.6V3017z M7283,2920.8c347.1-50.2,725.5-184,1016.1-357.5c744.3-441.1,1189.6-1051.7,1365.3-1867.1c54.4-250.9,54.4-899,0-1149.9c-121.3-568.7-370.1-1026.6-777.8-1432.2C8548-2224.6,8203-2442,7776.5-2584.2c-428.6-142.2-324.1-138-2778.6-138c-2057.3,0-2228.8,2.1-2404.4,37.6c-575,117.1-1060,376.3-1476.1,788.2C563.3-1346.5,283.1-664.9,283.1,133.8c0,1302.5,861.4,2406.5,2130.5,2728.5c110.8,29.3,261.3,58.5,336.6,69c75.3,10.5,1074.7,18.8,2224.6,20.9C6775,2954.2,7092.8,2950.1,7283,2920.8z M1552.3-2481.8c215.3-133.8,426.5-230,681.6-311.5c432.8-138,342.9-133.8,2586.3-142.2c2218.3-10.5,2389.8-4.2,2793.3,98.3c349.2,87.8,733.9,263.4,993.1,451.6c54.4,39.7,102.4,71.1,110.8,71.1c6.3,0,12.5-215.3,12.5-480.9v-480.9H5008.3H1286.7v483v483l48.1-33.5C1359.9-2360.5,1458.2-2423.2,1552.3-2481.8z"></path><path d="M2702.2,2586.3c-991-179.8-1783.4-959.7-2013.4-1977.9c-50.2-221.6-50.2-742.2,0-978.5c102.4-476.7,317.8-884.4,648.1-1229.4c296.9-309.4,589.6-501.8,968-639.8c437-154.7,587.5-163.1,2922.9-152.6c1919.3,8.4,1946.5,8.4,2153.5,54.4c545.7,121.3,1041.2,416.1,1396.6,827.9c746.4,865.6,819.6,2080.3,181.9,3033.7c-60.6,89.9-200.7,255.1-311.5,365.9c-322,324.1-694.1,537.3-1145.8,662.8l-204.9,56.5l-2216.2,4.2C3237.4,2615.5,2838.1,2611.4,2702.2,2586.3z M3837.5,2138.8v-313.6h-736h-738l-161,161c-89.9,89.9-163.1,169.3-163.1,175.6c0,23,353.3,165.2,522.7,209.1c227.9,58.5,420.2,75.3,873.9,79.4l401.4,2.1V2138.8z M5970.1,2138.8v-313.6h-961.8h-961.8v313.6v313.6h961.8h961.8V2138.8z M7297.7,2410.6c190.3-35.6,401.4-102.5,560.3-173.5l142.2-62.7l-173.5-175.6l-173.5-173.5h-736h-738v315.7v315.7l497.6-10.4C6948.5,2442,7228.7,2425.3,7297.7,2410.6z M2248.5,1166.6c0-263.4-6.3-587.5-14.6-715l-12.5-236.3h-700.4H822.6l14.6,152.6c35.5,351.3,184,761.1,388.9,1062.1c106.6,161,294.8,359.6,478.8,514.3l133.8,110.8l204.9-202.8l204.9-204.9V1166.6z M8368.2,1919.3c382.6-305.3,687.9-809.1,788.2-1302.5c16.7-77.4,35.5-198.6,43.9-269.7l14.6-131.7h-710.9h-708.8l-16.7,713l-14.6,715l204.9,204.9c112.9,115,211.2,207,217.4,207S8274.1,1994.6,8368.2,1919.3z M4903.8,1185.4c0-409.8-4.2-449.5-35.5-460c-186.1-54.4-338.7-179.8-428.6-349.2c-66.9-125.4-66.9-384.7,0-512.2c79.5-148.5,181.9-246.7,328.3-309.4l135.9-58.6v-445.3v-445.3H3670.2H2436.6v303.2v303.2h432.8c533.1,0,508.1-14.6,508.1,271.8v204.9l60.6,23c133.8,56.4,253,238.3,253,388.9s-119.2,332.4-253,388.9l-60.6,23v211.2c0,303.2,29.3,286.4-506,286.4h-434.9v313.6v313.6l1233.6-2.1h1233.6V1185.4z M7579.9,1323.4v-313.6h-426.5c-361.7,0-432.8-4.2-460-33.5c-25.1-25.1-33.5-79.4-33.5-238.3c0-200.7-2.1-204.9-52.3-217.4c-138-35.5-282.2-238.3-282.2-399.3c0-161,144.3-363.8,282.2-399.3c52.3-12.6,52.3-16.7,52.3-227.9c0-169.3,6.3-223.7,33.5-248.8c27.2-29.3,98.3-33.4,460-33.4h426.5v-303.2v-303.2h-1244h-1244v445.3v445.3l119.2,50.2c158.9,64.8,271.8,171.4,345,324.1c163.1,347.1-27.2,731.8-426.5,855.1c-33.4,10.5-37.6,50.2-37.6,460V1635h1244l1244,2.1V1323.4z M3178.9,110.8v-710.9h-370.1h-372.2v104.5V-391h227.9c179.8,0,236.3,6.3,261.3,33.4c50.2,48.1,50.2,888.6,0,936.7c-25.1,27.2-81.5,33.5-261.3,33.5h-227.9v104.5v104.5h372.2h370.1V110.8z M7579.9,717.1V612.6h-227.9c-179.8,0-236.3-6.3-261.3-33.5c-29.3-27.2-33.4-100.4-33.4-468.3c0-368,4.2-441.1,33.4-468.3c25.1-27.2,81.5-33.4,261.3-33.4h227.9v-104.5v-104.5h-365.9h-365.9v710.9v710.9h365.9h365.9V717.1z M4903.8,119.1c0-384.7-4.2-428.6-33.5-418.1c-18.8,6.3-41.8,12.5-52.3,12.5c-37.6,0-192.3,158.9-221.6,223.7c-37.6,89.9-35.5,286.4,4.2,372.2c50.2,100.4,213.3,240.4,288.5,240.4C4897.5,549.8,4903.8,355.4,4903.8,119.1z M5181.8,522.7c94.1-39.7,219.5-186.1,236.3-276c46-255.1-69-480.9-278.1-543.6l-48.1-12.5v428.6c0,236.3,4.2,430.7,10.5,430.7S5144.2,537.3,5181.8,522.7z M2771.2,110.8v-313.6h-167.3h-167.3v313.6v313.6h167.3h167.3V110.8z M7579.9,110.8v-313.6h-167.2h-167.3v313.6v313.6h167.3h167.2V110.8z M6660,121.2c0-121.3-4.2-219.5-8.4-219.5c-37.6,0-81.5,35.5-106.6,85.7c-71.1,133.8-12.5,340.8,100.4,351.3C6653.7,340.8,6660,242.5,6660,121.2z M3471.6,234.1c58.5-110.8,23-307.3-62.7-338.7c-27.2-12.6-31.4,16.7-31.4,204.9c0,188.2,4.2,217.4,31.4,204.9C3427.7,299,3454.9,267.6,3471.6,234.1z M2233.8-227.9c8.4-138,14.6-466.2,14.6-725.5v-472.5l-196.5-196.5L1853.3-1819l-89.9,60.6c-269.7,186.1-612.6,616.8-748.5,945c-83.6,196.5-158.9,493.4-179.8,690L820.5,27.2h700.4h700.4L2233.8-227.9z M9202.4-92c-64.8-558.2-265.5-999.4-627.2-1382c-144.3-150.5-368-338.7-403.5-338.7c-10.4,0-104.6,87.8-213.3,196.5l-194.4,194.4l14.6,725.5l16.7,723.4h710.9h708.8L9202.4-92z M3837.5-1896.3V-2210h-376.3c-606.3,0-934.6,54.3-1281.6,213.3l-142.2,64.8l173.5,175.6l173.5,173.5h725.5h727.6V-1896.3z M5970.1-1896.3V-2210h-961.8h-961.8v313.6v313.6h961.8h961.8V-1896.3z M7809.9-1760.4l175.6-175.6l-140.1-62.7c-342.9-154.7-562.4-192.3-1168.7-204.9l-497.6-10.5v315.7v315.7h727.6h725.5L7809.9-1760.4z"></path></g></g>
+                                        <g><g transform="translate(0.000000,511.000000) scale(0.100000,-0.100000)"><path
+                                                        d="M1123.6,3660.9c-18.8-18.8-25.1-192.3-25.1-650.2v-623.1l-161-175.6C345.9,1566,65.7,815.4,103.3-14.7c29.3-687.9,269.7-1290,725.5-1829.4c77.4-92,169.4-194.4,204.9-227.9l64.8-62.7v-639.8c0-470.4,6.3-646.1,25.1-664.9c35.5-35.5,7712.9-35.5,7748.4,0c18.8,18.8,25.1,194.4,25.1,660.7v633.5l110.8,119.2c487.1,520.6,744.3,1022.4,855.1,1666.3c77.4,451.6,31.4,1001.5-121.3,1446.8c-144.3,424.4-455.8,915.8-769.4,1218.9l-77.3,73.2l2.1,623c2.1,457.9-4.2,631.4-20.9,652.3c-23,27.2-537.3,31.4-3876.3,31.4C2033.1,3686,1142.5,3679.7,1123.6,3660.9z M8729.9,3017c0-263.4-6.3-480.9-12.5-480.9c-6.3,0-89.9,50.2-181.9,112.9c-418.2,276-871.9,437-1377.8,493.4c-276,29.3-4043.6,29.3-4319.5,0c-503.9-54.4-949.2-215.3-1377.8-493.4l-173.5-112.9V3017v480.9h3721.6h3721.6V3017z M7283,2920.8c347.1-50.2,725.5-184,1016.1-357.5c744.3-441.1,1189.6-1051.7,1365.3-1867.1c54.4-250.9,54.4-899,0-1149.9c-121.3-568.7-370.1-1026.6-777.8-1432.2C8548-2224.6,8203-2442,7776.5-2584.2c-428.6-142.2-324.1-138-2778.6-138c-2057.3,0-2228.8,2.1-2404.4,37.6c-575,117.1-1060,376.3-1476.1,788.2C563.3-1346.5,283.1-664.9,283.1,133.8c0,1302.5,861.4,2406.5,2130.5,2728.5c110.8,29.3,261.3,58.5,336.6,69c75.3,10.5,1074.7,18.8,2224.6,20.9C6775,2954.2,7092.8,2950.1,7283,2920.8z M1552.3-2481.8c215.3-133.8,426.5-230,681.6-311.5c432.8-138,342.9-133.8,2586.3-142.2c2218.3-10.5,2389.8-4.2,2793.3,98.3c349.2,87.8,733.9,263.4,993.1,451.6c54.4,39.7,102.4,71.1,110.8,71.1c6.3,0,12.5-215.3,12.5-480.9v-480.9H5008.3H1286.7v483v483l48.1-33.5C1359.9-2360.5,1458.2-2423.2,1552.3-2481.8z"></path><path
+                                                        d="M2702.2,2586.3c-991-179.8-1783.4-959.7-2013.4-1977.9c-50.2-221.6-50.2-742.2,0-978.5c102.4-476.7,317.8-884.4,648.1-1229.4c296.9-309.4,589.6-501.8,968-639.8c437-154.7,587.5-163.1,2922.9-152.6c1919.3,8.4,1946.5,8.4,2153.5,54.4c545.7,121.3,1041.2,416.1,1396.6,827.9c746.4,865.6,819.6,2080.3,181.9,3033.7c-60.6,89.9-200.7,255.1-311.5,365.9c-322,324.1-694.1,537.3-1145.8,662.8l-204.9,56.5l-2216.2,4.2C3237.4,2615.5,2838.1,2611.4,2702.2,2586.3z M3837.5,2138.8v-313.6h-736h-738l-161,161c-89.9,89.9-163.1,169.3-163.1,175.6c0,23,353.3,165.2,522.7,209.1c227.9,58.5,420.2,75.3,873.9,79.4l401.4,2.1V2138.8z M5970.1,2138.8v-313.6h-961.8h-961.8v313.6v313.6h961.8h961.8V2138.8z M7297.7,2410.6c190.3-35.6,401.4-102.5,560.3-173.5l142.2-62.7l-173.5-175.6l-173.5-173.5h-736h-738v315.7v315.7l497.6-10.4C6948.5,2442,7228.7,2425.3,7297.7,2410.6z M2248.5,1166.6c0-263.4-6.3-587.5-14.6-715l-12.5-236.3h-700.4H822.6l14.6,152.6c35.5,351.3,184,761.1,388.9,1062.1c106.6,161,294.8,359.6,478.8,514.3l133.8,110.8l204.9-202.8l204.9-204.9V1166.6z M8368.2,1919.3c382.6-305.3,687.9-809.1,788.2-1302.5c16.7-77.4,35.5-198.6,43.9-269.7l14.6-131.7h-710.9h-708.8l-16.7,713l-14.6,715l204.9,204.9c112.9,115,211.2,207,217.4,207S8274.1,1994.6,8368.2,1919.3z M4903.8,1185.4c0-409.8-4.2-449.5-35.5-460c-186.1-54.4-338.7-179.8-428.6-349.2c-66.9-125.4-66.9-384.7,0-512.2c79.5-148.5,181.9-246.7,328.3-309.4l135.9-58.6v-445.3v-445.3H3670.2H2436.6v303.2v303.2h432.8c533.1,0,508.1-14.6,508.1,271.8v204.9l60.6,23c133.8,56.4,253,238.3,253,388.9s-119.2,332.4-253,388.9l-60.6,23v211.2c0,303.2,29.3,286.4-506,286.4h-434.9v313.6v313.6l1233.6-2.1h1233.6V1185.4z M7579.9,1323.4v-313.6h-426.5c-361.7,0-432.8-4.2-460-33.5c-25.1-25.1-33.5-79.4-33.5-238.3c0-200.7-2.1-204.9-52.3-217.4c-138-35.5-282.2-238.3-282.2-399.3c0-161,144.3-363.8,282.2-399.3c52.3-12.6,52.3-16.7,52.3-227.9c0-169.3,6.3-223.7,33.5-248.8c27.2-29.3,98.3-33.4,460-33.4h426.5v-303.2v-303.2h-1244h-1244v445.3v445.3l119.2,50.2c158.9,64.8,271.8,171.4,345,324.1c163.1,347.1-27.2,731.8-426.5,855.1c-33.4,10.5-37.6,50.2-37.6,460V1635h1244l1244,2.1V1323.4z M3178.9,110.8v-710.9h-370.1h-372.2v104.5V-391h227.9c179.8,0,236.3,6.3,261.3,33.4c50.2,48.1,50.2,888.6,0,936.7c-25.1,27.2-81.5,33.5-261.3,33.5h-227.9v104.5v104.5h372.2h370.1V110.8z M7579.9,717.1V612.6h-227.9c-179.8,0-236.3-6.3-261.3-33.5c-29.3-27.2-33.4-100.4-33.4-468.3c0-368,4.2-441.1,33.4-468.3c25.1-27.2,81.5-33.4,261.3-33.4h227.9v-104.5v-104.5h-365.9h-365.9v710.9v710.9h365.9h365.9V717.1z M4903.8,119.1c0-384.7-4.2-428.6-33.5-418.1c-18.8,6.3-41.8,12.5-52.3,12.5c-37.6,0-192.3,158.9-221.6,223.7c-37.6,89.9-35.5,286.4,4.2,372.2c50.2,100.4,213.3,240.4,288.5,240.4C4897.5,549.8,4903.8,355.4,4903.8,119.1z M5181.8,522.7c94.1-39.7,219.5-186.1,236.3-276c46-255.1-69-480.9-278.1-543.6l-48.1-12.5v428.6c0,236.3,4.2,430.7,10.5,430.7S5144.2,537.3,5181.8,522.7z M2771.2,110.8v-313.6h-167.3h-167.3v313.6v313.6h167.3h167.3V110.8z M7579.9,110.8v-313.6h-167.2h-167.3v313.6v313.6h167.3h167.2V110.8z M6660,121.2c0-121.3-4.2-219.5-8.4-219.5c-37.6,0-81.5,35.5-106.6,85.7c-71.1,133.8-12.5,340.8,100.4,351.3C6653.7,340.8,6660,242.5,6660,121.2z M3471.6,234.1c58.5-110.8,23-307.3-62.7-338.7c-27.2-12.6-31.4,16.7-31.4,204.9c0,188.2,4.2,217.4,31.4,204.9C3427.7,299,3454.9,267.6,3471.6,234.1z M2233.8-227.9c8.4-138,14.6-466.2,14.6-725.5v-472.5l-196.5-196.5L1853.3-1819l-89.9,60.6c-269.7,186.1-612.6,616.8-748.5,945c-83.6,196.5-158.9,493.4-179.8,690L820.5,27.2h700.4h700.4L2233.8-227.9z M9202.4-92c-64.8-558.2-265.5-999.4-627.2-1382c-144.3-150.5-368-338.7-403.5-338.7c-10.4,0-104.6,87.8-213.3,196.5l-194.4,194.4l14.6,725.5l16.7,723.4h710.9h708.8L9202.4-92z M3837.5-1896.3V-2210h-376.3c-606.3,0-934.6,54.3-1281.6,213.3l-142.2,64.8l173.5,175.6l173.5,173.5h725.5h727.6V-1896.3z M5970.1-1896.3V-2210h-961.8h-961.8v313.6v313.6h961.8h961.8V-1896.3z M7809.9-1760.4l175.6-175.6l-140.1-62.7c-342.9-154.7-562.4-192.3-1168.7-204.9l-497.6-10.5v315.7v315.7h727.6h725.5L7809.9-1760.4z"></path></g></g>
                                         </svg>
                                     </span>
-                {% endif %}
+                                                {% endif %}
 
-                                        
-                                        </td>
-                                        <td>{% if billet.session.design is not null %}{{ billet.session.design.name }}{% endif %}</td>
-                                        <td>{{ billet.session.codeSession }}</td>
-                                        <td>
+
+                                            </td>
+                                            <td>{% if billet.session.design is not null %}{{ billet.session.design.name }}{% endif %}</td>
+                                            <td>{{ billet.session.codeSession }}</td>
+                                            <td>
                                                 {% if billet.session.description|length <= 35 %}
- {{ billet.session.description }}
-        {% else %}
+                                                    {{ billet.session.description }}
+                                                {% else %}
 
- <span data-toggle="tooltip" data-placement="top"
-                                          title="{{ billet.session.description }}">
+                                                    <span data-toggle="tooltip" data-placement="top"
+                                                          title="{{ billet.session.description }}">
                                         <i class="fas fa-volleyball-ball" style="font-size: 25px;">&nbsp;</i>
                                     </span>
-                {% endif %}
+                                                {% endif %}
 
-                                        </td>
-                                        <td>{{ billet.category.nom }}</td>
-                                        <td width="5%">{{ billet.nbr }}</td>
-                                        <td>{{ billet.tribune.nom }}</td>
-                                        <td>{{ billet.escalier }}</td>
-                                        <td>{{ billet.rang }}</td>
-                                        <td>{{ billet.place }}</td>
-                                        <td>{{ billet.tarif }}</td>
-                                    </tr>
-                                {% endif %}
-                            {% endfor %}
-                            <tfoot>
-                            <tr class="total-count">
-                                <td colspan="12"><strong>Somme total :</strong> {{ totalCommandes }} €</td>
-                            </tr>
-                            <tr class="total-count">
-                                <td colspan="12"><strong>Nombre total de series de billets
-                                        :</strong> {{ totalSerieBillet }}</td>
-                            </tr>
-                            <tr class="total-count">
-                                <td colspan="12"><strong>Nombre total de billets :</strong> {{ totalBillet }}</td>
-                            </tr>
-                            </tfoot>
-                        </table>
+                                            </td>
+                                            <td>{{ billet.category.nom }}</td>
+                                            <td width="5%">{{ billet.nbr }}</td>
+                                            <td>{{ billet.tribune.nom }}</td>
+                                            <td>{{ billet.escalier }}</td>
+                                            <td>{{ billet.rang }}</td>
+                                            <td>{{ billet.place }}</td>
+                                            <td>{{ billet.tarif }}</td>
+                                        </tr>
+                                    {% endif %}
+                                {% endfor %}
+                                <tfoot>
+                                <tr class="total-count">
+                                    <td colspan="12"><strong>Somme total :</strong> {{ totalCommandes }} €</td>
+                                </tr>
+                                <tr class="total-count">
+                                    <td colspan="12"><strong>Nombre total de series de billets
+                                            :</strong> {{ totalSerieBillet }}</td>
+                                </tr>
+                                <tr class="total-count">
+                                    <td colspan="12"><strong>Nombre total de billets :</strong> {{ totalBillet }}</td>
+                                </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                    </div>
+                    <div id="ea_form_tab_01H03JJHQYATSCE0NH5EJ8A1PM" class="tab-pane  " role="tabpanel"
+                         aria-labelledby="#ea_form_tab_01H03JJHQYATSCE0NH5EJ8A1PM-tab">
+                        <div class="form-group">
+                            <div class="row">
+                                <div class="col-md-3">
+                                    {{ form_row(edit_form.download2322) }}
+                                </div>
+                                <div class="col-md-3">
+                                    {{ form_row(edit_form.diretctedBy2322) }}
+                                </div>
+                                <div class="col-md-6">
+                                    {{ form_row(edit_form.downloadNote2322) }}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <div class="row">
+                                <div class="col-md-3">
+                                    {{ form_row(edit_form.download2323) }}
+                                </div>
+                                <div class="col-md-3">
+                                    {{ form_row(edit_form.diretctedBy2323) }}
+                                </div>
+                                <div class="col-md-6">
+                                    {{ form_row(edit_form.downloadNote2323) }}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="ea_form_tab_01H03JJHQYATSCE0NH5EJ8A1PW" class="tab-pane  " role="tabpanel"
+                         aria-labelledby="#ea_form_tab_01H03JJHQYATSCE0NH5EJ8A1PW-tab">
+                        <div class="form-group">
+                            <div class="row">
+                                {{ form_row(edit_form.commandIp2019) }}
+                                {{ form_row(edit_form.commandIpNote2019) }}
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <div class="row">
+                                {{ form_row(edit_form.commandIp2018) }}
+                                {{ form_row(edit_form.commandIpNote2018) }}
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <div class="row">
+                                {{ form_row(edit_form.commandIp2017) }}
+                                {{ form_row(edit_form.commandIpNote2017) }}
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <div class="row">
+                                {{ form_row(edit_form.commandIp2016) }}
+                                {{ form_row(edit_form.commandIpNote2016) }}
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <div class="row">
+                                {{ form_row(edit_form.commandIp2015) }}
+                                {{ form_row(edit_form.commandIpNote2015) }}
+                            </div>
+                        </div>
+                    </div>
+                    {{ form_rest(edit_form) }}
+                </div>
+            </form>
+            <div id="ea_form_tab_01H03JJHQYATSCE0NH5EJ8A1PZ" class="tab-pane  " role="tabpanel"
+                 aria-labelledby="#ea_form_tab_01H03JJHQYATSCE0NH5EJ8A1PZ-tab" style="display: none">
+                {{ form_start(serieBilletForm) }}
+                <div class="form-group">
+                    <div class="row">
+                        {{ form_widget(serieBilletForm.papier) }}
+                        {{ form_label(serieBilletForm.papier) }}
+                        {{ form_errors(serieBilletForm.papier) }}
+                    </div>
+                    <div class="row">
+                        {{ form_row(serieBilletForm.session) }}
+                    </div>
+
+                    <div class="row">
+                        {{ form_row(serieBilletForm.cour) }}
+                    </div>
+
+                    <div class="row">
+                        {{ form_row(serieBilletForm.tribune) }}
+                    </div>
+
+                    <div class="row">
+                        {{ form_row(serieBilletForm.category) }}
+                    </div>
+
+                    <div class="row">
+                        {{ form_row(serieBilletForm.nbr) }}
+                    </div>
+
+                    <div class="row">
+                        {{ form_row(serieBilletForm.escalier) }}
+                    </div>
+
+                    <div class="row">
+                        {{ form_row(serieBilletForm.rang) }}
+                    </div>
+
+                    <div class="row">
+                        {{ form_row(serieBilletForm.place) }}
+                    </div>
+
+                    <div class="row">
+                        {{ form_row(serieBilletForm.tarif) }}
+                    </div>
+
+                    <div class="row">
+                        {{ form_row(serieBilletForm.note) }}
+                    </div>
+
+                    <div class="row">
+                        {{ form_row(serieBilletForm.commision) }}
+                    </div>
+
+                    <div class="row">
+                        {{ form_row(serieBilletForm.dateAchat) }}
+                    </div>
+
+                    <div class="row">
+                        {{ form_widget(serieBilletForm.active) }}
+                        {{ form_label(serieBilletForm.active) }}
+                        {{ form_errors(serieBilletForm.active) }}
                     </div>
                 </div>
-                <div id="ea_form_tab_01H03JJHQYATSCE0NH5EJ8A1PM" class="tab-pane  " role="tabpanel"
-                     aria-labelledby="#ea_form_tab_01H03JJHQYATSCE0NH5EJ8A1PM-tab">
-                    <div class="form-group">
-                        <div class="row">
-                            <div class="col-md-3">
-                                {{ form_row(edit_form.download2322) }}
-                            </div>
-                            <div class="col-md-3">
-                                {{ form_row(edit_form.diretctedBy2322) }}
-                            </div>
-                            <div class="col-md-6">
-                                {{ form_row(edit_form.downloadNote2322) }}
-                            </div>
-                        </div>
-                    </div>
-                    <div class="form-group">
-                        <div class="row">
-                            <div class="col-md-3">
-                                {{ form_row(edit_form.download2323) }}
-                            </div>
-                            <div class="col-md-3">
-                                {{ form_row(edit_form.diretctedBy2323) }}
-                            </div>
-                            <div class="col-md-6">
-                                {{ form_row(edit_form.downloadNote2323) }}
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div id="ea_form_tab_01H03JJHQYATSCE0NH5EJ8A1PW" class="tab-pane  " role="tabpanel"
-                     aria-labelledby="#ea_form_tab_01H03JJHQYATSCE0NH5EJ8A1PW-tab">
-                    <div class="form-group">
-                        <div class="row">
-                            {{ form_row(edit_form.commandIp2019) }}
-                            {{ form_row(edit_form.commandIpNote2019) }}
-                        </div>
-                    </div>
-                    <div class="form-group">
-                        <div class="row">
-                            {{ form_row(edit_form.commandIp2018) }}
-                            {{ form_row(edit_form.commandIpNote2018) }}
-                        </div>
-                    </div>
-                    <div class="form-group">
-                        <div class="row">
-                            {{ form_row(edit_form.commandIp2017) }}
-                            {{ form_row(edit_form.commandIpNote2017) }}
-                        </div>
-                    </div>
-                    <div class="form-group">
-                        <div class="row">
-                            {{ form_row(edit_form.commandIp2016) }}
-                            {{ form_row(edit_form.commandIpNote2016) }}
-                        </div>
-                    </div>
-                    <div class="form-group">
-                        <div class="row">
-                            {{ form_row(edit_form.commandIp2015) }}
-                            {{ form_row(edit_form.commandIpNote2015) }}
-                        </div>
-                    </div>
-                </div>
+                <input type="hidden" name="acheteur" value="{{ entity.instance.id }}">
+                <input type="submit" value="Ajouter" class="btn btn-primary">
+                {{ form_rest(serieBilletForm) }}
+                {{ form_end(serieBilletForm) }}
             </div>
-            {{ form_end(edit_form) }}
         </div>
     </div>
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
     <script type="text/javascript">
-        $('#Acheteur_couleur').on('change', function (e){
+        $('#Acheteur_couleur').on('change', function (e) {
             $('.input-color').css('display', 'none');
-            $('#couleur_'+$(this).val()).css('display', 'block');
+            $('#couleur_' + $(this).val()).css('display', 'block');
+        });
+        $('.nav-link').on('click', function (i, e){
+            if($(this).attr('id') == 'ea_form_tab_01H03JJHQYATSCE0NH5EJ8A1PZ-tab') {
+                $('#edit-Acheteur-form').hide();
+                $('#ea_form_tab_01H03JJHQYATSCE0NH5EJ8A1PZ').show();
+            } else {
+                $('#edit-Acheteur-form').show();
+                $('#ea_form_tab_01H03JJHQYATSCE0NH5EJ8A1PZ').hide();
+            }
         });
     </script>
 {% endblock %}

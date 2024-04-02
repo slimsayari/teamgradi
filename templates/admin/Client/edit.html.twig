@@ -29,9 +29,14 @@
                        role="tab">Information client</a>
                 </li>
                 <li class="nav-item" role="presentation">
+                    <a class="nav-link " href="#ea_form_tab_01H03JJHQYATSCE0NH5EJ8A1PZ"
+                       id="ea_form_tab_01H03JJHQYATSCE0NH5EJ8A1PZ-tab" data-bs-toggle="tab" aria-selected="false"
+                       tabindex="-1" role="tab">Ajouter une commande</a>
+                </li>
+                <li class="nav-item" role="presentation">
                     <a class="nav-link " href="#ea_form_tab_01H03JJHQYATSCE0NH5EJ8A1PG"
                        id="ea_form_tab_01H03JJHQYATSCE0NH5EJ8A1PG-tab" data-bs-toggle="tab" aria-selected="false"
-                       tabindex="-1" role="tab">Ajouter une commande</a>
+                       tabindex="-1" role="tab">Liste des commandes</a>
                 </li>
                 <li class="nav-item" role="presentation">
                     <a class="nav-link " href="#ea_form_tab_01H03JJHQYATSCE0NH5EJ8A1PJ"
@@ -342,12 +347,55 @@
             </div>
             {{ form_end(edit_form) }}
         </div>
+        <div id="ea_form_tab_01H03JJHQYATSCE0NH5EJ8A1PZ" class="tab-pane  " role="tabpanel"
+             aria-labelledby="#ea_form_tab_01H03JJHQYATSCE0NH5EJ8A1PZ-tab">
+            {{ form_start(commandeForm) }}
+            <div class="row">
+                {{ form_row(commandeForm.session) }}
+            </div>
+            <div class="row">
+                {{ form_row(commandeForm.cour) }}
+            </div>
+            <div class="row">
+                {{ form_row(commandeForm.category) }}
+            </div>
+            <div class="row">
+                {{ form_row(commandeForm.nbr) }}
+            </div>
+            <div class="row">
+                {{ form_row(commandeForm.groupement) }}
+            </div>
+            <div class="row">
+                {{ form_row(commandeForm.prix_unitaire) }}
+            </div>
+            <div class="row">
+                {{ form_row(commandeForm.note) }}
+            </div>
+            <div class="row">
+                {{ form_widget(commandeForm.option_commande) }}
+                {{ form_label(commandeForm.option_commande) }}
+                {{ form_errors(commandeForm.option_commande) }}
+            </div>
+            <input type="hidden" name="client" value="{{ entity.instance.id }}">
+            <input type="submit" value="Ajouter" class="btn btn-primary">
+            {{ form_rest(commandeForm) }}
+            {{ form_end(commandeForm) }}
+        </div>
     </div>
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
     <script type="text/javascript">
         $('#Client_couleur').on('change', function (e) {
             $('.input-color').css('display', 'none');
             $('#couleur_' + $(this).val()).css('display', 'block');
+        });
+        $('.nav-link').on('click', function (i, e){
+            if($(this).attr('id') == 'ea_form_tab_01H03JJHQYATSCE0NH5EJ8A1PZ-tab') {
+                $('#edit-Client-form').hide();
+                $('#ea_form_tab_01H03JJHQYATSCE0NH5EJ8A1PZ').show();
+            } else {
+                $('#edit-Client-form').show();
+                $('#ea_form_tab_01H03JJHQYATSCE0NH5EJ8A1PZ').hide();
+            }
         });
     </script>
 {% endblock %}

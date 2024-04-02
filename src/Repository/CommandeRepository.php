@@ -73,10 +73,10 @@ class CommandeRepository extends ServiceEntityRepository
                 ->setParameter('statut', $filters['Statut']);
         }
 
-        if (isset($filters['statutBillet']) && $filters['statutBillet'] == 'Activer') {
+        /*if (isset($filters['statutBillet']) && $filters['statutBillet'] == 'Activer') {
             $qb->andWhere('e.statut != :statut')
                 ->setParameter('statut', Commande::COMMANDE_STATUS_DESACTIVER);
-        }
+        }*/
 
         if (isset($filters['statutBillet']) && $filters['statutBillet'] == 'Desactiver') {
             $qb->andWhere('e.statut = :statut')
@@ -158,15 +158,43 @@ class CommandeRepository extends ServiceEntityRepository
     }
 
 
-    public function findSumByBilletField($session)
+    public function findSumByBilletField(Commande $commande, $filters)
     {
-        return $this->createQueryBuilder('b')
-            ->select('SUM(b.nbr) as total')
-            ->andWhere('b.session = :session')
-            ->andWhere('b.statut = :statut')
-            ->setParameter('session', $session)
-            ->setParameter('statut', Commande::COMMANDE_STATUS_SAISIE)
-            ->getQuery()
+        $qb = $this->createQueryBuilder('e');
+        $qb->select('SUM(e.nbr) as total');
+        $qb->join('e.session', 's');
+        $qb->where('s.event = :eventId')->setParameter('eventId', $filters['event']);
+
+        $qb->andWhere('e.session = :session')
+        ->andWhere('e.statut != :statut')
+        ->setParameter('session', $commande->getSession()->getId())
+        ->setParameter('statut', Commande::COMMANDE_STATUS_DESACTIVER);
+
+        if (isset($filters['Match'])) {
+            $qb->andWhere('s.id = :match')
+                ->setParameter('match', $filters['Match']->getId());
+        }
+
+        $qb->join('e.cour', 'c')
+            ->andWhere('c.id = :cour')
+            ->setParameter('cour', $commande->getCour()->getId());
+
+        if (isset($filters['Client'])) {
+            $qb->join('e.client', 'cl')
+                ->andWhere('cl.id = :client')
+                ->setParameter('client', $filters['Client']->getId());
+        }
+
+        $qb->join('e.category', 'cat')
+            ->andWhere('cat.id = :categorie')
+            ->setParameter('categorie', $commande->getCategory()->getId());
+
+        if (isset($filters['Statut'])) {
+            $qb->andWhere('e.statut = :statut')
+                ->setParameter('statut', $filters['Statut']);
+        }
+
+        return $qb->getQuery()
             ->getSingleScalarResult();
     }
 

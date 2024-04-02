@@ -1,6 +1,12 @@
 {% extends '@EasyAdmin/page/content.html.twig' %}
 
 {% block page_actions %}{% endblock %}
+{% set ea_field_assets = ea.crud.fieldAssets(constant('EasyCorp\\Bundle\\EasyAdminBundle\\Config\\Crud::PAGE_INDEX')) %}
+{% block configured_javascripts %}
+    {{ parent() }}
+    {{ include('@EasyAdmin/includes/_js_assets.html.twig', { assets: ea_field_assets.jsAssets }, with_context = false) }}
+    {{ include('@EasyAdmin/includes/_encore_script_tags.html.twig', { assets: ea_field_assets.webpackEncoreAssets }, with_context = false) }}
+{% endblock %}
 
 {% block main %}
     <style>
@@ -73,8 +79,8 @@
                         / {{ commande.getNbr() }})
                     </td>
                     <td>
-                        {% set stock = stock(commande.session.id) %}
-                        {% if stock.dispo > stock.total %}
+                        {% set stock = stock(commande, filters) %}
+                        {% if stock.dispo >= stock.total %}
                             <span class="text-success">Disponible ({{ stock.dispo }} / {{ stock.total }})</span>
                         {% else %}
                             <span class="text-danger">Indisponible ({{ stock.dispo }} / {{ stock.total }})</span>
@@ -93,6 +99,7 @@
 
                         <a class="dropdown-item action-delete text-danger"
                            href="{{ path('admin') ~ '?crudAction=delete&crudControllerFqcn=' ~ 'App\\Controller\\Admin\\CommandeCrudController'|url_encode~'&entityId='~commande.id }}"
+                           formaction="{{ path('admin') ~ '?crudAction=delete&crudControllerFqcn=' ~ 'App\\Controller\\Admin\\CommandeCrudController'|url_encode~'&entityId='~commande.id }}"
                            data-bs-toggle="modal" data-bs-target="#modal-delete"><i
                                     class="action-icon  fa fa-trash "></i> </a>
 
@@ -112,4 +119,8 @@
             </tfoot>
         </table>
     </div>
+
+    {% block delete_form %}
+        {{ include('@EasyAdmin/crud/includes/_delete_form.html.twig', with_context = true) }}
+    {% endblock delete_form %}
 {% endblock %}

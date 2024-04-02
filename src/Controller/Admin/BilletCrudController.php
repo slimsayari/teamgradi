@@ -115,6 +115,7 @@ class BilletCrudController extends AbstractCrudController
         return $this->render('admin/Billet/index.html.twig', [
             'filterForm' => $filterForm->createView(),
             'billets' => $billets,
+            'filters' => $filters,
             'commandes' => $commandes,
             'sommeTotal' => $sommeTotal,
             'billetsManquant' => $billetsManquant,

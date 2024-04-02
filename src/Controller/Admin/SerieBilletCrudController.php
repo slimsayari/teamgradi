@@ -11,6 +11,7 @@ use App\Entity\Session;
 use App\Filter\Event\EventFilteredEntityFilter;
 use App\Filter\SerieBillet\Session\SessionDateFilter;
 use App\Filter\SerieBillet\Session\SportFilter;
+use App\Form\SerieBilletFormType;
 use App\Repository\SerieBilletRepository;
 use Doctrine\ORM\EntityRepository;
 use Doctrine\ORM\QueryBuilder;
@@ -29,16 +30,99 @@ use EasyCorp\Bundle\EasyAdminBundle\Field\NumberField;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Filters;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Crud;
 use Doctrine\ORM\EntityManagerInterface;
+use EasyCorp\Bundle\EasyAdminBundle\Router\AdminUrlGenerator;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\Routing\Annotation\Route;
 
 class SerieBilletCrudController extends AbstractCrudController
 {
     private $serieBilletRepository;
+    private $adminUrlGenerator;
+    private $entityManager;
 
-    public function __construct(EntityManagerInterface $entityManager, SerieBilletRepository $serieBilletRepository)
+    public function __construct(EntityManagerInterface $entityManager, SerieBilletRepository $serieBilletRepository, AdminUrlGenerator $adminUrlGenerator)
     {
         $this->entityManager = $entityManager;
         $this->serieBilletRepository = $serieBilletRepository;
+        $this->adminUrlGenerator = $adminUrlGenerator;
+    }
+
+    /**
+     * @Route("/serie-billet/create-from-acheteur", name="serie_billet_create_from_acheteur")
+     */
+    public function createSerieBillet(Request $request): Response
+    {
+        $serieBillet = new SerieBillet();
+        $acheteurId = $request->get('acheteur');
+        $acheteur = $this->getDoctrine()->getRepository(Acheteur::class)->find($acheteurId);
+        $serieBillet->setAcheteur($acheteur);
+        // Créer le formulaire
+        $form = $this->createForm(SerieBilletFormType::class, $serieBillet);
+
+        // Traiter la requête
+        $form->handleRequest($request);
+
+        if ($form->isSubmitted() && $form->isValid()) {
+            // placed to service for custom specifiq random conditions
+            /** @var SerieBillet $serieBillet */
+            $qty = intval($serieBillet->getNbr());
+            $nbmax = 999 - $qty;
+            $randomEscalierNumber = random_int(100, $nbmax);
+            $randomEscalier = 'X-' . $randomEscalierNumber;
+            $randomRangNumber = random_int(100, $nbmax);
+            $randomRang = 'Y-' . $randomRangNumber;
+            $randomPlaceNumber = random_int(100, $nbmax);
+            $randomPlace = 'Z-' . $randomPlaceNumber;
+
+            $serieBillet->setEscalier($randomEscalier);
+            $serieBillet->setRang($randomRang);
+            $serieBillet->setPlace($randomPlace);
+            $places = '';
+            for ($i = 1; $i <= $qty; $i++) {
+                $billet = new Billet();
+                $billet->setSerieBillet($serieBillet)
+                    ->setAcheteur($serieBillet->getAcheteur())
+                    ->setActive($serieBillet->isActive())
+                    ->setCategory($serieBillet->getCategory())
+                    ->setCommision($serieBillet->getCommision())
+                    ->setCour($serieBillet->getCour())
+                    ->setDateAchat($serieBillet->getDateAchat())
+                    ->setNbr(1)
+                    ->setNote($serieBillet->getNote())
+                    ->setPapier($serieBillet->isPapier())
+                    ->setSession($serieBillet->getSession())
+                    ->setTarif($serieBillet->getTarif())
+                    ->setTribune($serieBillet->getTribune());
+                if($serieBillet->getTribune()->getNom() === 'Aléatoire') {
+                    $billet->setEscalier('X-' . $randomEscalierNumber)
+                        ->setPlace('Z-' . $randomPlaceNumber + $i)
+                        ->setRang('Y-' . $randomRangNumber);
+                    if($places == '') $places .= $billet->getPlace();
+                    else $places .= ', '.$billet->getPlace();
+                } else {
+                    $placeExplode = explode(',', $serieBillet->getPlace());
+                    $billet->setEscalier($serieBillet->getEscalier())
+                        ->setRang($serieBillet->getRang())
+                        ->setPlace($placeExplode[$i-1]);
+                }
+                $this->entityManager->persist($billet);
+                $this->entityManager->flush();
+            }
+            if($serieBillet->getTribune()->getNom() === 'Aléatoire') {
+                $serieBillet->setPlace($places);
+            }
+            // Le formulaire est soumis et valide, enregistrer l'instance SerieBillet
+            $this->entityManager->persist($serieBillet);
+            $this->entityManager->flush();
+        }
+
+        $url = $this->adminUrlGenerator
+            ->setController(AcheteurCrudController::class)
+            ->setAction('edit')
+            ->setEntityId($acheteurId)
+            ->generateUrl();
+        return $this->redirect($url);
     }
 
     public function createIndexQueryBuilder(SearchDto $searchDto, EntityDto $entityDto, FieldCollection $fields, FilterCollection $filters): QueryBuilder

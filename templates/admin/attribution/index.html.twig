@@ -112,10 +112,10 @@
                         <td>{{ commande.groupement }}</td>
                         <td>{{ commande.getNbNoms() }}</td>
                         <td>{{ commande.getPrixUnitaire() }}</td>
-                        <td>{{ commande.statut }} ({{ commande.getNbrBilletSameStatus() }} / {{ commande.getNbr() }})</td>
+                        <td>{{ commande.statut }} ({{ commande.getNbNoms() }} }})</td>
                         <td>
-                            {% set stock = stock(commande.session.id) %}
-                            {% if stock.dispo > stock.total %}
+                            {% set stock = stock(commande, filters) %}
+                            {% if stock.dispo >= stock.total %}
                             <span class="text-success">Disponible ({{ stock.dispo }} / {{ stock.total }})</span>
                             {% else %}
                             <span class="text-danger">Indisponible ({{ stock.dispo }} / {{ stock.total }})</span>

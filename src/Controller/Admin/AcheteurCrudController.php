@@ -249,10 +249,15 @@ class AcheteurCrudController extends AbstractCrudController
         $request = $this->get('request_stack')->getCurrentRequest();
         $eventId = $request->cookies->get('current_event_id');
 
+        $serieBilletForm = $this->createForm(SerieBilletFormType::class, new SerieBillet(), [
+            'action' => $this->generateUrl('serie_billet_create_from_acheteur'),
+        ]);
+
         $responseParameters = $this->configureResponseParameters(KeyValueStore::new([
             'pageName' => Crud::PAGE_EDIT,
             'templateName' => 'crud/edit',
             'edit_form' => $editForm,
+            'serieBilletForm' => $serieBilletForm,
             'entity' => $context->getEntity(),
             'eventId' => $eventId,
             'totalCommandes' => $context->getEntity()->getInstance()->getTotalCommandes(),
