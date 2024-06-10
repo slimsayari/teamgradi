@@ -97,6 +97,24 @@ class CommandeCrudController extends AbstractCrudController
 
             // Le formulaire est soumis et valide, enregistrer l'instance SerieBillet
             $this->entityManager->persist($commande);
+
+            if(count($commande->getSpectateurs()) < $commande->getNbr()) {
+                $nbr = $commande->getNbr() - count($commande->getSpectateurs());
+                for ($i=0; $i < $nbr; $i++) {
+                    $spectateur = new Spectateur();
+                    $spectateur->setCommande($commande)
+                        ->setNom(' ')
+                        ->setIsActive(true)
+                        ->setDate(new \DateTime());
+                    $this->entityManager->persist($spectateur);
+
+                    $attribution = new Attribution();
+                    $attribution->setCommande($commande);
+                    $attribution->setSpectateur($spectateur);
+                    $this->entityManager->persist($attribution);
+                }
+            }
+            
             $this->entityManager->flush();
         }
 

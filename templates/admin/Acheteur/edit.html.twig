@@ -1,14 +1,31 @@
 {% extends '@EasyAdmin/crud/edit.html.twig' %}
 {% block content_header_wrapper %}
+    <style>
+        body.ea-edit-Acheteur aside.content-top.ea-search-enabled {
+            width: 370px !important;
+            z-index: 999999;
+            top: 5px;
+            right: 450px;
+        }
+        body.ea-edit-Acheteur .content-top .content-search .content-search-label input.is-blank {
+            height: 32px !important;
+        }
+        body.ea-edit-Acheteur section.content-header {
+            margin-left: 0;
+        }
+        body.ea-edit-Acheteur .content-header-title {
+            flex: none;
+        }
+    </style>
     {% set has_help_message = (ea.crud.helpMessage ?? '') is not empty %}
     <section class="content-header">
         {% block content_header %}
-            <div class="somme-total col-4"><h2>Somme total : {{ totalCommandes }} €</h2></div>
             <div class="content-header-title">
                 <h1 class="title">
                     {{ entity.instance.prenom }} {{ entity.instance.nom }}
                 </h1>
             </div>
+            <div class="somme-total col-4"><h2>Somme total : {{ totalCommandes }} €</h2></div>
 
             {% block page_actions_wrapper %}
                 {{ parent() }}
@@ -123,9 +140,19 @@
                             <div class="row">
                                 {{ form_row(edit_form.commandIp2023) }}
                                 <div class="col-md-9 col-xxl-7">
-                                <div class="form-widget">
-                                {{ form_widget(edit_form.commandIpNote2023) }}
+                                    <div class="form-widget">
+                                        {{ form_widget(edit_form.commandIpNote2023) }}
+                                    </div>
                                 </div>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <div class="row">
+                                {{ form_row(edit_form.commandIp2024) }}
+                                <div class="col-md-9 col-xxl-7">
+                                    <div class="form-widget">
+                                        {{ form_widget(edit_form.commandIpNote2024) }}
+                                    </div>
                                 </div>
                             </div>
                         </div>

@@ -197,6 +197,12 @@ class Acheteur
     #[ORM\Column(length: 255, nullable: true)]
     private ?string $noteCb = null;
 
+    #[ORM\Column(type: Types::TEXT, nullable: true)]
+    private ?string $commandIp2024 = null;
+
+    #[ORM\Column(type: Types::TEXT, nullable: true)]
+    private ?string $commandIpNote2024 = null;
+
     public function __construct()
     {
         $this->serieBillets = new ArrayCollection();
@@ -1027,5 +1033,29 @@ class Acheteur
             $this->event = null;
             $this->serieBillets = new ArrayCollection();
         }
+    }
+
+    public function getCommandIp2024(): ?string
+    {
+        return $this->commandIp2024;
+    }
+
+    public function setCommandIp2024(?string $commandIp2024): static
+    {
+        $this->commandIp2024 = $commandIp2024;
+
+        return $this;
+    }
+
+    public function getCommandIpNote2024(): ?string
+    {
+        return $this->commandIpNote2024;
+    }
+
+    public function setCommandIpNote2024(?string $commandIpNote2024): static
+    {
+        $this->commandIpNote2024 = $commandIpNote2024;
+
+        return $this;
     }
 }
